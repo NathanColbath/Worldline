@@ -1,0 +1,219 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ApiService, errorText } from '../api.service';
+import { GameStore, fmtMoney, fmtPop, fmtTroops } from '../game.store';
+import { SavedGame, Scenario } from '../models';
+import { WorldMapComponent } from '../map/world-map.component';
+import { computeNationLabels } from '../map/map-view';
+
+@Component({
+  selector: 'wl-start-screen',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [WorldMapComponent, FormsModule],
+  template: `
+    <div class="layout">
+      @if (store.map(); as map) {
+        <wl-world-map class="map" [data]="map" [fills]="fills()" [labels]="labels()"
+                      [highlightNation]="picked()" (provinceClick)="pickProvince($event)" (hover)="hovered.set($event)" />
+      }
+      <aside class="card">
+        <header>
+          <div class="brand"><h1>Worldline</h1>
+            <button type="button" class="gear" title="Settings: API keys and models" (click)="store.settingsOpen.set(true)">⚙ Settings</button>
+          </div>
+          <p class="tag">Rewrite the world, one month at a time.</p>
+        </header>
+
+        @if (error()) { <p class="error">{{ error() }}</p> }
+
+        @if (scenario(); as s) {
+          <section>
+            <h2>{{ s.name }} · {{ s.startYear }}</h2>
+            <p class="muted">{{ s.description }} Click a country on the map or search below.</p>
+            <input class="search" type="search" placeholder="Search nations…" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+            @if (query()) {
+              <ul class="results">
+                @for (n of results(); track n.code) {
+                  <li><button type="button" (click)="picked.set(n.code); query.set('')">
+                    <span class="swatch" [style.background]="n.color"></span>{{ n.name }}
+                  </button></li>
+                }
+              </ul>
+            }
+          </section>
+
+          @if (pickedNation(); as n) {
+            <section class="nation">
+              <div class="title"><span class="swatch big" [style.background]="n.color"></span><h3>{{ n.name }}</h3></div>
+              <p class="muted">{{ n.government }}</p>
+              <dl>
+                <dt>GDP</dt><dd>{{ money(n.gdp) }}</dd>
+                <dt>Population</dt><dd>{{ pop(n.population) }}</dd>
+                <dt>Active forces</dt><dd>{{ troops(n.military) }}</dd>
+                <dt>Provinces</dt><dd>{{ provinceCount()[n.code] ?? 0 }}</dd>
+              </dl>
+              <label class="field">AI game master
+                <select [ngModel]="store.provider()" (ngModelChange)="store.provider.set($event)">
+                  @for (p of store.providers(); track p.id) {
+                    <option [value]="p.id" [disabled]="!p.available">{{ p.displayName }}{{ p.available ? '' : ' — not configured' }}</option>
+                  }
+                </select>
+              </label>
+              <label class="field">Difficulty
+                <select [ngModel]="store.difficulty()" (ngModelChange)="store.difficulty.set($event)">
+                  <option value="easy">Easy: forgiving world, generous game master</option>
+                  <option value="normal">Normal: fair and realistic</option>
+                  <option value="hard">Hard: aggressive rivals, strict game master</option>
+                  <option value="brutal">Brutal: the world is out to get you</option>
+                </select>
+              </label>
+              <button class="primary" type="button" [disabled]="busy()" (click)="start(s, n.code)">
+                {{ busy() ? 'Creating world…' : 'Lead ' + n.name }}
+              </button>
+            </section>
+          } @else {
+            <p class="hint">{{ hovered() ? hoverName() : 'Hover the map to explore. Click to choose your nation.' }}</p>
+          }
+        }
+
+        @if (saves().length) {
+          <section>
+            <h2>Continue</h2>
+            <ul class="saves">
+              @for (g of saves(); track g.id) {
+                <li>
+                  <button type="button" class="save" (click)="store.open(g.id)" [disabled]="g.mapVersion !== scenario()?.mapVersion"
+                          [title]="g.mapVersion !== scenario()?.mapVersion ? 'Made on an older map; cannot be loaded' : ''">
+                    <strong>{{ g.nationName }}</strong><span>{{ g.date }} · turn {{ g.turn }} · {{ g.provider }}{{ g.mapVersion !== scenario()?.mapVersion ? ' · old map' : '' }}</span>
+                  </button>
+                  <button type="button" class="del" title="Delete save" (click)="remove(g)">✕</button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </aside>
+    </div>
+  `,
+  styles: `
+    :host { display: block; height: 100vh; }
+    .layout { display: grid; grid-template-columns: 1fr 380px; height: 100%; }
+    .map { height: 100%; }
+    .card { background: #111a2b; border-left: 1px solid #26344f; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
+    h1 { font-family: Georgia, serif; font-size: 34px; margin: 0; letter-spacing: 0.04em; color: #f4e7c5; }
+    .brand { display: flex; justify-content: space-between; align-items: center; }
+    .gear { font-size: 13px; padding: 5px 10px !important; }
+    .tag { margin: 4px 0 0; color: #9aa6bd; font-style: italic; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 0 0 8px; }
+    h3 { margin: 0; font-size: 22px; font-family: Georgia, serif; }
+    .muted { color: #9aa6bd; margin: 0 0 10px; font-size: 14px; }
+    .hint { color: #9aa6bd; font-size: 14px; }
+    .error { background: #4a1f24; border: 1px solid #a04048; padding: 10px; border-radius: 8px; margin: 0; }
+    .search { width: 100%; }
+    .results { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
+    .results button { width: 100%; text-align: left; background: none; border: none; color: inherit; padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+    .results button:hover { background: #1b263b; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+    .swatch.big { width: 22px; height: 22px; border-radius: 5px; }
+    .nation { background: #16213a; border: 1px solid #26344f; border-radius: 10px; padding: 16px; }
+    .title { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 10px 0 14px; font-size: 14px; }
+    dt { color: #9aa6bd; } dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #9aa6bd; margin-bottom: 12px; }
+    .primary { width: 100%; }
+    .saves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .saves li { display: flex; gap: 6px; }
+    .save { flex: 1; text-align: left; display: flex; flex-direction: column; gap: 2px; background: #16213a; border: 1px solid #26344f; color: inherit; padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+    .save:hover { border-color: #4b6a9b; }
+    .save span { font-size: 12px; color: #9aa6bd; }
+    .del { background: none; border: 1px solid #26344f; color: #9aa6bd; border-radius: 8px; cursor: pointer; padding: 0 10px; }
+    .del:hover { color: #ff8a8a; border-color: #a04048; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: 50vh auto; overflow-y: auto; height: 100vh; }
+      .card { border-left: none; border-top: 1px solid #26344f; }
+    }
+  `,
+})
+export class StartScreenComponent {
+  readonly store = inject(GameStore);
+  private api = inject(ApiService);
+
+  readonly scenarios = signal<Scenario[]>([]);
+  readonly saves = signal<SavedGame[]>([]);
+  readonly picked = signal<string | null>(null);
+  readonly hovered = signal<string | null>(null);
+  readonly query = signal('');
+  readonly busy = signal(false);
+  readonly error = signal<string | null>(null);
+
+  readonly scenario = computed(() => this.scenarios()[0] ?? null);
+  private readonly nationsByCode = computed(() => Object.fromEntries((this.scenario()?.nations ?? []).map(n => [n.code, n])));
+  readonly pickedNation = computed(() => (this.picked() ? this.nationsByCode()[this.picked()!] : null));
+  readonly results = computed(() => {
+    const q = this.query().toLowerCase();
+    return (this.scenario()?.nations ?? []).filter(n => n.name.toLowerCase().includes(q) || n.code.toLowerCase() === q).slice(0, 12);
+  });
+  readonly fills = computed(() => {
+    const map = this.store.map(), nations = this.nationsByCode();
+    if (!map) return {};
+    return Object.fromEntries(map.provinces.map(p => [p.id, nations[p.c]?.color ?? '#555']));
+  });
+  readonly labels = computed(() => {
+    const map = this.store.map();
+    if (!map) return [];
+    const owner = new Map(map.provinces.map(p => [p.id, p.c]));
+    const names = Object.fromEntries((this.scenario()?.nations ?? []).map(n => [n.code, n.name]));
+    const capitals = Object.fromEntries((this.scenario()?.nations ?? []).map(n => [n.code, n.capitalProvince]));
+    return computeNationLabels(map, id => owner.get(id)!, names, capitals);
+  });
+  readonly provinceCount = computed(() => {
+    const counts: Record<string, number> = {};
+    for (const p of this.store.map()?.provinces ?? []) counts[p.c] = (counts[p.c] ?? 0) + 1;
+    return counts;
+  });
+  readonly hoverName = computed(() => {
+    const id = this.hovered();
+    const p = id ? this.store.map()?.provinces.find(x => x.id === id) : null;
+    return p ? `${p.n} — ${this.nationsByCode()[p.c]?.name ?? p.c}` : '';
+  });
+
+  money = fmtMoney; pop = fmtPop; troops = fmtTroops;
+
+  constructor() { void this.init(); }
+
+  private async init() {
+    try {
+      await this.store.loadMap();
+      this.scenarios.set(await this.api.scenarios());
+      this.saves.set(await this.api.games());
+      const firstAvailable = this.store.providers().find(p => p.available && p.id === this.store.provider()) ?? this.store.providers().find(p => p.available);
+      if (firstAvailable) this.store.provider.set(firstAvailable.id);
+    } catch (e) {
+      this.error.set(errorText(e));
+    }
+  }
+
+  pickProvince(id: string) {
+    const p = this.store.map()?.provinces.find(x => x.id === id);
+    if (p) this.picked.set(p.c);
+  }
+
+  async start(s: Scenario, code: string) {
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      const g = await this.api.create(s.id, code, this.store.provider(), this.store.difficulty());
+      this.store.enter(g);
+    } catch (e) {
+      this.error.set(errorText(e));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  async remove(g: SavedGame) {
+    if (!confirm(`Delete the ${g.nationName} game (${g.date})? This cannot be undone.`)) return;
+    await this.api.remove(g.id);
+    this.saves.set(this.saves().filter(x => x.id !== g.id));
+  }
+}
