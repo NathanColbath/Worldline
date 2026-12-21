@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { GameStore } from '../game.store';
+import { GameStore, fmtMoney } from '../game.store';
 import { Character, Conversation, Deal } from '../models';
 import { FlagComponent } from '../shared/flag.component';
 
@@ -363,7 +363,7 @@ export class TalksPanelComponent {
       case 'form_alliance': return `Defensive alliance with ${n(d.giver === this.me() ? d.receiver : d.giver)}`;
       case 'non_aggression': return `Non-aggression pact with ${n(d.giver === this.me() ? d.receiver : d.giver)}`;
       case 'military_access': return `${n(d.giver)} grants military access to ${n(d.receiver)}`;
-      case 'transfer_money': return `${n(d.giver)} pays $${d.amount.toFixed(1)}bn to ${n(d.receiver)}`;
+      case 'transfer_money': return `${n(d.giver)} pays ${fmtMoney(d.amount)} to ${n(d.receiver)}`;
       case 'lift_sanctions': return `${n(d.giver)} lifts sanctions on ${n(d.receiver)}`;
       case 'make_peace': return `Peace with ${n(d.giver === this.me() ? d.receiver : d.giver)}`;
       case 'order': return d.summary || 'Order';

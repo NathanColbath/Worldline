@@ -31,7 +31,10 @@ public sealed class ScenarioService
             Year = s.StartYear,
             Month = s.StartMonth,
             MapVersion = s.MapVersion,
+            Era = s.Era,
+            MapFile = s.MapFile,
         };
+        var medieval = g.IsMedieval();
         var rng = new Random(s.Id.GetHashCode() ^ playerNation.GetHashCode());
 
         foreach (var p in s.Provinces)
@@ -45,6 +48,9 @@ public sealed class ScenarioService
                 Fort = p.IsCapital ? 2 : p.Terrain == "mountains" ? 1 : 0,
                 Unrest = Math.Round(rng.NextDouble() * 12, 1),
                 Neighbors = p.Neighbors, SeaNeighbors = p.SeaNeighbors,
+                Religion = p.Religion, Culture = p.Culture, NativePeople = p.NativePeople, Natives = p.Natives,
+                Region = medieval ? (string.IsNullOrEmpty(p.Region) ? Geography.RegionOf(p.Id, p.Lon, p.Lat) : p.Region) : "",
+                NativeHostility = p.Natives > 0 ? 15 + rng.Next(0, 30) : 0,
             };
         }
 
@@ -58,9 +64,23 @@ public sealed class ScenarioService
                 AnnualGrowth = 2.5,
                 Stability = Math.Clamp(55 + Math.Log10(sn.Gdp / Math.Max(sn.Population, 0.01) + 1) * 8 + rng.Next(-8, 8), 20, 90),
                 WarSupport = 35 + rng.Next(0, 20),
-                TaxRate = 0.25,
+                TaxRate = medieval ? 0.1 : 0.25,
+                Era = g.Era,
             };
-            n.ManpowerCap = Math.Round(sn.Population * 1000 * 0.012, 1); // 1.2% of population, in thousands
+            if (medieval)
+            {
+                n.Stability = Math.Clamp(50 + rng.Next(-10, 12), 25, 75);
+                n.AnnualGrowth = 0.3;
+                n.Goals = sn.Goals;
+                n.Realm = new RealmState
+                {
+                    Short = sn.Short, Religion = sn.Religion, Culture = sn.Culture, TechGroup = sn.TechGroup, Dynasty = sn.Dynasty,
+                    Rank = sn.Rank, Hre = sn.Hre, Liege = sn.Overlord, Bond = sn.Overlord != "" ? "vassal" : "", Fealty = 55 + rng.Next(0, 25),
+                    Legitimacy = 60 + rng.Next(0, 25), Prestige = sn.Rank == 1 ? 20 : sn.Rank == 2 ? 8 : 0,
+                };
+                if (!string.IsNullOrWhiteSpace(sn.Ruler?.Title)) MedievalRules.RulerTitles[sn.Code] = sn.Ruler!.Title;
+            }
+            n.ManpowerCap = Math.Round(sn.Population * 1000 * (medieval ? 0.01 : 0.012), 1); // share of population, in thousands
             n.Manpower = Math.Max(0, n.ManpowerCap - sn.Military * 0.3);
             g.Nations[n.Code] = n;
 
@@ -73,13 +93,15 @@ public sealed class ScenarioService
             var monthly = sn.Gdp / 12;
             var mil = Engine.UpkeepPerThousand(n) * sn.Military;
             n.CivilSpending = Math.Max(0.05, n.TaxRate - mil / Math.Max(monthly, 0.001) - 0.004);
-            n.Treasury = Math.Round(sn.Gdp * 0.02, 2);
-            n.Debt = Math.Round(sn.Gdp * (0.3 + rng.NextDouble() * 0.6), 1);
+            n.Treasury = Math.Round(sn.Gdp * (medieval ? 0.05 : 0.02), 2);
+            n.Debt = Math.Round(sn.Gdp * (medieval ? rng.NextDouble() * 0.15 : 0.3 + rng.NextDouble() * 0.6), 1);
 
             CreateStartingArmies(g, n, sn.Military, rng);
         }
 
-        SeedDiplomacy(g);
+        g.Attach();
+        if (medieval) { MedievalStart.Seed(g, s, rng); }
+        else SeedDiplomacy(g);
         Characters.Ensure(g);
         Engine.RecalculateEconomy(g);
         Engine.EnsureSystems(g);
@@ -98,7 +120,7 @@ public sealed class ScenarioService
     private static void CreateStartingArmies(GameState g, Nation n, double military, Random rng)
     {
         if (military < 1) return;
-        var count = (int)Math.Clamp(Math.Ceiling(military / 180), 1, 6);
+        var count = n.IsMedieval() ? (int)Math.Clamp(Math.Ceiling(military / 25), 1, 4) : (int)Math.Clamp(Math.Ceiling(military / 180), 1, 6);
         var owned = g.ProvincesOf(n.Code).ToList();
         if (owned.Count == 0) return;
         var border = owned
@@ -111,7 +133,7 @@ public sealed class ScenarioService
             g.Armies.Add(new Army
             {
                 Id = $"A{g.NextArmyId++}",
-                Name = $"{World.Ordinal(i + 1)} Army",
+                Name = n.IsMedieval() ? (i == 0 ? "Royal Host" : $"Host of {g.Provinces[loc].Name}") : $"{World.Ordinal(i + 1)} Army",
                 Owner = n.Code,
                 Province = loc,
                 Strength = Math.Round(military / count, 1),

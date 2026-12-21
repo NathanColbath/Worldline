@@ -28,6 +28,7 @@ public static class Population
 
     public static void Seed(GameState g)
     {
+        if (g.IsMedieval()) return; // the movements of 1400 are the estates and the faiths, not modern nationalisms
         foreach (var p in g.Provinces.Values.Where(p => p.Minority == ""))
         {
             var name = p.Name.ToLowerInvariant();
@@ -43,7 +44,7 @@ public static class Population
         foreach (var n in g.Nations.Values) { n.Demography.NetMigration = 0; }
         Refugees(g, report);
         Economic(g);
-        Separatism(g, report, rng);
+        if (!g.IsMedieval()) Separatism(g, report, rng);
     }
 
     /// <summary>People flee provinces at war to the nearest safe neighbours.</summary>
@@ -52,10 +53,10 @@ public static class Population
         foreach (var p in g.Provinces.Values)
         {
             var fighting = p.Controller != p.Owner || p.SiegeBy != "" || p.Devastation > 30;
-            if (!fighting || p.Population < 0.05) continue;
+            if (!fighting || p.Population < 0.05 || p.Owner == "") continue;
             var leaving = p.Population * (0.004 + p.Devastation / 10000);
             var from = g.Nations[p.Owner];
-            var havens = p.Neighbors.Select(id => g.Provinces.GetValueOrDefault(id)).Where(q => q != null && q.Owner != p.Owner && !g.AtWar(q.Owner, p.Owner) && q.Devastation < 20)
+            var havens = p.Neighbors.Select(id => g.Provinces.GetValueOrDefault(id)).Where(q => q != null && q.Owner != "" && q.Owner != p.Owner && !g.AtWar(q.Owner, p.Owner) && q.Devastation < 20)
                 .Select(q => q!.Owner).Distinct().ToList();
             if (havens.Count == 0)
                 havens = g.ProvincesOf(p.Owner).Where(q => q.Controller == q.Owner && q.Devastation < 20).Take(1).Select(q => q.Owner).ToList();

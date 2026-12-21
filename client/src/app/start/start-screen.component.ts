@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService, errorText } from '../api.service';
-import { GameStore, fmtMoney, fmtPop, fmtTroops } from '../game.store';
+import { GameStore, fmtMoney, fmtPop, fmtTroops, setMoneyEra } from '../game.store';
 import { SavedGame, Scenario } from '../models';
 import { WorldMapComponent } from '../map/world-map.component';
 import { computeNationLabels } from '../map/map-view';
@@ -26,11 +26,22 @@ import { computeNationLabels } from '../map/map-view';
 
         @if (error()) { <p class="error">{{ error() }}</p> }
 
+        @if (scenarios().length > 1) {
+          <h2 class="pick">Choose an era</h2>
+          <nav class="eras">
+            @for (x of scenarios(); track x.id) {
+              <button type="button" [class.on]="x.id === scenario()?.id" (click)="choose(x)">
+                <strong>{{ x.startYear }}</strong><span>{{ x.name || (x.era === 'medieval' ? 'The Age of Kings' : 'The modern world') }}</span>
+              </button>
+            }
+          </nav>
+        }
+
         @if (scenario(); as s) {
           <section>
             <h2>{{ s.name }} · {{ s.startYear }}</h2>
-            <p class="muted">{{ s.description }} Click a country on the map or search below.</p>
-            <input class="search" type="search" placeholder="Search nations…" [ngModel]="query()" (ngModelChange)="query.set($event)" />
+            <p class="muted">{{ s.description }} Click a {{ s.era === 'medieval' ? 'realm' : 'country' }} on the map or search below.</p>
+            <input class="search" type="search" [placeholder]="s.era === 'medieval' ? 'Search realms…' : 'Search nations…'" [ngModel]="query()" (ngModelChange)="query.set($event)" />
             @if (query()) {
               <ul class="results">
                 @for (n of results(); track n.code) {
@@ -45,11 +56,14 @@ import { computeNationLabels } from '../map/map-view';
           @if (pickedNation(); as n) {
             <section class="nation">
               <div class="title"><span class="swatch big" [style.background]="n.color"></span><h3>{{ n.name }}</h3></div>
-              <p class="muted">{{ n.government }}</p>
+              <p class="muted">{{ words(n.government) }}{{ n.religion ? ' · ' + words(n.religion) : '' }}{{ n.overlord ? ' · vassal of ' + (nameOf(n.overlord)) : '' }}</p>
+              @if (n.description) { <p class="desc">{{ n.description }}</p> }
               <dl>
-                <dt>GDP</dt><dd>{{ money(n.gdp) }}</dd>
+                @if (n.ruler) { <dt>Ruler</dt><dd>{{ n.ruler }}{{ n.rulerTitle ? ', ' + n.rulerTitle : '' }}</dd> }
+                @if (n.dynasty) { <dt>House</dt><dd>{{ n.dynasty }}</dd> }
+                <dt>{{ s.era === 'medieval' ? 'Wealth' : 'GDP' }}</dt><dd>{{ money(n.gdp) }}</dd>
                 <dt>Population</dt><dd>{{ pop(n.population) }}</dd>
-                <dt>Active forces</dt><dd>{{ troops(n.military) }}</dd>
+                <dt>{{ s.era === 'medieval' ? 'Men under arms' : 'Active forces' }}</dt><dd>{{ troops(n.military) }}</dd>
                 <dt>Provinces</dt><dd>{{ provinceCount()[n.code] ?? 0 }}</dd>
               </dl>
               <label class="field">AI game master
@@ -59,12 +73,22 @@ import { computeNationLabels } from '../map/map-view';
                   }
                 </select>
               </label>
+              <label class="field">Your name
+                <input type="text" maxlength="60" [placeholder]="'Leave empty to play as the current ' + (s.era === 'medieval' ? 'ruler' : 'leader')" [ngModel]="store.playerName()" (ngModelChange)="store.playerName.set($event)" />
+              </label>
               <label class="field">Difficulty
                 <select [ngModel]="store.difficulty()" (ngModelChange)="store.difficulty.set($event)">
                   <option value="easy">Easy: forgiving world, generous game master</option>
-                  <option value="normal">Normal: fair and realistic</option>
+                  <option value="normal">Normal: a fair fight</option>
                   <option value="hard">Hard: aggressive rivals, strict game master</option>
                   <option value="brutal">Brutal: the world is out to get you</option>
+                </select>
+              </label>
+              <label class="field">Realism
+                <select [ngModel]="store.realism()" (ngModelChange)="store.realism.set($event)">
+                  <option value="grounded">Grounded: only what could really happen</option>
+                  <option value="cinematic">Cinematic: bold moves work, at a price</option>
+                  <option value="unhinged">Anything goes: wonder weapons, wild schemes, chaos</option>
                 </select>
               </label>
               <button class="primary" type="button" [disabled]="busy()" (click)="start(s, n.code)">
@@ -82,9 +106,9 @@ import { computeNationLabels } from '../map/map-view';
             <ul class="saves">
               @for (g of saves(); track g.id) {
                 <li>
-                  <button type="button" class="save" (click)="store.open(g.id)" [disabled]="g.mapVersion !== scenario()?.mapVersion"
-                          [title]="g.mapVersion !== scenario()?.mapVersion ? 'Made on an older map; cannot be loaded' : ''">
-                    <strong>{{ g.nationName }}</strong><span>{{ g.date }} · turn {{ g.turn }} · {{ g.provider }}{{ g.mapVersion !== scenario()?.mapVersion ? ' · old map' : '' }}</span>
+                  <button type="button" class="save" (click)="store.open(g.id)" [disabled]="stale(g)"
+                          [title]="stale(g) ? 'Made on an older map; cannot be loaded' : ''">
+                    <strong>{{ g.nationName }}</strong><span>{{ g.date }} · turn {{ g.turn }} · {{ g.provider }}{{ stale(g) ? ' · old map' : '' }}</span>
                   </button>
                   <button type="button" class="del" title="Delete save" (click)="remove(g)">✕</button>
                 </li>
@@ -110,6 +134,13 @@ import { computeNationLabels } from '../map/map-view';
     .hint { color: #9aa6bd; font-size: 14px; }
     .error { background: #4a1f24; border: 1px solid #a04048; padding: 10px; border-radius: 8px; margin: 0; }
     .search { width: 100%; }
+    .pick { margin: 4px 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #9aa6bd; font-weight: 600; }
+    .eras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .eras button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: #16213a; border: 1px solid #26344f; color: inherit; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+    .eras button strong { font-family: Georgia, serif; font-size: 20px; color: #f4e7c5; }
+    .eras button span { font-size: 12px; color: #9aa6bd; }
+    .eras button.on { border-color: #c9a45c; background: #221d14; }
+    .desc { font-size: 13px; line-height: 1.45; color: #c8cfdc; margin: 0 0 8px; }
     .results { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
     .results button { width: 100%; text-align: left; background: none; border: none; color: inherit; padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
     .results button:hover { background: #1b263b; }
@@ -146,7 +177,8 @@ export class StartScreenComponent {
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
 
-  readonly scenario = computed(() => this.scenarios()[0] ?? null);
+  readonly chosen = signal<string | null>(null);
+  readonly scenario = computed(() => this.scenarios().find(s => s.id === this.chosen()) ?? this.scenarios()[0] ?? null);
   private readonly nationsByCode = computed(() => Object.fromEntries((this.scenario()?.nations ?? []).map(n => [n.code, n])));
   readonly pickedNation = computed(() => (this.picked() ? this.nationsByCode()[this.picked()!] : null));
   readonly results = computed(() => {
@@ -156,7 +188,7 @@ export class StartScreenComponent {
   readonly fills = computed(() => {
     const map = this.store.map(), nations = this.nationsByCode();
     if (!map) return {};
-    return Object.fromEntries(map.provinces.map(p => [p.id, nations[p.c]?.color ?? '#555']));
+    return Object.fromEntries(map.provinces.map(p => [p.id, nations[p.c]?.color ?? (p.c ? '#555' : '#5b5144')]));
   });
   readonly labels = computed(() => {
     const map = this.store.map();
@@ -174,7 +206,7 @@ export class StartScreenComponent {
   readonly hoverName = computed(() => {
     const id = this.hovered();
     const p = id ? this.store.map()?.provinces.find(x => x.id === id) : null;
-    return p ? `${p.n} — ${this.nationsByCode()[p.c]?.name ?? p.c}` : '';
+    return p ? `${p.n} — ${this.nationsByCode()[p.c]?.name ?? (p.c || 'native lands, unclaimed')}` : '';
   });
 
   money = fmtMoney; pop = fmtPop; troops = fmtTroops;
@@ -184,7 +216,11 @@ export class StartScreenComponent {
   private async init() {
     try {
       await this.store.loadMap();
-      this.scenarios.set(await this.api.scenarios());
+      const all = (await this.api.scenarios()).sort((a, b) => a.startYear - b.startYear);
+      this.scenarios.set(all);
+      const last = localStorage.getItem('wl-scenario');
+      const first = all.find(x => x.id === last) ?? all.find(x => x.era !== 'medieval') ?? all[0];
+      if (first) await this.choose(first);
       this.saves.set(await this.api.games());
       const firstAvailable = this.store.providers().find(p => p.available && p.id === this.store.provider()) ?? this.store.providers().find(p => p.available);
       if (firstAvailable) this.store.provider.set(firstAvailable.id);
@@ -195,14 +231,31 @@ export class StartScreenComponent {
 
   pickProvince(id: string) {
     const p = this.store.map()?.provinces.find(x => x.id === id);
-    if (p) this.picked.set(p.c);
+    if (p && p.c && this.nationsByCode()[p.c]) this.picked.set(p.c);
   }
+
+  async choose(s: Scenario) {
+    this.chosen.set(s.id);
+    this.picked.set(null);
+    setMoneyEra(s.era ?? 'modern');
+    try { localStorage.setItem('wl-scenario', s.id); } catch { /* storage blocked */ }
+    await this.store.loadMap(s.mapFile ?? 'world.json');
+  }
+
+  stale(g: SavedGame) {
+    const s = this.scenarios().find(x => x.id === (g.scenarioId || 'modern')) ?? this.scenarios().find(x => (x.era ?? 'modern') === (g.era ?? 'modern'));
+    return !s || g.mapVersion !== s.mapVersion;
+  }
+
+  nameOf(code: string) { return this.nationsByCode()[code]?.name ?? code; }
+  words(s: string) { return (s ?? '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()); }
 
   async start(s: Scenario, code: string) {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const g = await this.api.create(s.id, code, this.store.provider(), this.store.difficulty());
+      if (this.store.playerName().trim()) localStorage.setItem('wl-player-name', this.store.playerName().trim());
+      const g = await this.api.create(s.id, code, this.store.provider(), this.store.difficulty(), this.store.realism(), this.store.playerName().trim());
       this.store.enter(g);
     } catch (e) {
       this.error.set(errorText(e));

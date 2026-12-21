@@ -44,7 +44,8 @@ const EFFECT_LABEL: Record<string, string> = {
         <h3>Politics</h3>
         <div class="approval">
           <div><span>Approval</span><b [class.bad]="pol.approval < 35">{{ pol.approval | number: '1.0-0' }}%</b></div>
-          @if (pol.parties.length) { <div><span>Next election</span><b>{{ electionIn(pol.nextElection) }}</b></div> }
+          @if (pol.parties.length && me.constitution?.elections !== false) { <div><span>Next election</span><b>{{ electionIn(pol.nextElection) }}</b></div> }
+          @else if (pol.parties.length) { <div><span>Elections</span><b>Suspended</b></div> }
         </div>
         @if (pol.parties.length) {
           <svg class="hemi" viewBox="0 0 200 108" role="img" aria-label="Parliament seats">
@@ -54,7 +55,7 @@ const EFFECT_LABEL: Record<string, string> = {
             <span [class.gov]="p.inGovernment"><i [style.background]="p.color"></i>{{ p.name }} {{ p.seats | number: '1.0-0' }}%{{ p.inGovernment ? ' \u2605' : '' }}</span>
           }</div>
           <p class="muted small">\u2605 governing coalition. Policies need 50% of parliament; you can force one through by decree at a cost.</p>
-        } @else { <p class="muted small">No elected parliament: policies pass by decree.</p> }
+        } @else { <p class="muted small">{{ me.constitution?.legislature ? 'The ' + me.constitution?.legislature + ' advises but cannot block you' : 'No parliament' }}: policies pass by decree.</p> }
       }
       <h3>In force</h3>
       @for (p of active(); track p.id) {

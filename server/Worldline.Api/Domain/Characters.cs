@@ -23,6 +23,11 @@ public sealed class Character
     public List<Memory> Memories { get; set; } = [];
     /// <summary>Hue for the portrait badge.</summary>
     public int Hue { get; set; }
+    public bool Female { get; set; }
+    /// <summary>Military rank 1-6 (see OrderOfBattle.Ranks); 0 for civilians.</summary>
+    public int Rank { get; set; }
+    /// <summary>A post below army level: "div:ArmyId:Formation name" or "grp:GroupId".</summary>
+    public string? Post { get; set; }
 }
 
 public sealed class Memory
@@ -106,6 +111,7 @@ public static class Characters
 
     private static string NewName(GameState g, Nation n, Random rng)
     {
+        if (n.IsMedieval()) return MedievalRules.NewName(g, n, rng, rng.NextDouble() < 0.08);
         var (first, last) = Banks[RegionFor(g, n)];
         var taken = g.Characters.Where(c => c.Nation == n.Code).Select(c => c.Name).ToHashSet();
         for (var i = 0; i < 20; i++)
@@ -118,13 +124,15 @@ public static class Characters
 
     // ---------------------------------------------------------------- generation
 
-    public static string TitleFor(Nation n, string role) => role switch
+    public static string TitleFor(Nation n, string role) => Institutions.CreatedOffice(n, role) is { } office ? office.Title
+        : n.IsMedieval() ? MedievalRules.Title(n, role)
+        : n.Constitution.Titles.TryGetValue(role, out var custom) ? custom : role switch
     {
         "head_of_state" => n.Government.Contains("monarchy", StringComparison.OrdinalIgnoreCase) ? "Monarch"
             : n.Government.Contains("theocratic", StringComparison.OrdinalIgnoreCase) ? "Supreme Leader"
             : n.Government.Contains("junta", StringComparison.OrdinalIgnoreCase) ? "Chairman of the Military Council"
             : n.Government.Contains("One-party", StringComparison.OrdinalIgnoreCase) ? "General Secretary" : "President",
-        "head_of_government" => n.Government.Contains("presidential", StringComparison.OrdinalIgnoreCase) ? "Vice President"
+        "head_of_government" => n.Government.Contains("presidential", StringComparison.OrdinalIgnoreCase) && !n.Government.Contains("semi-presidential", StringComparison.OrdinalIgnoreCase) ? "Vice President"
             : n.Code is "DEU" or "AUT" ? "Chancellor" : "Prime Minister",
         "foreign" => "Foreign Minister", "finance" => "Finance Minister", "defence" => "Defence Minister",
         "intelligence" => "Intelligence Chief", "opposition" => "Leader of the Opposition",
@@ -134,11 +142,11 @@ public static class Characters
 
     public static Character Create(GameState g, Nation n, string role, Random rng, string? name = null)
     {
-        var military = role is "chief_of_staff" or "general" or "admiral";
-        var bank = military ? MilitaryTraits : PoliticalTraits;
+        var military = role is "chief_of_staff" or "general" or "admiral" or "explorer";
+        var bank = n.IsMedieval() ? (military ? MedievalRules.MedievalMilitaryTraits : MedievalRules.MedievalPoliticalTraits) : military ? MilitaryTraits : PoliticalTraits;
         var traits = new List<string>();
         string[][] clashes = [["Hawk", "Dove"], ["Cautious", "Aggressive"], ["Cautious", "Reckless"], ["Nationalist", "Internationalist"],
-            ["Technocrat", "Populist"], ["Reformer", "Corrupt"], ["Defensive expert", "Reckless"]];
+            ["Technocrat", "Populist"], ["Reformer", "Corrupt"], ["Defensive expert", "Reckless"], ["Brave", "Craven"], ["Cruel", "Just"], ["Greedy", "Generous"], ["Chivalrous", "Butcher"]];
         while (traits.Count < 2)
         {
             var t = bank[rng.Next(bank.Length)];
@@ -155,6 +163,7 @@ public static class Characters
             Loyalty = role == "opposition" ? 20 + rng.Next(0, 30) : 55 + rng.Next(0, 40),
             Hue = rng.Next(0, 360),
         };
+        if (n.IsMedieval()) { c.Female = MedievalRules.IsFemaleName(c.Name); c.Title = MedievalRules.Gendered(c.Title, c.Female); }
         g.Characters.Add(c);
         return c;
     }
@@ -171,18 +180,19 @@ public static class Characters
         foreach (var n in g.Nations.Values.Where(n => n.Alive))
         {
             var mine = g.Characters.Where(c => c.Nation == n.Code && c.Alive && c.Active).ToList();
-            var roles = n.Gdp > 30 || n.Code == g.PlayerNation
-                ? CivilRoles
-                : ["head_of_state", "head_of_government", "foreign"];
-            foreach (var role in roles)
+            var roles = g.IsMedieval()
+                ? (n.Realm.Rank <= 2 || n.Code == g.PlayerNation ? ["head_of_state", "head_of_government", "foreign", "finance", "defence", "intelligence"] : new[] { "head_of_state", "head_of_government" })
+                : (n.Gdp > 30 || n.Code == g.PlayerNation ? CivilRoles : ["head_of_state", "head_of_government", "foreign"])
+                    .Where(r => Institutions.HasOffice(n, r)).ToArray();
+            foreach (var role in roles.Concat(n.Constitution.Offices.Select(o => o.Id)))
                 if (!mine.Any(c => c.Role == role))
                 {
                     var created = Create(g, n, role, rng);
-                    if (role == "head_of_government" && string.IsNullOrWhiteSpace(n.Leader)) n.Leader = created.Name;
+                    if (role == Institutions.LeaderRole(n) && string.IsNullOrWhiteSpace(n.Leader)) n.Leader = created.Name;
                 }
             var hasArmy = g.Armies.Any(a => a.Owner == n.Code);
             if (hasArmy && !mine.Any(c => c.Role == "chief_of_staff")) Create(g, n, "chief_of_staff", rng);
-            if (g.ProvincesOf(n.Code).Any(p => p.Coastal) && n.Gdp > 50 && !mine.Any(c => c.Role == "admiral")) Create(g, n, "admiral", rng);
+            if (g.ProvincesOf(n.Code).Any(p => p.Coastal) && (g.IsMedieval() ? n.Realm.Rank <= 2 : n.Gdp > 50) && !mine.Any(c => c.Role == "admiral")) Create(g, n, "admiral", rng);
         }
         foreach (var a in g.Armies)
         {
@@ -192,6 +202,8 @@ public static class Characters
             a.CommanderId = gen.Id;
         }
         foreach (var a in g.Armies) if (a.Formations.Count == 0) Military.SeedFormations(a, g.Nations[a.Owner], rng);
+        OrderOfBattle.Ensure(g, rng);
+        Currency.Ensure(g);
     }
 
     public static Character? Find(GameState g, string? key)
@@ -242,12 +254,11 @@ public static class Characters
         if (existing != null && existing.Nation == n.Code && existing.Alive)
         {
             if (existing.ArmyId != null) { var a = g.Armies.FirstOrDefault(x => x.Id == existing.ArmyId); if (a != null) a.CommanderId = null; existing.ArmyId = null; }
-            existing.Role = role; existing.Title = TitleFor(n, role); existing.Active = true; c = existing;
+            existing.Role = role; existing.Title = n.IsMedieval() ? MedievalRules.Gendered(TitleFor(n, role), existing.Female) : TitleFor(n, role); existing.Active = true; c = existing;
         }
         else c = Create(g, n, role, rng, name);
         Remember(g, c, $"Appointed {c.Title}: {reason}");
-        if (role == "head_of_government" || (role == "head_of_state" && n.Government.Contains("presidential", StringComparison.OrdinalIgnoreCase)))
-            n.Leader = c.Name;
+        if (role == Institutions.LeaderRole(n)) n.Leader = c.Name;
         return c;
     }
 

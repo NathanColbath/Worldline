@@ -58,7 +58,7 @@ public sealed class Deal
 public static class Diplomacy
 {
     public static readonly string[] DealTypes =
-        ["trade_deal", "form_alliance", "non_aggression", "military_access", "transfer_money", "lift_sanctions", "make_peace", "promise"];
+        ["trade_deal", "form_alliance", "non_aggression", "military_access", "grant_base", "send_troops", "grant_concession", "transfer_money", "loan", "invest_abroad", "share_tech", "arms_sale", "lift_sanctions", "make_peace", "promise"];
 
     /// <summary>Roles that can bind their nation to a treaty.</summary>
     public static readonly string[] Negotiators = ["head_of_state", "head_of_government", "foreign"];
@@ -164,9 +164,36 @@ public static class Diplomacy
             case "make_peace" when !g.AtWar(me, them): return null;
             case "lift_sanctions" when !g.Treaties.Any(t => t.Type == "sanctions" && t.A == giver && t.B == receiver): return null;
             case "transfer_money":
-                var cap = Math.Max(0.1, g.Nations[giver].Gdp * 0.05);
-                amount = Math.Round(Math.Clamp(amount, 0.1, cap), 1);
+            case "loan":
+            case "invest_abroad":
+            {
+                var cap = Math.Max(0.1, g.Nations[giver].Gdp * (type == "loan" ? 0.1 : 0.05));
+                amount = Math.Clamp(amount <= 0 ? cap / 5 : amount, Math.Min(0.1, cap), cap);
+                amount = Math.Round(amount, g.IsMedieval() ? 4 : 1);
                 break;
+            }
+            case "arms_sale":
+            {
+                // The receiver buys; the cap is what the buyer can pay.
+                var cap = Math.Max(0.1, g.Nations[receiver].Gdp * 0.05);
+                amount = Math.Round(Math.Clamp(amount <= 0 ? cap / 5 : amount, Math.Min(0.1, cap), cap), g.IsMedieval() ? 4 : 1);
+                break;
+            }
+            case "share_tech":
+                amount = Math.Clamp(amount <= 0 ? 6 : amount, 1, 24);
+                break;
+            case "grant_base" when g.AtWar(me, them) || g.HasBase(receiver, giver): return null;
+            case "grant_base": amount = 0; break;
+            case "send_troops" when g.AtWar(me, them): return null;
+            case "send_troops":
+            {
+                var pool = g.Armies.Where(a => a.Owner == giver && a.LentBy == null).Sum(a => a.Strength);
+                if (pool < 1) return null;
+                amount = Math.Round(Math.Clamp(amount <= 0 ? pool * 0.15 : amount, 0.5, pool * 0.5), 1);
+                break;
+            }
+            case "grant_concession" when g.AtWar(me, them): return null;
+            case "grant_concession": amount = Math.Clamp(Math.Round(amount <= 0 ? 1 : amount), 1, 5); break;
             case "trade_deal":
                 amount = Math.Clamp(amount <= 0 ? 0.5 : amount, 0.1, 2);
                 break;
@@ -192,7 +219,14 @@ public static class Diplomacy
             "form_alliance" => $"Defensive alliance between {N(d.Giver)} and {N(d.Receiver)}",
             "non_aggression" => $"Non-aggression pact between {N(d.Giver)} and {N(d.Receiver)}",
             "military_access" => $"{N(d.Giver)} grants military access to {N(d.Receiver)}",
-            "transfer_money" => $"{N(d.Giver)} pays ${d.Amount.ToString("0.#", CultureInfo.InvariantCulture)}bn to {N(d.Receiver)}",
+            "grant_base" => $"{N(d.Giver)} lets {N(d.Receiver)} open a {(g.IsMedieval() ? "garrison" : "military base")} on its soil",
+            "send_troops" => $"{N(d.Giver)} sends {d.Amount:0.#}k troops to fight under {N(d.Receiver)}'s command",
+            "grant_concession" => $"{N(d.Giver)} grants {N(d.Receiver)} a {(g.IsMedieval() ? "mining or trading charter" : "resource concession")} ({d.Amount:0} level{(d.Amount >= 2 ? "s" : "")})",
+            "transfer_money" => $"{N(d.Giver)} pays {Era.Money(g.Era, d.Amount)} to {N(d.Receiver)}",
+            "loan" => $"{N(d.Giver)} lends {Era.Money(g.Era, d.Amount)} to {N(d.Receiver)}",
+            "invest_abroad" => $"{N(d.Giver)} invests {Era.Money(g.Era, d.Amount)} in {N(d.Receiver)}",
+            "share_tech" => $"{N(d.Giver)} shares technology with {N(d.Receiver)} ({d.Amount:0} months of research)",
+            "arms_sale" => $"{N(d.Giver)} sells arms worth {Era.Money(g.Era, d.Amount)} to {N(d.Receiver)}",
             "lift_sanctions" => $"{N(d.Giver)} lifts sanctions on {N(d.Receiver)}",
             "make_peace" => $"Peace between {N(d.Giver)} and {N(d.Receiver)}",
             "order" => $"Order: {d.Summary}",
@@ -222,7 +256,12 @@ public static class Diplomacy
         var nation = d.Type == "promise" && d.Giver == d.Receiver ? d.Giver : Counterpart(g, d);
         var c = PartyFor(g, conv, nation);
         string result;
-        if (d.Type == "promise") result = $"Agreed: {d.Summary}";
+        if (d.Type == "promise")
+        {
+            result = $"Agreed: {d.Summary}";
+            // Promises bind: the game master sees them every month until they expire and must honour or punish them.
+            g.Commitments.Add(new Commitment { Nation = nation, Summary = d.Summary, Turn = g.Turn, Until = g.Turn + 12 });
+        }
         else
         {
             try { result = ActionApplier.Apply(g, new WorldAction { Type = d.Type, Actor = d.Giver, Target = d.Receiver, Amount = d.Amount, Text = d.Summary }, rng); }

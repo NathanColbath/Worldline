@@ -5,10 +5,13 @@ namespace Worldline.Api.Services;
 
 public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, ILogger<TurnService> log)
 {
-    public static readonly HashSet<string> DirectCommands = ["move_army", "recruit", "disband", "set_tax", "set_spending", "invest", "assign_commander", "appoint", "dismiss",
+    public static readonly HashSet<string> DirectCommands = ["set_government", "set_institutions", "start_scheme", "cancel_scheme", "move_army", "recruit", "disband", "set_tax", "set_spending", "invest", "assign_commander", "appoint", "dismiss",
         "set_tariff", "export_ban", "stockpile", "close_strait", "build_ship", "move_fleet", "fleet_mission", "enact_policy", "repeal_policy",
         "build_network", "counter_intel", "spy_op", "buy_air", "air_strike", "missile_strike", "nuclear_alert", "nuclear_threat", "nuclear_strike",
-        "research", "research_spending", "build_squadron", "rebase_squadron", "squadron_mission", "disband_squadron", "set_command", "counter_terror", "raid_group", "assign_admiral", "rename_fleet", "transfer_ships", "refit_fleet", "scrap_ships", "join_bloc", "leave_bloc", "propose_resolution", "vote_resolution", "grant_autonomy", "crackdown", "referendum"];
+        "research", "research_spending", "build_squadron", "rebase_squadron", "squadron_mission", "disband_squadron", "set_command", "counter_terror", "raid_group", "assign_admiral", "rename_fleet", "transfer_ships", "refit_fleet", "scrap_ships", "join_bloc", "leave_bloc", "propose_resolution", "vote_resolution", "grant_autonomy", "crackdown", "referendum",
+        "raise_levies", "dismiss_levies", "explore", "found_colony", "abandon_colony", "native_relations", "designate_heir", "estate_privilege", "revoke_privilege", "convert_province", "hire_mercenaries",
+        "set_stance", "launch_operation", "cancel_operation", "establish_base", "close_base", "lend_army", "send_troops", "recall_army",
+        "buy_concession", "nationalize", "answer_request", "stimulus", "split_army", "merge_armies", "promote_officer", "form_army_group", "set_army_group", "disband_army_group", "rename_army_group", "transfer_formation", "sanction", "lift_sanctions", "call_sanctions", "ultimatum", "set_currency"];
 
     public IWorldAi Provider(string id) =>
         providers.FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase))
@@ -25,10 +28,10 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
         var result = ActionApplier.Apply(g, cmd, Random.Shared);
         if (cmd.Type is "set_tax" or "set_spending" or "set_tariff" or "export_ban" or "stockpile" or "close_strait" or "join_bloc" or "leave_bloc" or "research_spending" or "nuclear_alert" or "grant_autonomy" or "crackdown")
             Policies.Log(g, g.Nations[g.PlayerNation], cmd.Type, "changed", result);
-        Characters.Ensure(g);
+        Engine.Phase = "Characters.Ensure"; Characters.Ensure(g);
         g.PendingNotes.Add(result);
-        Engine.RecalculateEconomy(g);
-        if (cmd.Type is "invest" or "move_army" or "recruit" or "disband") Logistics.Run(g, null, null);
+        Engine.Phase = "Engine.RecalculateEconomy"; Engine.RecalculateEconomy(g);
+        if (cmd.Type is "invest" or "move_army" or "recruit" or "disband") { Engine.Phase = "Logistics.Run"; Logistics.Run(g, null, null); }
         return result;
     }
 
@@ -38,9 +41,9 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
         var ai = Provider(providerId);
         var regimes = g.Nations.Values.ToDictionary(n => n.Code, n => Flags.RegimeFamily(n.Government));
         var orders = orderList.Select(o => o.Trim()).Where(o => o.Length > 0).Take(25).ToList();
-        Trade.Prepare(g);
+        Engine.Phase = "Trade.Prepare"; Trade.Prepare(g);
         var prompt = PromptBuilder.BuildTurnPrompt(g, orders, g.PendingNotes);
-        var result = await ai.SimulateAsync(PromptBuilder.SystemPrompt, prompt, ct);
+        var result = await ai.SimulateAsync(PromptBuilder.SystemPromptFor(g.Era), prompt, ct);
 
         var report = new TurnReport
         {
@@ -63,17 +66,23 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
                 Index = i + 1,
                 Order = orders[i],
                 Status = ai.Id == "offline" ? "skipped" : o?.Status ?? "pending",
-                Result = ai.Id == "offline" ? "Written orders need an AI game master (Claude or DeepSeek)."
+                Result = ai.Id == "offline" ? "Written orders need an AI game master (Claude, DeepSeek or Venice)."
                     : string.IsNullOrWhiteSpace(o?.Result) ? "No word yet on this order." : o!.Result,
             });
         }
 
         var rng = new Random(HashCode.Combine(g.Id, g.Turn));
+        var touched = new HashSet<string>();
         foreach (var action in result.Actions ?? [])
         {
             if (action == null) continue;
             Normalize(action);
-            try { report.Applied.Add(ActionApplier.Apply(g, action, rng)); }
+            try
+            {
+                report.Applied.Add(ActionApplier.Apply(g, action, rng));
+                if (action.Type is not ("remember" or "set_goals")) { touched.Add(action.Actor); touched.Add(action.Target); }
+                if (g.FindProvince(action.Province) is { } ap) touched.Add(ap.Owner);
+            }
             catch (ActionException ex)
             {
                 report.Rejected.Add($"{action}: {ex.Message}");
@@ -87,13 +96,18 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
             e.Day = Math.Clamp(e.Day <= 0 ? rng.Next(1, 29) : e.Day, 1, 28);
             e.Province = ResolveLocation(g, e);
         }
+        // Events the game master wrote but backed with no action changed nothing: show them to it next month.
+        g.Unbacked = ai.Id == "offline" ? [] : report.Events
+            .Where(e => e.Nations.Count > 0 && !e.Nations.Any(touched.Contains))
+            .Select(e => $"{e.Title} ({string.Join(", ", e.Nations)})").Take(8).ToList();
+        g.Commitments.RemoveAll(c => g.Turn > c.Until);
 
         // Background life: nations act on their own and random events strike, every month.
-        WorldDirector.Run(g, report, rng, aiActive: ai.Id != "offline");
+        Engine.Phase = "WorldDirector.Run"; WorldDirector.Run(g, report, rng, aiActive: ai.Id != "offline");
 
-        Engine.RecalculateEconomy(g);
-        Engine.PlanAiArmies(g);
-        Engine.Simulate(g, report, rng);
+        Engine.Phase = "Engine.RecalculateEconomy"; Engine.RecalculateEconomy(g);
+        Engine.Phase = "Engine.PlanAiArmies"; Engine.PlanAiArmies(g);
+        Engine.Phase = "Engine.Simulate"; Engine.Simulate(g, report, rng);
 
         if (ai.Id == "offline")
         {
@@ -120,10 +134,11 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
             }
         }
 
-        Characters.Ensure(g);
-        AgeCharacters(g, report, rng);
-        RefreshSymbols(g, report, regimes, ai.Id, rng);
-        Diplomacy.EndOfTurn(g, report, rng);
+        Engine.Phase = "Characters.Ensure"; Characters.Ensure(g);
+        Engine.Phase = "AgeCharacters"; AgeCharacters(g, report, rng);
+        Player.EnsureSeat(g);
+        Engine.Phase = "RefreshSymbols"; RefreshSymbols(g, report, regimes, ai.Id, rng);
+        Engine.Phase = "Diplomacy.EndOfTurn"; Diplomacy.EndOfTurn(g, report, rng);
         Choices.Run(g, report, rng);
         Snapshot(g);
         g.Provider = ai.Id;
@@ -193,8 +208,9 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
     /// <summary>A new year ages everyone; the old occasionally die in office.</summary>
     private static void AgeCharacters(GameState g, TurnReport report, Random rng)
     {
+        if (g.IsMedieval()) { MedievalRules.Mortality(g, report, rng); return; }
         if (g.Month == 1) foreach (var c in g.Characters.Where(c => c.Alive)) c.Age++;
-        foreach (var c in g.Characters.Where(c => c.Alive && c.Active && c.Age > 72).ToList())
+        foreach (var c in g.Characters.Where(c => c.Alive && c.Active && c.Age > 72 && !Player.Is(g, c)).ToList())
         {
             if (rng.NextDouble() > 0.004 * (c.Age - 70)) continue;
             var role = c.Role;

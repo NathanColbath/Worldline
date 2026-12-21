@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GameStore, fmtTroops } from '../game.store';
@@ -30,6 +30,9 @@ const TYPE_LABEL: Record<string, string> = {
           <div><span>Morale</span><b>{{ a.morale | percent }}</b></div>
           <div><span>Experience</span><b>{{ a.experience | number: '1.0-0' }}</b></div>
         </div>
+        @if (a.lentBy) { <p class="lent">{{ a.lentBy === store.game()?.playerNation ? 'Lent to ' + store.nationName(a.owner) + ': they command it, you pay for it.' : 'Expeditionary force from ' + store.nationName(a.lentBy) + ', under your command.' }}</p> }
+        @if (operation(); as op) { <p class="op">{{ op.name }} · {{ op.progress }}</p> }
+        @if (a.stance) { <p class="op">Standing order: <b>{{ stanceLabel(a.stance) }}</b></p> }
         <div class="supply" [class]="'supply s-' + (a.supplyState ?? 'supplied').replace(' ', '-')">
           <span>Supply</span>
           <div class="meter"><i [style.width.%]="(a.supply ?? 1) * 100"></i></div>
@@ -40,18 +43,33 @@ const TYPE_LABEL: Record<string, string> = {
         <div class="mix">@for (t of mix(); track t.type) { <i [style.width.%]="t.share * 100" [style.background]="color(t.type)" [title]="label(t.type) + ' ' + (t.share * 100).toFixed(0) + '%'"></i> }</div>
         <ul class="formations">
           @for (f of a.formations; track f.name) {
-            <li><span class="dot" [style.background]="color(f.type)"></span><span class="fn">{{ f.name }}</span><b>{{ troops(f.share * a.strength) }}</b></li>
+            <li>
+              @if (mine() && a.formations.length > 1) { <input type="checkbox" class="chk" [checked]="splitPick().includes(f.name)" (change)="togglePick(f.name)" [title]="'Pick ' + f.name + ' to split off'" /> }
+              <span class="dot" [style.background]="color(f.type)"></span><span class="fn">{{ f.name }}</span><b>{{ troops(f.share * a.strength) }}</b>
+            </li>
           }
         </ul>
 
         <h4>Commander</h4>
         @if (commander(); as c) { <wl-person [c]="c" /> } @else { <p class="muted">No commander. The army fights without leadership bonuses.</p> }
+        @if (lentMine()) { <div class="row"><button type="button" (click)="recall(a.id)">Recall from {{ store.nationName(a.owner) }}</button></div> }
+
+        @if (mine()) {
+          <div class="row split">
+            <button type="button" class="tiny" [disabled]="a.strength < 1" (click)="split(a.id)" title="Divide every formation evenly into two armies">Split in half</button>
+            <button type="button" class="tiny" [disabled]="!splitPick().length || splitPick().length >= a.formations.length" (click)="split(a.id, splitPick())"
+              title="Tick formations above, then form them into a new army">Split off ticked ({{ splitPick().length }})</button>
+          </div>
+          @for (o of mergeable(); track o.id) {
+            <div class="row split"><button type="button" class="tiny" (click)="merge(a.id, o.id)">Merge {{ o.name }} ({{ troops(o.strength) }}) into this army</button></div>
+          }
+        }
 
         @if (mine()) {
           <div class="row">
             <select [ngModel]="pick()" (ngModelChange)="pick.set($event)">
               <option value="">Change commander\u2026</option>
-              @for (c of candidates(); track c.id) { <option [value]="c.id">{{ c.name }} \u2014 skill {{ c.skill }}, {{ c.traits.join('/') }}{{ c.armyId ? ' (commands ' + armyOf(c.armyId) + ')' : '' }}</option> }
+              @for (c of candidates(); track c.id) { <option [value]="c.id" [disabled]="(c.rank ?? 4) < 4">{{ c.title }} {{ c.name }} \u2014 skill {{ c.skill }}, {{ c.traits.join('/') }}{{ c.armyId ? ' (commands ' + armyOf(c.armyId) + ')' : '' }}</option> }
             </select>
             <button type="button" [disabled]="!pick()" (click)="assign(a.id)">Assign</button>
           </div>
@@ -65,6 +83,24 @@ const TYPE_LABEL: Record<string, string> = {
               <button type="button" (click)="recruit(a.province)">Raise</button>
             </div>
             <p class="hint">Armour wins in open country, artillery and air support help everywhere, marines cut the penalty for landings.</p>
+          }
+          <h4>Standing order</h4>
+          <div class="row stances">
+            @for (s of stances; track s.id) {
+              <button type="button" class="tiny" [class.on]="(a.stance ?? '') === s.id" [title]="s.hint" (click)="stance(a.id, s.id)">{{ s.label }}</button>
+            }
+          </div>
+          @if (a.lentBy) {
+            <div class="row"><button type="button" (click)="recall(a.id)">Send home to {{ store.nationName(a.lentBy) }}</button></div>
+          } @else if (friends().length) {
+            <h4>Expeditionary force</h4>
+            <div class="row">
+              <select [ngModel]="lendTo()" (ngModelChange)="lendTo.set($event)">
+                <option value="">Put this army under a friend's command…</option>
+                @for (f of friends(); track f.code) { <option [value]="f.code">{{ f.name }}{{ f.atWar ? ' (at war)' : '' }}</option> }
+              </select>
+              <button type="button" [disabled]="!lendTo()" (click)="lend(a.id)">Lend</button>
+            </div>
           }
           <div class="row acts">
             <button type="button" (click)="store.selectedArmy.set(a.id); store.inspectedArmy.set(null)">Move</button>
@@ -93,9 +129,13 @@ const TYPE_LABEL: Record<string, string> = {
     .formations li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid #1f2b44; }
     .fn { flex: 1; } .dot { width: 9px; height: 9px; border-radius: 2px; flex: none; }
     h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 12px 0 6px; }
+    .chk { margin: 0; accent-color: #d9b45b; } .split { flex-wrap: wrap; }
     .row { display: flex; gap: 6px; margin-top: 6px; } .row select { flex: 1; min-width: 0; } .row input { width: 70px; }
     .acts { margin-top: 12px; } .acts button { flex: 1; }
     .hint, .muted { font-size: 11px; color: #7d889e; margin: 4px 0 0; }
+    .lent, .op { font-size: 12px; margin: 4px 0; padding: 5px 8px; border-radius: 6px; background: #1b263b; color: #cfd6e4; }
+    .lent { border-left: 3px solid #d9b45b; } .op { border-left: 3px solid #6b9aa8; }
+    .stances { flex-wrap: wrap; } .stances button.on { background: #d9b45b; color: #1a2236; border-color: #d9b45b; }
   `,
 })
 export class ArmyCardComponent {
@@ -108,6 +148,44 @@ export class ArmyCardComponent {
 
   readonly army = computed(() => this.store.game()?.armies.find(a => a.id === this.store.inspectedArmy()) ?? null);
   readonly mine = computed(() => this.army()?.owner === this.store.game()?.playerNation);
+  readonly lentMine = computed(() => !!this.army()?.lentBy && this.army()?.lentBy === this.store.game()?.playerNation);
+  readonly operation = computed(() => this.store.game()?.operations?.find(o => o.id === this.army()?.operationId) ?? null);
+  readonly lendTo = signal('');
+  /** Formations ticked to split off. */
+  readonly splitPick = signal<string[]>([]);
+  private readonly clearPick = effect(() => { this.store.inspectedArmy(); untracked(() => this.splitPick.set([])); });
+  togglePick(name: string) { this.splitPick.update(l => l.includes(name) ? l.filter(x => x !== name) : [...l, name]); }
+  /** My other armies standing in the same province, under the same command. */
+  readonly mergeable = computed(() => {
+    const a = this.army(), g = this.store.game();
+    if (!a || !g) return [];
+    return g.armies.filter(o => o.id !== a.id && o.owner === a.owner && o.province === a.province && (o.lentBy ?? null) === (a.lentBy ?? null));
+  });
+  split(army: string, formations?: string[]) {
+    void this.store.command({ type: 'split_army', army, text: formations?.join(', ') ?? '' });
+    this.splitPick.set([]);
+  }
+  merge(army: string, other: string) { void this.store.command({ type: 'merge_armies', army, target: other }); }
+  readonly stances = [
+    { id: '', label: 'Free', hint: 'The high command (or your orders) moves it.' },
+    { id: 'hold', label: 'Hold', hint: 'Garrison where it stands: +20% defence, never moved automatically.' },
+    { id: 'defend', label: 'Defend', hint: 'Only fights on your own soil.' },
+    { id: 'raid', label: 'Raid', hint: 'Plunders nearby enemy country while at war; comes home when supplies run low.' },
+  ];
+  readonly friends = computed(() => {
+    const g = this.store.game();
+    if (!g) return [];
+    const me = g.playerNation;
+    const allied = new Set(g.treaties.filter(t => t.type === 'alliance' && (t.a === me || t.b === me)).map(t => (t.a === me ? t.b : t.a)));
+    const atWar = new Set(g.wars.flatMap(w => [...w.attackers, ...w.defenders]));
+    return Object.values(g.nations).filter(n => n.alive && n.code !== me && (allied.has(n.code) || this.store.opinion(me, n.code) > 10))
+      .map(n => ({ code: n.code, name: n.name, atWar: atWar.has(n.code) }))
+      .sort((a, b) => Number(b.atWar) - Number(a.atWar) || a.name.localeCompare(b.name));
+  });
+  stanceLabel(s: string) { return this.stances.find(x => x.id === s)?.label ?? s; }
+  stance(army: string, text: string) { void this.store.command({ type: 'set_stance', army, text: text || 'free' }); }
+  lend(army: string) { void this.store.command({ type: 'lend_army', army, target: this.lendTo() }); this.lendTo.set(''); }
+  recall(army: string) { void this.store.command({ type: 'recall_army', army }); }
   readonly commander = computed(() => this.store.character(this.army()?.commanderId));
   readonly mix = computed(() => {
     const totals: Record<string, number> = {};

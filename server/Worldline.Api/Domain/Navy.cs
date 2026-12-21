@@ -231,8 +231,60 @@ public static class Navy
     private static readonly string[] TableOrder = ["D-CARRIER", "D-CRUISER", "D-DESTROYER", "D-FRIGATE", "D-CORVETTE", "D-SUB", "D-AMPHIB", "D-PATROL"];
 
     /// <summary>Gives a new game (or an older save) its shipyards, common designs and starting fleets.</summary>
+    /// <summary>The ships of 1400. "Unlock" names the advance that lets a realm build them ("" = everyone).</summary>
+    public static readonly (ShipDesign Design, string Unlock, string Help)[] MedievalDesigns =
+    [
+        (new() { Id = "M-COG", Name = "Cog", Hull = "cog", Attack = 1, Defense = 3, Speed = 3, Transport = 2, Cost = 0.006, Months = 4, Yard = 1 }, "", "Round-bellied trader of the northern seas; carries men and goods, fights from its castles."),
+        (new() { Id = "M-GALLEY", Name = "Galley", Hull = "galley", Attack = 2, Defense = 2, Speed = 5, Transport = 1, Cost = 0.008, Months = 4, Yard = 1 }, "", "Oared warship of the Mediterranean: fast in calm water, poor in the open ocean."),
+        (new() { Id = "M-WAR_GALLEY", Name = "War galley", Hull = "war_galley", Attack = 4, Defense = 3, Speed = 5, LandAttack = 1, Cost = 0.015, Months = 6, Yard = 2 }, "", "Heavy galley with a ram, a fighting platform and crossbowmen."),
+        (new() { Id = "M-GREAT_GALLEY", Name = "Great galley", Hull = "great_galley", Attack = 2, Defense = 4, Speed = 4, Transport = 3, Cost = 0.02, Months = 7, Yard = 2 }, "", "Merchant galley of Venice and Genoa carrying spices and silk; well defended."),
+        (new() { Id = "M-CARAVEL", Name = "Caravel", Hull = "caravel", Attack = 1, Defense = 2, Speed = 6, Transport = 1, Sensors = 3, Cost = 0.01, Months = 5, Yard = 1 }, "caravel", "Light lateen-rigged explorer that can sail into the wind: the ship of discovery."),
+        (new() { Id = "M-CARRACK", Name = "Carrack", Hull = "carrack", Attack = 4, Defense = 6, Speed = 4, Transport = 4, LandAttack = 1, Cost = 0.035, Months = 9, Yard = 2 }, "carrack", "Great ocean-going ship with high castles and, later, guns."),
+        (new() { Id = "M-JUNK", Name = "Treasure junk", Hull = "junk", Attack = 3, Defense = 6, Speed = 3, Transport = 5, Cost = 0.04, Months = 10, Yard = 3 }, "", "Vast many-masted junk of the Chinese fleets."),
+        (new() { Id = "M-DHOW", Name = "Dhow", Hull = "dhow", Attack = 1, Defense = 2, Speed = 5, Transport = 2, Cost = 0.005, Months = 3, Yard = 1 }, "", "Sewn-hull trader of the monsoon seas."),
+    ];
+
+    public static bool CanBuild(Nation n, ShipDesign d)
+    {
+        if (!n.IsMedieval()) return true;
+        var m = MedievalDesigns.FirstOrDefault(x => x.Design.Id == d.Id);
+        if (m.Design == null) return true;
+        if (d.Id == "M-JUNK" && n.Realm.TechGroup != "chinese") return false;
+        if (d.Id == "M-DHOW" && n.Realm.TechGroup is not ("muslim" or "indian" or "sub_saharan")) return false;
+        if (d.Id is "M-GALLEY" or "M-WAR_GALLEY" or "M-GREAT_GALLEY" && n.Realm.TechGroup is "chinese" or "north_american" or "oceanic" or "mesoamerican" or "andean") return false;
+        return m.Unlock == "" || n.Research.Done.Any(t => Tech.All.FirstOrDefault(x => x.Id == t)?.Unlocks == m.Unlock);
+    }
+
+    private static void EnsureMedieval(GameState g)
+    {
+        foreach (var (d, _, _) in MedievalDesigns) g.Designs.Add(d);
+        foreach (var n in g.Nations.Values.Where(n => n.Alive))
+        {
+            var coast = g.ProvincesOf(n.Code).Where(p => p.Coastal && Trade.BasinAt(p.Lat, p.Lon) != null).OrderByDescending(p => p.Development * p.Population).ToList();
+            if (coast.Count == 0 || n.Realm.TechGroup is "north_american" or "oceanic" or "andean") continue;
+            var ships = n.Realm.Rank == 1 ? 14 : n.Realm.Rank == 2 ? 7 : n.Government is "merchant_republic" ? 10 : 2;
+            if (n.Code is "VEN" or "GEN") ships = 30;
+            if (n.Code is "MNG" or "MIN") ships = 40;
+            coast[0].Shipyard = Math.Max(coast[0].Shipyard, n.Code is "VEN" or "GEN" or "MNG" or "MIN" ? 3 : n.Realm.Rank <= 2 ? 2 : 1);
+            var zone = Trade.BasinAt(coast[0].Lat, coast[0].Lon)!;
+            var tg = n.Realm.TechGroup;
+            var mix = tg == "chinese" ? new[] { ("M-JUNK", 0.4), ("M-COG", 0.6) }
+                : tg is "muslim" or "indian" or "sub_saharan" ? zone is "MED" or "BLACK" ? new[] { ("M-GALLEY", 0.6), ("M-WAR_GALLEY", 0.2), ("M-DHOW", 0.2) } : new[] { ("M-DHOW", 0.8), ("M-GALLEY", 0.2) }
+                : zone is "MED" or "BLACK" ? new[] { ("M-GALLEY", 0.5), ("M-WAR_GALLEY", 0.2), ("M-GREAT_GALLEY", 0.3) }
+                : new[] { ("M-COG", 0.85), ("M-GALLEY", 0.15) };
+            var fleet = new Fleet { Id = $"F{g.NextFleetId++}", Owner = n.Code, Zone = zone, Name = $"{(n.Realm.Short != "" ? n.Realm.Short : n.Name)} Fleet" };
+            foreach (var (id, share) in mix)
+            {
+                var count = (int)Math.Round(ships * share);
+                if (count > 0) fleet.Groups.Add(new ShipGroup { DesignId = id, Count = count, Health = 1 });
+            }
+            if (fleet.Groups.Count > 0) g.Fleets.Add(fleet);
+        }
+    }
+
     public static void Ensure(GameState g)
     {
+        if (g.Designs.Count == 0 && g.IsMedieval()) EnsureMedieval(g);
         if (g.Designs.Count > 0) { Crew(g); return; }
         foreach (var (id, name, hull, mods) in CommonDesigns) g.Designs.Add(Design(id, "", name, hull, mods));
 
@@ -367,11 +419,12 @@ public static class Navy
                     .FirstOrDefault(x => x.Id.ToLowerInvariant() == key || x.Name.ToLowerInvariant() == key)
                 ?? g.Designs.Where(x => x.Owner == "" || x.Owner == n.Code).FirstOrDefault(x => x.Hull == key || x.Name.ToLowerInvariant().Contains(key))
                 ?? throw new ActionException($"unknown ship design '{designKey}'");
+        if (!CanBuild(n, d)) throw new ActionException($"{n.Name} cannot build a {d.Name} (needs the right shipwrights or an advance)");
         if (p.Shipyard < d.Yard) throw new ActionException($"a {d.Name} needs a level {d.Yard} shipyard ({p.Name} is level {p.Shipyard})");
         var slots = p.Shipyard * 2;
         var busy = g.Projects.Where(x => x.Kind == "ship" && x.Province == p.Id).Sum(x => 1);
         if (busy >= slots) throw new ActionException($"all {slots} slipways at {p.Name} are busy");
-        count = Math.Clamp(count, 1, d.Hull is "carrier" ? 1 : d.Hull is "patrol" or "corvette" ? 12 : 6);
+        count = Math.Clamp(count, 1, d.Hull is "carrier" ? 1 : d.Hull is "patrol" or "corvette" or "cog" or "galley" or "dhow" ? 12 : 6);
         var cost = d.Cost * count * Math.Clamp(1.6 - n.Productivity * 0.0 - Math.Log10(Math.Max(1, Engine.GdpPerCapita(n))) * 0.25, 0.8, 1.6);
         var months = (int)Math.Max(2, Math.Round(d.Months * Policies.Mult(n, "ship_time") * (1 + (count - 1) * 0.15)));
         n.Treasury -= cost;
@@ -383,7 +436,7 @@ public static class Navy
             Label = count == 1 ? d.Name : $"{count} × {d.Name}", Cost = Math.Round(cost, 2), Months = months, Gain = count,
             StartTurn = g.Turn, StartDate = g.DateLabel,
         });
-        return $"{n.Name} laid down {(count == 1 ? "a " + d.Name : count + " " + d.Name + (d.Name.EndsWith('s') ? "" : "s"))} at {p.Name} (${cost.ToString("0.#", CultureInfo.InvariantCulture)}bn, {months} months).";
+        return $"{n.Name} laid down {(count == 1 ? "a " + d.Name : count + " " + d.Name + (d.Name.EndsWith('s') ? "" : "s"))} at {p.Name} ({Era.Money(n.Era, cost)}, {months} months).";
     }
 
     public static Fleet FindFleet(GameState g, string owner, string key) =>
@@ -476,7 +529,7 @@ public static class Navy
         if (n.Treasury < 0) { n.Debt -= n.Treasury; n.Treasury = 0; }
         n.LastBudget.Investment += cost;
         foreach (var x in f.Groups) x.Health = 1;
-        return $"The {f.Name} was refitted (${cost.ToString("0.##", CultureInfo.InvariantCulture)}bn).";
+        return $"The {f.Name} was refitted ({Era.Money(g.Era, cost)}).";
     }
 
     public static string Scrap(GameState g, Nation n, string fleetKey, string designKey, int count)
@@ -491,7 +544,7 @@ public static class Navy
         grp.Names = grp.Names.Take(grp.Count).ToList();
         f.Groups.RemoveAll(x => x.Count <= 0);
         if (f.Groups.Count == 0) g.Fleets.Remove(f);
-        return $"{count} ship{(count > 1 ? "s" : "")} decommissioned (scrap value ${refund.ToString("0.##", CultureInfo.InvariantCulture)}bn).";
+        return $"{count} ship{(count > 1 ? "s" : "")} decommissioned (scrap value {Era.Money(g.Era, refund)}).";
     }
 
     /// <summary>Sea route between zones avoiding straits closed to this nation.</summary>
@@ -503,7 +556,7 @@ public static class Navy
         {
             var z = queue.Dequeue();
             if (z == to) break;
-            foreach (var (a, b, cp) in Trade.LaneList())
+            foreach (var (a, b, cp) in Trade.LaneList(g))
             {
                 var next = a == z ? b : b == z ? a : null;
                 if (next == null || prev.ContainsKey(next)) continue;

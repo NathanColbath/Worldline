@@ -1,0 +1,4450 @@
+{
+ "ARG-13": {
+  "people": "Chaná and Minuane",
+  "density": 0.06
+ },
+ "ARG-02": {
+  "people": "Wichí",
+  "density": 0.06
+ },
+ "ARG-01": {
+  "people": "Omaguaca",
+  "density": 0.2
+ },
+ "ARG-03": {
+  "people": "Qom (Toba)",
+  "density": 0.05
+ },
+ "ARG-05": {
+  "people": "Guaraní",
+  "density": 0.12
+ },
+ "ARG-04": {
+  "people": "Mocoví and Qom",
+  "density": 0.05
+ },
+ "ARG-09": {
+  "people": "Guaraní and Caracará",
+  "density": 0.1
+ },
+ "ARG-07": {
+  "people": "Diaguita (Calchaquí)",
+  "density": 0.2
+ },
+ "ARG-10": {
+  "people": "Diaguita",
+  "density": 0.12
+ },
+ "ARG-12": {
+  "people": "Huarpe",
+  "density": 0.1
+ },
+ "ARG-16": {
+  "people": "Huarpe",
+  "density": 0.12
+ },
+ "ARG-20": {
+  "people": "Pehuenche",
+  "density": 0.04
+ },
+ "ARG-22": {
+  "people": "Tehuelche",
+  "density": 0.01
+ },
+ "ARG-21": {
+  "people": "Tehuelche",
+  "density": 0.01
+ },
+ "ARG-23": {
+  "people": "Tehuelche (Aónikenk)",
+  "density": 0.01
+ },
+ "ARG-24": {
+  "people": "Selk'nam and Yaghan",
+  "density": 0.01
+ },
+ "ARG-18": {
+  "people": "Querandí",
+  "density": 0.04
+ },
+ "ARG-17": {
+  "people": "Querandí",
+  "density": 0.1
+ },
+ "ARG-11": {
+  "people": "Timbú and Quiloazas",
+  "density": 0.08
+ },
+ "ARG-06": {
+  "people": "Tonocoté and Diaguita",
+  "density": 0.2
+ },
+ "ARG-08": {
+  "people": "Tonocoté and Lule",
+  "density": 0.12
+ },
+ "ARG-15": {
+  "people": "Huarpe and Comechingón",
+  "density": 0.06
+ },
+ "ARG-19": {
+  "people": "Pampa hunters",
+  "density": 0.02
+ },
+ "ARG-14": {
+  "people": "Comechingón and Sanavirón",
+  "density": 0.15
+ },
+ "URY-04": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-01": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-02": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-03": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-14": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-09": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-06": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-18": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-17": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-19": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-16": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-15": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-10": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-07": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-05": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-08": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-11": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-12": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "URY-13": {
+  "people": "Charrúa",
+  "density": 0.04
+ },
+ "IDN-32": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-09": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-23": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-18": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-21": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-22": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-14": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-11": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-07": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-05": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-16": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-24": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-20": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-03": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "IDN-12": {
+  "people": "Dayak, Toraja and Papuan peoples",
+  "density": 0.2
+ },
+ "MYS-04": {
+  "people": "Orang Asli and Dayak peoples",
+  "density": 0.12
+ },
+ "MYS-13": {
+  "people": "Orang Asli and Dayak peoples",
+  "density": 0.12
+ },
+ "MYS-10": {
+  "people": "Orang Asli and Dayak peoples",
+  "density": 0.12
+ },
+ "MYS-12": {
+  "people": "Orang Asli and Dayak peoples",
+  "density": 0.12
+ },
+ "MYS-11": {
+  "people": "Orang Asli and Dayak peoples",
+  "density": 0.12
+ },
+ "CHL-01": {
+  "people": "Aymara and Changos",
+  "density": 0.08
+ },
+ "CHL-02": {
+  "people": "Aymara and Changos",
+  "density": 0.05
+ },
+ "CHL-03": {
+  "people": "Atacameño (Lickanantay)",
+  "density": 0.05
+ },
+ "CHL-04": {
+  "people": "Diaguita",
+  "density": 0.12
+ },
+ "CHL-05": {
+  "people": "Diaguita",
+  "density": 0.15
+ },
+ "CHL-07": {
+  "people": "Picunche",
+  "density": 0.3
+ },
+ "CHL-06": {
+  "people": "Picunche",
+  "density": 0.25
+ },
+ "CHL-09": {
+  "people": "Picunche and Mapuche",
+  "density": 0.25
+ },
+ "CHL-08": {
+  "people": "Picunche",
+  "density": 0.25
+ },
+ "CHL-10": {
+  "people": "Mapuche",
+  "density": 0.3
+ },
+ "CHL-12": {
+  "people": "Mapuche",
+  "density": 0.35
+ },
+ "CHL-11": {
+  "people": "Mapuche",
+  "density": 0.35
+ },
+ "CHL-13": {
+  "people": "Huilliche",
+  "density": 0.3
+ },
+ "CHL-14": {
+  "people": "Huilliche and Chono",
+  "density": 0.15
+ },
+ "CHL-15": {
+  "people": "Chono",
+  "density": 0.02
+ },
+ "CHL-16": {
+  "people": "Kawésqar and Selk'nam",
+  "density": 0.01
+ },
+ "BOL-09": {
+  "people": "Chicha and Chiriguano",
+  "density": 0.12
+ },
+ "BOL-05": {
+  "people": "Chané and Chiquitano",
+  "density": 0.1
+ },
+ "BOL-01": {
+  "people": "Pacaguara and Tacana",
+  "density": 0.05
+ },
+ "BOL-02": {
+  "people": "Mojo chiefdoms (Llanos de Mojos)",
+  "density": 0.25
+ },
+ "PER-25": {
+  "people": "Colesuyo and Aymara colonies",
+  "density": 0.2
+ },
+ "PER-15": {
+  "people": "Harakbut and Amazonian peoples",
+  "density": 0.04
+ },
+ "PER-02": {
+  "people": "Amazonian peoples (Kukama, Shipibo)",
+  "density": 0.06
+ },
+ "PER-03": {
+  "people": "Chachapoya",
+  "density": 0.3
+ },
+ "PER-11": {
+  "people": "Shipibo-Conibo",
+  "density": 0.06
+ },
+ "PER-24": {
+  "people": "Lupaqa colonies and Colesuyo",
+  "density": 0.25
+ },
+ "PER-23": {
+  "people": "Collagua and Cabana lordships",
+  "density": 0.3
+ },
+ "PER-07": {
+  "people": "Chachapoya and Amazonian peoples",
+  "density": 0.15
+ },
+ "PER-10": {
+  "people": "Huánuco highland lordships",
+  "density": 0.3
+ },
+ "PER-12": {
+  "people": "Yaro highland lordships",
+  "density": 0.25
+ },
+ "PER-13": {
+  "people": "Wanka confederation",
+  "density": 0.4
+ },
+ "IND-10": {
+  "people": "Hill tribes",
+  "density": 0.2
+ },
+ "IND-11": {
+  "people": "Hill tribes",
+  "density": 0.2
+ },
+ "IND-15": {
+  "people": "Hill tribes",
+  "density": 0.2
+ },
+ "IND-23": {
+  "people": "Hill tribes",
+  "density": 0.2
+ },
+ "IND-17": {
+  "people": "Hill tribes",
+  "density": 0.2
+ },
+ "IND-33": {
+  "people": "Hill tribes",
+  "density": 0.2
+ },
+ "IND-21": {
+  "people": "Hill tribes",
+  "density": 0.2
+ },
+ "CHN-01": {
+  "people": "Wild Jurchens",
+  "density": 0.06
+ },
+ "CHN-03": {
+  "people": "Haixi and Jianzhou Jurchens",
+  "density": 0.15
+ },
+ "ETH-04": {
+  "people": "Berta and Gumuz",
+  "density": 0.15
+ },
+ "ETH-08": {
+  "people": "Anuak and Nuer",
+  "density": 0.1
+ },
+ "SSD-09": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SSD-06": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SSD-08": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SSD-10": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SSD-01": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SSD-05": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SSD-03": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SSD-02": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SSD-07": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SSD-04": {
+  "people": "Nilotic peoples (Dinka, Nuer, Shilluk)",
+  "density": 0.15
+ },
+ "SOM-02": {
+  "people": "Somali clans (Majeerteen)",
+  "density": 0.08
+ },
+ "SOM-01": {
+  "people": "Somali clans (Majeerteen)",
+  "density": 0.08
+ },
+ "KEN-03": {
+  "people": "Maasai and Kalenjin",
+  "density": 0.12
+ },
+ "KEN-01": {
+  "people": "Borana and Rendille pastoralists",
+  "density": 0.05
+ },
+ "KEN-02": {
+  "people": "Somali clans",
+  "density": 0.04
+ },
+ "KEN-05": {
+  "people": "Luo",
+  "density": 0.35
+ },
+ "KEN-04": {
+  "people": "Luhya",
+  "density": 0.35
+ },
+ "KEN-07": {
+  "people": "Maasai",
+  "density": 0.15
+ },
+ "KEN-06": {
+  "people": "Kikuyu",
+  "density": 0.35
+ },
+ "MWI-02": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-03": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-04": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-06": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-01": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-05": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-08": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-10": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-07": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-11": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-13": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-15": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-12": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-20": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-19": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-16": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-14": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-18": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-09": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "MWI-17": {
+  "people": "Chewa and Bantu farmers",
+  "density": 0.3
+ },
+ "TZA-26": {
+  "people": "Nyakyusa and Safwa",
+  "density": 0.3
+ },
+ "TZA-27": {
+  "people": "Bena and Kinga",
+  "density": 0.2
+ },
+ "TZA-29": {
+  "people": "Ngoni ancestors and Yao",
+  "density": 0.1
+ },
+ "TZA-10": {
+  "people": "Ha",
+  "density": 0.3
+ },
+ "TZA-20": {
+  "people": "Fipa and Konongo",
+  "density": 0.08
+ },
+ "TZA-25": {
+  "people": "Fipa",
+  "density": 0.12
+ },
+ "TZA-01": {
+  "people": "Haya kingdoms",
+  "density": 0.4
+ },
+ "TZA-02": {
+  "people": "Kuria and Luo",
+  "density": 0.25
+ },
+ "TZA-05": {
+  "people": "Maasai and Iraqw",
+  "density": 0.12
+ },
+ "TZA-08": {
+  "people": "Chagga",
+  "density": 0.4
+ },
+ "TZA-24": {
+  "people": "Luguru and Zaramo",
+  "density": 0.2
+ },
+ "TZA-16": {
+  "people": "Gogo",
+  "density": 0.12
+ },
+ "TZA-09": {
+  "people": "Iraqw and Maasai",
+  "density": 0.1
+ },
+ "TZA-15": {
+  "people": "Nyaturu",
+  "density": 0.15
+ },
+ "TZA-13": {
+  "people": "Nyamwezi",
+  "density": 0.15
+ },
+ "TZA-23": {
+  "people": "Hehe ancestors",
+  "density": 0.15
+ },
+ "TZA-03": {
+  "people": "Sukuma",
+  "density": 0.3
+ },
+ "TZA-04": {
+  "people": "Sukuma",
+  "density": 0.25
+ },
+ "TZA-06": {
+  "people": "Sukuma and Zinza",
+  "density": 0.25
+ },
+ "TZA-07": {
+  "people": "Sukuma and Nyamwezi",
+  "density": 0.2
+ },
+ "FRA-18": {
+  "people": "Kali'na and Arawak",
+  "density": 0.15
+ },
+ "FRA-17": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "FRA-16": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "FRA-26": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "FRA-20": {
+  "people": "Comorian Swahili",
+  "density": 0.3
+ },
+ "FRA-15": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "FRA-24": {
+  "people": "Kanak",
+  "density": 0.35
+ },
+ "FRA-09": {
+  "people": "Mi'kmaq and Beothuk seasonal camps",
+  "density": 0.02
+ },
+ "FRA-23": {
+  "people": "Paumotu Polynesians",
+  "density": 0.15
+ },
+ "FRA-22": {
+  "people": "Tahitian Polynesians",
+  "density": 0.45
+ },
+ "FRA-21": {
+  "people": "Tahitian Polynesians",
+  "density": 0.45
+ },
+ "FRA-19": {
+  "people": "Marquesan Polynesians",
+  "density": 0.4
+ },
+ "FRA-27": {
+  "people": "Kanak",
+  "density": 0.35
+ },
+ "FRA-25": {
+  "people": "Kanak",
+  "density": 0.3
+ },
+ "SUR-10": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "SUR-07": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "SUR-06": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "SUR-05": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "SUR-04": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "SUR-03": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "SUR-01": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "SUR-02": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "SUR-08": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "SUR-09": {
+  "people": "Kali'na and Arawak",
+  "density": 0.06
+ },
+ "GUY-09": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "GUY-06": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "GUY-08": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "GUY-10": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "GUY-01": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "GUY-03": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "GUY-02": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "GUY-07": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "GUY-04": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "GUY-05": {
+  "people": "Arawak and Carib peoples",
+  "density": 0.06
+ },
+ "PRK-02": {
+  "people": "Jurchens (Odoli)",
+  "density": 0.15
+ },
+ "PRK-01": {
+  "people": "Jurchens (Odoli)",
+  "density": 0.15
+ },
+ "PRK-03": {
+  "people": "Jurchens",
+  "density": 0.15
+ },
+ "MAR-14": {
+  "people": "Sanhaja and Ma'qil Arabs",
+  "density": 0.06
+ },
+ "MAR-16": {
+  "people": "Sanhaja and Hassani Arabs",
+  "density": 0.02
+ },
+ "MAR-15": {
+  "people": "Sanhaja nomads",
+  "density": 0.03
+ },
+ "MAR-17": {
+  "people": "Sanhaja nomads",
+  "density": 0.02
+ },
+ "CRI-01": {
+  "people": "Huetar and Chibchan chiefdoms",
+  "density": 0.3
+ },
+ "CRI-02": {
+  "people": "Huetar and Chibchan chiefdoms",
+  "density": 0.3
+ },
+ "CRI-05": {
+  "people": "Huetar and Chibchan chiefdoms",
+  "density": 0.3
+ },
+ "CRI-07": {
+  "people": "Huetar and Chibchan chiefdoms",
+  "density": 0.3
+ },
+ "CRI-03": {
+  "people": "Huetar and Chibchan chiefdoms",
+  "density": 0.3
+ },
+ "CRI-06": {
+  "people": "Huetar and Chibchan chiefdoms",
+  "density": 0.3
+ },
+ "CRI-04": {
+  "people": "Huetar and Chibchan chiefdoms",
+  "density": 0.3
+ },
+ "NIC-17": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-01": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-02": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-03": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-07": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-04": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-16": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-10": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-08": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-11": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-15": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-06": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-09": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-12": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-05": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-14": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "NIC-13": {
+  "people": "Nicarao and Chorotega chiefdoms",
+  "density": 0.35
+ },
+ "COG-01": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-04": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-05": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-08": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-09": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-10": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-07": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-11": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-02": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-03": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COG-06": {
+  "people": "Teke and Bantu forest peoples",
+  "density": 0.15
+ },
+ "COD-02": {
+  "people": "Mongo",
+  "density": 0.1
+ },
+ "COD-06": {
+  "people": "Yaka and Pende",
+  "density": 0.15
+ },
+ "COD-01": {
+  "people": "Zande and Mangbetu ancestors",
+  "density": 0.12
+ },
+ "COD-05": {
+  "people": "Shi and Bembe",
+  "density": 0.3
+ },
+ "COD-11": {
+  "people": "Luba (Upemba kingdoms)",
+  "density": 0.2
+ },
+ "COD-03": {
+  "people": "Nande",
+  "density": 0.25
+ },
+ "COD-10": {
+  "people": "Kete and Luluwa",
+  "density": 0.12
+ },
+ "COD-08": {
+  "people": "Songye",
+  "density": 0.15
+ },
+ "COD-04": {
+  "people": "Lega",
+  "density": 0.1
+ },
+ "BTN-03": {
+  "people": "Ngalop valley communities",
+  "density": 0.3
+ },
+ "BTN-02": {
+  "people": "Ngalop valley communities",
+  "density": 0.3
+ },
+ "BTN-04": {
+  "people": "Ngalop valley communities",
+  "density": 0.3
+ },
+ "BTN-01": {
+  "people": "Ngalop valley communities",
+  "density": 0.3
+ },
+ "NAM-13": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-07": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-03": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-01": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-04": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-02": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-12": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-08": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-09": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-10": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-11": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-05": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "NAM-06": {
+  "people": "Khoikhoi, San and Ovambo",
+  "density": 0.04
+ },
+ "ZAF-07": {
+  "people": "Khoikhoi and San",
+  "density": 0.02
+ },
+ "ZAF-06": {
+  "people": "Nguni farmers",
+  "density": 0.2
+ },
+ "ZAF-05": {
+  "people": "Sotho farmers and San",
+  "density": 0.08
+ },
+ "ZAF-08": {
+  "people": "Xhosa and Khoikhoi",
+  "density": 0.12
+ },
+ "ZAF-01": {
+  "people": "Venda and Sotho-Tswana farmers",
+  "density": 0.15
+ },
+ "ZAF-04": {
+  "people": "Tswana farmers",
+  "density": 0.1
+ },
+ "ZAF-02": {
+  "people": "Sotho and Nguni farmers",
+  "density": 0.12
+ },
+ "ZAF-09": {
+  "people": "Khoikhoi (Cochoqua)",
+  "density": 0.04
+ },
+ "ZAF-03": {
+  "people": "Sotho-Tswana farmers",
+  "density": 0.12
+ },
+ "NLD-10": {
+  "people": "Caquetío Arawaks",
+  "density": 0.15
+ },
+ "NLD-09": {
+  "people": "Caquetío Arawaks",
+  "density": 0.15
+ },
+ "ARE-09": {
+  "people": "Bedouin of the Liwa",
+  "density": 0.05
+ },
+ "OMN-10": {
+  "people": "Bedouin of the Wusta",
+  "density": 0.03
+ },
+ "BRA-27": {
+  "people": "Guaraní and Charrúa",
+  "density": 0.1
+ },
+ "BRA-01": {
+  "people": "Macuxi and Wapishana",
+  "density": 0.04
+ },
+ "BRA-03": {
+  "people": "Tapajó chiefdom and Marajoara",
+  "density": 0.15
+ },
+ "BRA-11": {
+  "people": "Panoan peoples",
+  "density": 0.04
+ },
+ "BRA-02": {
+  "people": "Palikur and Aruã",
+  "density": 0.08
+ },
+ "BRA-22": {
+  "people": "Guaicuru and Guaná",
+  "density": 0.06
+ },
+ "BRA-25": {
+  "people": "Kaingang and Guaraní",
+  "density": 0.12
+ },
+ "BRA-26": {
+  "people": "Carijó (Guaraní)",
+  "density": 0.15
+ },
+ "BRA-04": {
+  "people": "Omagua and Amazonian chiefdoms",
+  "density": 0.12
+ },
+ "BRA-15": {
+  "people": "Tupian peoples (Madeira)",
+  "density": 0.05
+ },
+ "BRA-17": {
+  "people": "Upper Xingu chiefdoms and Bororo",
+  "density": 0.1
+ },
+ "BRA-05": {
+  "people": "Tupinambá and Tremembé",
+  "density": 0.12
+ },
+ "BRA-09": {
+  "people": "Gê peoples (Timbira)",
+  "density": 0.06
+ },
+ "BRA-06": {
+  "people": "Tremembé and Tarairiú",
+  "density": 0.1
+ },
+ "BRA-07": {
+  "people": "Potiguara",
+  "density": 0.2
+ },
+ "BRA-08": {
+  "people": "Potiguara and Tabajara",
+  "density": 0.2
+ },
+ "BRA-10": {
+  "people": "Caeté",
+  "density": 0.25
+ },
+ "BRA-12": {
+  "people": "Caeté",
+  "density": 0.25
+ },
+ "BRA-14": {
+  "people": "Tupinambá",
+  "density": 0.25
+ },
+ "BRA-16": {
+  "people": "Tupinambá and Tupinikin",
+  "density": 0.25
+ },
+ "BRA-21": {
+  "people": "Goitacá and Tupinikin",
+  "density": 0.2
+ },
+ "BRA-23": {
+  "people": "Tamoio (Tupinambá)",
+  "density": 0.3
+ },
+ "BRA-24": {
+  "people": "Tupinikin and Guaianá",
+  "density": 0.2
+ },
+ "BRA-19": {
+  "people": "Goyá and Kayapó",
+  "density": 0.06
+ },
+ "BRA-18": {
+  "people": "Gê peoples (Akroá)",
+  "density": 0.04
+ },
+ "BRA-20": {
+  "people": "Aimoré (Botocudo)",
+  "density": 0.08
+ },
+ "BRA-13": {
+  "people": "Akroá and Xerente",
+  "density": 0.05
+ },
+ "RUS-84": {
+  "people": "Alans (Ossetians)",
+  "density": 0.3
+ },
+ "RUS-83": {
+  "people": "Vainakh (Ingush)",
+  "density": 0.3
+ },
+ "RUS-82": {
+  "people": "Vainakh (Chechens)",
+  "density": 0.3
+ },
+ "RUS-50": {
+  "people": "Daurs and Evenks",
+  "density": 0.04
+ },
+ "RUS-70": {
+  "people": "Wild Jurchens (Nanai)",
+  "density": 0.05
+ },
+ "RUS-67": {
+  "people": "Nivkhs and Nanai",
+  "density": 0.04
+ },
+ "RUS-76": {
+  "people": "Udege and Jurchens",
+  "density": 0.06
+ },
+ "RUS-38": {
+  "people": "Baraba Tatars",
+  "density": 0.08
+ },
+ "RUS-59": {
+  "people": "Teleuts",
+  "density": 0.1
+ },
+ "RUS-10": {
+  "people": "Evens and Koryaks",
+  "density": 0.02
+ },
+ "RUS-68": {
+  "people": "Ainu and Nivkhs",
+  "density": 0.05
+ },
+ "RUS-04": {
+  "people": "Chukchi",
+  "density": 0.02
+ },
+ "RUS-03": {
+  "people": "Nenets",
+  "density": 0.02
+ },
+ "RUS-02": {
+  "people": "Nenets",
+  "density": 0.03
+ },
+ "RUS-06": {
+  "people": "Sakha (Yakuts) and Evenks",
+  "density": 0.04
+ },
+ "RUS-05": {
+  "people": "Evenks",
+  "density": 0.02
+ },
+ "RUS-35": {
+  "people": "Itelmens and Koryaks",
+  "density": 0.03
+ },
+ "RUS-17": {
+  "people": "Mansi",
+  "density": 0.07
+ },
+ "RUS-11": {
+  "people": "Khanty and Mansi",
+  "density": 0.05
+ },
+ "RUS-18": {
+  "people": "Selkups (Piebald Horde)",
+  "density": 0.06
+ },
+ "RUS-40": {
+  "people": "Teleuts and Shors",
+  "density": 0.08
+ },
+ "RUS-27": {
+  "people": "Buryats and Evenks",
+  "density": 0.05
+ },
+ "RUS-51": {
+  "people": "Yenisei Kyrgyz",
+  "density": 0.12
+ },
+ "RUS-15": {
+  "people": "Komi-Permyaks",
+  "density": 0.12
+ },
+ "NOR-02": {
+  "people": "Sámi",
+  "density": 0.05
+ },
+ "NOR-01": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "FIN-01": {
+  "people": "Sámi",
+  "density": 0.04
+ },
+ "FIN-02": {
+  "people": "Sámi and Finnish hunters",
+  "density": 0.08
+ },
+ "FIN-03": {
+  "people": "Finnish and Karelian hunters",
+  "density": 0.08
+ },
+ "ESP-17": {
+  "people": "Guanches",
+  "density": 0.35
+ },
+ "LAO-15": {
+  "people": "Mon-Khmer hill peoples",
+  "density": 0.15
+ },
+ "LAO-16": {
+  "people": "Mon-Khmer hill peoples",
+  "density": 0.15
+ },
+ "DNK-04": {
+  "people": "Thule Inuit (Tunumiit)",
+  "density": 0.02
+ },
+ "DNK-01": {
+  "people": "Thule Inuit",
+  "density": 0.01
+ },
+ "DNK-03": {
+  "people": "Thule Inuit",
+  "density": 0.03
+ },
+ "DNK-02": {
+  "people": "Thule Inuit (Inughuit)",
+  "density": 0.02
+ },
+ "DNK-05": {
+  "people": "Thule Inuit",
+  "density": 0.03
+ },
+ "LBY-12": {
+  "people": "Ghadames oasis Berbers",
+  "density": 0.05
+ },
+ "LBY-22": {
+  "people": "Teda and Zuwayya Bedouin",
+  "density": 0.01
+ },
+ "LBY-21": {
+  "people": "Teda (Toubou)",
+  "density": 0.02
+ },
+ "LBY-16": {
+  "people": "Fezzan oasis peoples",
+  "density": 0.04
+ },
+ "LBY-20": {
+  "people": "Kel Ajjer Tuareg",
+  "density": 0.02
+ },
+ "LBY-11": {
+  "people": "Arab and Berber pastoralists",
+  "density": 0.04
+ },
+ "LBY-17": {
+  "people": "Fezzan oasis peoples",
+  "density": 0.03
+ },
+ "LBY-18": {
+  "people": "Fezzan oasis peoples (Zuwayla)",
+  "density": 0.05
+ },
+ "LBY-19": {
+  "people": "Fezzan oasis peoples",
+  "density": 0.04
+ },
+ "GBR-29": {
+  "people": "Lucayan Taíno",
+  "density": 0.2
+ },
+ "GBR-28": {
+  "people": "Lucayan Taíno",
+  "density": 0.2
+ },
+ "GBR-42": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-44": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-43": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-31": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-32": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-33": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-35": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-37": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-38": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-40": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-41": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-39": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-34": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "GBR-30": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-20": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-22": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-23": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-24": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-25": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-26": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-27": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-21": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-47": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-46": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-45": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-48": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "GBR-36": {
+  "people": "Kalinago (Island Caribs)",
+  "density": 0.25
+ },
+ "ZMB-03": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "ZMB-06": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "ZMB-01": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "ZMB-08": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "ZMB-10": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "ZMB-09": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "ZMB-04": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "ZMB-02": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "ZMB-05": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "ZMB-07": {
+  "people": "Bantu farmers",
+  "density": 0.15
+ },
+ "SLE-01": {
+  "people": "Temne, Mende and Bullom peoples",
+  "density": 0.25
+ },
+ "SLE-03": {
+  "people": "Temne, Mende and Bullom peoples",
+  "density": 0.25
+ },
+ "SLE-04": {
+  "people": "Temne, Mende and Bullom peoples",
+  "density": 0.25
+ },
+ "SLE-02": {
+  "people": "Temne, Mende and Bullom peoples",
+  "density": 0.25
+ },
+ "GIN-06": {
+  "people": "Baga, Susu and Kpelle peoples",
+  "density": 0.3
+ },
+ "GIN-07": {
+  "people": "Baga, Susu and Kpelle peoples",
+  "density": 0.3
+ },
+ "GIN-02": {
+  "people": "Baga, Susu and Kpelle peoples",
+  "density": 0.3
+ },
+ "LBR-03": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-02": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-01": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-05": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-10": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-13": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-15": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-04": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-06": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-07": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-08": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-09": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-11": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-12": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "LBR-14": {
+  "people": "Kru, Kpelle and Vai peoples",
+  "density": 0.2
+ },
+ "CAF-01": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-03": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-07": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-09": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-08": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-13": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-11": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-12": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-15": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-16": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-02": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-05": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-06": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-17": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-10": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-14": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "CAF-04": {
+  "people": "Banda, Gbaya and Ubangian peoples",
+  "density": 0.12
+ },
+ "SDN-10": {
+  "people": "Arab and Beja tribes",
+  "density": 0.1
+ },
+ "SDN-14": {
+  "people": "Funj and Ingessana",
+  "density": 0.15
+ },
+ "SDN-01": {
+  "people": "Beja (Bisharin, Hadendowa)",
+  "density": 0.05
+ },
+ "SDN-05": {
+  "people": "Beja (Hadendowa)",
+  "density": 0.1
+ },
+ "SDN-15": {
+  "people": "Nuba",
+  "density": 0.2
+ },
+ "SDN-08": {
+  "people": "Kababish Arabs and Nubians",
+  "density": 0.05
+ },
+ "ERI-06": {
+  "people": "Afar (Dankali)",
+  "density": 0.05
+ },
+ "ERI-01": {
+  "people": "Beja and Tigre",
+  "density": 0.08
+ },
+ "ERI-04": {
+  "people": "Kunama, Nara and Beja",
+  "density": 0.15
+ },
+ "CIV-01": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-04": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-07": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-03": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-12": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-18": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-02": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-13": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-19": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-16": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-17": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-10": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-15": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-08": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-09": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-14": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-06": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-11": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "CIV-05": {
+  "people": "Akan, Kru and Senufo peoples",
+  "density": 0.3
+ },
+ "MLI-02": {
+  "people": "Tuareg (Kel Adagh)",
+  "density": 0.03
+ },
+ "NGA-07": {
+  "people": "Kebbawa",
+  "density": 0.3
+ },
+ "NGA-12": {
+  "people": "Nupe",
+  "density": 0.35
+ },
+ "NGA-24": {
+  "people": "Ijebu and Egba Yoruba",
+  "density": 0.45
+ },
+ "NGA-28": {
+  "people": "Awori Yoruba",
+  "density": 0.4
+ },
+ "NGA-13": {
+  "people": "Bata and Chamba",
+  "density": 0.2
+ },
+ "NGA-19": {
+  "people": "Jukun (Kwararafa)",
+  "density": 0.25
+ },
+ "NGA-23": {
+  "people": "Tiv and Idoma",
+  "density": 0.3
+ },
+ "NGA-31": {
+  "people": "Efik and Ejagham",
+  "density": 0.35
+ },
+ "NGA-37": {
+  "people": "Ijaw",
+  "density": 0.3
+ },
+ "NGA-36": {
+  "people": "Ijaw and Ikwerre",
+  "density": 0.4
+ },
+ "NGA-35": {
+  "people": "Ibibio",
+  "density": 0.5
+ },
+ "NGA-34": {
+  "people": "Igbo",
+  "density": 0.55
+ },
+ "NGA-29": {
+  "people": "Igbo",
+  "density": 0.5
+ },
+ "NGA-09": {
+  "people": "Hausa and Gerawa",
+  "density": 0.25
+ },
+ "NGA-14": {
+  "people": "Berom and Plateau peoples",
+  "density": 0.25
+ },
+ "NGA-17": {
+  "people": "Eggon and Alago",
+  "density": 0.25
+ },
+ "NGA-10": {
+  "people": "Tangale and Waja",
+  "density": 0.2
+ },
+ "NGA-20": {
+  "people": "Igala and Ebira",
+  "density": 0.35
+ },
+ "NGA-33": {
+  "people": "Igbo",
+  "density": 0.6
+ },
+ "NGA-16": {
+  "people": "Gbagyi",
+  "density": 0.25
+ },
+ "BEN-01": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-03": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-07": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-05": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-09": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-02": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-04": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-06": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-08": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-11": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-10": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "BEN-12": {
+  "people": "Aja, Fon and Bariba peoples",
+  "density": 0.35
+ },
+ "AGO-01": {
+  "people": "Woyo (Ngoyo) and Vili",
+  "density": 0.3
+ },
+ "AGO-17": {
+  "people": "Kwangali and San",
+  "density": 0.05
+ },
+ "AGO-13": {
+  "people": "Lwena",
+  "density": 0.08
+ },
+ "AGO-16": {
+  "people": "Kuvale and San",
+  "density": 0.04
+ },
+ "AGO-18": {
+  "people": "Ovambo",
+  "density": 0.15
+ },
+ "AGO-04": {
+  "people": "Chokwe and Lunda ancestors",
+  "density": 0.1
+ },
+ "AGO-08": {
+  "people": "Mbundu (Matamba)",
+  "density": 0.3
+ },
+ "AGO-09": {
+  "people": "Lunda ancestors",
+  "density": 0.1
+ },
+ "AGO-10": {
+  "people": "Kisama and Mbundu",
+  "density": 0.2
+ },
+ "AGO-14": {
+  "people": "Ovimbundu",
+  "density": 0.25
+ },
+ "AGO-11": {
+  "people": "Ovimbundu",
+  "density": 0.3
+ },
+ "AGO-05": {
+  "people": "Mbundu (Ndongo)",
+  "density": 0.35
+ },
+ "AGO-15": {
+  "people": "Nyaneka-Nkhumbi",
+  "density": 0.15
+ },
+ "AGO-12": {
+  "people": "Ovimbundu",
+  "density": 0.35
+ },
+ "SAU-01": {
+  "people": "Bedouin (Shammar)",
+  "density": 0.05
+ },
+ "SAU-02": {
+  "people": "Bedouin of al-Jawf",
+  "density": 0.06
+ },
+ "SAU-11": {
+  "people": "Asir highland tribes",
+  "density": 0.3
+ },
+ "SAU-07": {
+  "people": "Najdi oasis towns and Bedouin",
+  "density": 0.12
+ },
+ "SAU-05": {
+  "people": "Najdi oasis towns",
+  "density": 0.15
+ },
+ "SAU-04": {
+  "people": "Shammar and Tayy Bedouin",
+  "density": 0.08
+ },
+ "BWA-01": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-04": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-02": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-07": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-12": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-11": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-10": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-05": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-06": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-09": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-08": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "BWA-03": {
+  "people": "Tswana forerunners and San",
+  "density": 0.05
+ },
+ "ZWE-05": {
+  "people": "Tonga and San",
+  "density": 0.1
+ },
+ "HTI-03": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "HTI-05": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "HTI-06": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "HTI-10": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "HTI-09": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "HTI-07": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "HTI-01": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "HTI-02": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "HTI-04": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "HTI-08": {
+  "people": "Taíno cacicazgos",
+  "density": 0.5
+ },
+ "DOM-01": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-10": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-14": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-09": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-06": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-04": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-03": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-02": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-08": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-13": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-11": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-12": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-05": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "DOM-07": {
+  "people": "Taíno cacicazgos",
+  "density": 0.45
+ },
+ "TCD-15": {
+  "people": "Sahelian Arabs and Runga",
+  "density": 0.08
+ },
+ "TCD-18": {
+  "people": "Sara",
+  "density": 0.25
+ },
+ "TCD-21": {
+  "people": "Sara",
+  "density": 0.25
+ },
+ "TCD-22": {
+  "people": "Sara",
+  "density": 0.25
+ },
+ "TCD-14": {
+  "people": "Kotoko and Barma",
+  "density": 0.25
+ },
+ "TCD-12": {
+  "people": "Kotoko city-states (Sao)",
+  "density": 0.35
+ },
+ "TCD-16": {
+  "people": "Massa and Musgum",
+  "density": 0.25
+ },
+ "TCD-19": {
+  "people": "Mundang and Tupuri",
+  "density": 0.25
+ },
+ "TCD-03": {
+  "people": "Zaghawa and Bideyat",
+  "density": 0.03
+ },
+ "TCD-02": {
+  "people": "Teda and Daza",
+  "density": 0.02
+ },
+ "TCD-01": {
+  "people": "Teda (Toubou)",
+  "density": 0.01
+ },
+ "TCD-17": {
+  "people": "Sara",
+  "density": 0.3
+ },
+ "TCD-20": {
+  "people": "Sara Ngambay",
+  "density": 0.3
+ },
+ "TCD-13": {
+  "people": "Hadjerai",
+  "density": 0.15
+ },
+ "KWT-01": {
+  "people": "Bedouin (Anaza and Mutayr)",
+  "density": 0.08
+ },
+ "KWT-06": {
+  "people": "Bedouin (Anaza and Mutayr)",
+  "density": 0.08
+ },
+ "KWT-04": {
+  "people": "Bedouin (Anaza and Mutayr)",
+  "density": 0.08
+ },
+ "KWT-03": {
+  "people": "Bedouin (Anaza and Mutayr)",
+  "density": 0.08
+ },
+ "KWT-02": {
+  "people": "Bedouin (Anaza and Mutayr)",
+  "density": 0.08
+ },
+ "KWT-05": {
+  "people": "Bedouin (Anaza and Mutayr)",
+  "density": 0.08
+ },
+ "SLV-07": {
+  "people": "Lenca and Pipil",
+  "density": 0.4
+ },
+ "SLV-09": {
+  "people": "Lenca and Pipil",
+  "density": 0.4
+ },
+ "SLV-10": {
+  "people": "Lenca and Pipil",
+  "density": 0.4
+ },
+ "GTM-17": {
+  "people": "Xinca and Pipil",
+  "density": 0.3
+ },
+ "GTM-10": {
+  "people": "Ch'orti' Maya",
+  "density": 0.35
+ },
+ "GTM-03": {
+  "people": "Q'eqchi' Maya",
+  "density": 0.35
+ },
+ "GTM-04": {
+  "people": "Ch'ol and Q'eqchi' Maya",
+  "density": 0.2
+ },
+ "GTM-19": {
+  "people": "Pipil (Escuintla)",
+  "density": 0.35
+ },
+ "GTM-18": {
+  "people": "Xinca",
+  "density": 0.3
+ },
+ "GTM-13": {
+  "people": "Kaqchikel and Poqomam Maya",
+  "density": 0.45
+ },
+ "GTM-14": {
+  "people": "Xinca and Poqomam",
+  "density": 0.3
+ },
+ "GTM-09": {
+  "people": "Poqomam Maya",
+  "density": 0.35
+ },
+ "GTM-06": {
+  "people": "Rabinal Achi Maya",
+  "density": 0.35
+ },
+ "TLS-09": {
+  "people": "Timorese princedoms",
+  "density": 0.3
+ },
+ "TLS-06": {
+  "people": "Timorese princedoms",
+  "density": 0.3
+ },
+ "TLS-08": {
+  "people": "Timorese princedoms",
+  "density": 0.3
+ },
+ "TLS-07": {
+  "people": "Timorese princedoms",
+  "density": 0.3
+ },
+ "TLS-04": {
+  "people": "Timorese princedoms",
+  "density": 0.3
+ },
+ "TLS-03": {
+  "people": "Timorese princedoms",
+  "density": 0.3
+ },
+ "TLS-01": {
+  "people": "Timorese princedoms",
+  "density": 0.3
+ },
+ "TLS-02": {
+  "people": "Timorese princedoms",
+  "density": 0.3
+ },
+ "TLS-05": {
+  "people": "Timorese princedoms",
+  "density": 0.3
+ },
+ "DZA-47": {
+  "people": "Tuat ksour peoples",
+  "density": 0.05
+ },
+ "DZA-48": {
+  "people": "Kel Ahaggar Tuareg",
+  "density": 0.02
+ },
+ "DZA-45": {
+  "people": "Sanhaja nomads",
+  "density": 0.02
+ },
+ "DZA-44": {
+  "people": "Saoura ksour Berbers",
+  "density": 0.04
+ },
+ "DZA-43": {
+  "people": "Ouargla oasis Berbers",
+  "density": 0.06
+ },
+ "DZA-46": {
+  "people": "Kel Ajjer Tuareg",
+  "density": 0.02
+ },
+ "DZA-41": {
+  "people": "Zenata and Arab nomads",
+  "density": 0.05
+ },
+ "DZA-42": {
+  "people": "Mzab Ibadi oasis towns",
+  "density": 0.12
+ },
+ "DZA-38": {
+  "people": "Hilalian Arab tribes",
+  "density": 0.07
+ },
+ "DZA-37": {
+  "people": "Hilalian Arab tribes",
+  "density": 0.08
+ },
+ "MOZ-10": {
+  "people": "Tsonga (Ronga)",
+  "density": 0.2
+ },
+ "MOZ-01": {
+  "people": "Makonde and Swahili",
+  "density": 0.2
+ },
+ "MOZ-02": {
+  "people": "Yao",
+  "density": 0.12
+ },
+ "MOZ-04": {
+  "people": "Nsenga and Chewa",
+  "density": 0.2
+ },
+ "MOZ-09": {
+  "people": "Tsonga",
+  "density": 0.2
+ },
+ "MOZ-05": {
+  "people": "Lomwe and Chuabo",
+  "density": 0.3
+ },
+ "MOZ-11": {
+  "people": "Tsonga (Ronga)",
+  "density": 0.25
+ },
+ "MOZ-08": {
+  "people": "Tonga and Chopi",
+  "density": 0.2
+ },
+ "MOZ-03": {
+  "people": "Makua",
+  "density": 0.3
+ },
+ "SWZ-02": {
+  "people": "Nguni farmers",
+  "density": 0.2
+ },
+ "SWZ-01": {
+  "people": "Nguni farmers",
+  "density": 0.2
+ },
+ "SWZ-03": {
+  "people": "Nguni farmers",
+  "density": 0.2
+ },
+ "SWZ-04": {
+  "people": "Nguni farmers",
+  "density": 0.2
+ },
+ "BDI-02": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-01": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-03": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-04": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-06": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-09": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-11": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-08": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-10": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-07": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "BDI-05": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "RWA-05": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "RWA-04": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "RWA-01": {
+  "people": "Hutu and Tutsi chiefdoms",
+  "density": 0.45
+ },
+ "MMR-08": {
+  "people": "Karenni and Karen",
+  "density": 0.25
+ },
+ "UGA-26": {
+  "people": "Bakiga",
+  "density": 0.35
+ },
+ "UGA-23": {
+  "people": "Basoga and Samia",
+  "density": 0.35
+ },
+ "UGA-02": {
+  "people": "Karamojong",
+  "density": 0.08
+ },
+ "UGA-01": {
+  "people": "Acholi and Madi",
+  "density": 0.15
+ },
+ "UGA-03": {
+  "people": "Lugbara and Alur",
+  "density": 0.25
+ },
+ "UGA-06": {
+  "people": "Karamojong",
+  "density": 0.08
+ },
+ "UGA-10": {
+  "people": "Pokot and Karamojong",
+  "density": 0.08
+ },
+ "UGA-14": {
+  "people": "Bagisu",
+  "density": 0.4
+ },
+ "UGA-05": {
+  "people": "Lugbara",
+  "density": 0.3
+ },
+ "UGA-13": {
+  "people": "Basoga",
+  "density": 0.35
+ },
+ "UGA-08": {
+  "people": "Lango",
+  "density": 0.25
+ },
+ "UGA-07": {
+  "people": "Luo migrants",
+  "density": 0.15
+ },
+ "UGA-04": {
+  "people": "Acholi (Luo)",
+  "density": 0.2
+ },
+ "UGA-09": {
+  "people": "Iteso",
+  "density": 0.25
+ },
+ "CUB-15": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-11": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-08": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-13": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-10": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-09": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-05": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-04": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-12": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-02": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-01": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-03": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-06": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-07": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-14": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "CUB-16": {
+  "people": "Taíno and Ciboney",
+  "density": 0.3
+ },
+ "HND-11": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-12": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-13": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-15": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-17": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-09": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-06": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-16": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-18": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-04": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-07": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-08": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-03": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-02": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-01": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-10": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-05": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "HND-14": {
+  "people": "Lenca and Pech chiefdoms",
+  "density": 0.3
+ },
+ "ECU-02": {
+  "people": "Esmeraldas coastal chiefdoms",
+  "density": 0.2
+ },
+ "ECU-04": {
+  "people": "Kofán and Siona",
+  "density": 0.04
+ },
+ "ECU-09": {
+  "people": "Waorani and Quijos",
+  "density": 0.04
+ },
+ "ECU-15": {
+  "people": "Kichwa and Achuar",
+  "density": 0.04
+ },
+ "ECU-20": {
+  "people": "Shuar",
+  "density": 0.06
+ },
+ "ECU-24": {
+  "people": "Palta and Bracamoros",
+  "density": 0.12
+ },
+ "ECU-23": {
+  "people": "Palta",
+  "density": 0.25
+ },
+ "ECU-22": {
+  "people": "Huancavilca and Puná",
+  "density": 0.25
+ },
+ "ECU-17": {
+  "people": "Huancavilca",
+  "density": 0.35
+ },
+ "ECU-11": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "ECU-18": {
+  "people": "Huancavilca and Manteño",
+  "density": 0.3
+ },
+ "ECU-08": {
+  "people": "Manteño confederation",
+  "density": 0.4
+ },
+ "ECU-12": {
+  "people": "Quijos chiefdoms",
+  "density": 0.12
+ },
+ "ECU-16": {
+  "people": "Puruhá chiefdoms",
+  "density": 0.4
+ },
+ "ECU-14": {
+  "people": "Puruhá and Chimbo",
+  "density": 0.3
+ },
+ "ECU-13": {
+  "people": "Chono and Huancavilca",
+  "density": 0.3
+ },
+ "ECU-06": {
+  "people": "Tsáchila",
+  "density": 0.15
+ },
+ "COL-28": {
+  "people": "Pasto and Quillacinga",
+  "density": 0.35
+ },
+ "COL-31": {
+  "people": "Siona and Kofán",
+  "density": 0.05
+ },
+ "COL-12": {
+  "people": "Emberá",
+  "density": 0.08
+ },
+ "COL-24": {
+  "people": "Arawakan river peoples",
+  "density": 0.03
+ },
+ "COL-30": {
+  "people": "Tukano",
+  "density": 0.03
+ },
+ "COL-32": {
+  "people": "Ticuna",
+  "density": 0.04
+ },
+ "COL-01": {
+  "people": "Wayuu",
+  "density": 0.12
+ },
+ "COL-04": {
+  "people": "Chimila",
+  "density": 0.2
+ },
+ "COL-08": {
+  "people": "Chitarero and Motilón",
+  "density": 0.2
+ },
+ "COL-11": {
+  "people": "Achagua and Guahibo",
+  "density": 0.05
+ },
+ "COL-18": {
+  "people": "Sáliva and Guahibo",
+  "density": 0.03
+ },
+ "COL-26": {
+  "people": "Pubenza and Coconuco",
+  "density": 0.3
+ },
+ "COL-22": {
+  "people": "Calima chiefdoms",
+  "density": 0.3
+ },
+ "COL-09": {
+  "people": "Zenúfana and Nutabe",
+  "density": 0.3
+ },
+ "COL-07": {
+  "people": "Zenú (Finzenú)",
+  "density": 0.3
+ },
+ "COL-05": {
+  "people": "Zenú (Panzenú)",
+  "density": 0.3
+ },
+ "COL-06": {
+  "people": "Malibú and Mompox",
+  "density": 0.3
+ },
+ "COL-02": {
+  "people": "Mokaná",
+  "density": 0.35
+ },
+ "COL-03": {
+  "people": "Tairona chiefdoms",
+  "density": 0.5
+ },
+ "COL-29": {
+  "people": "Witoto",
+  "density": 0.04
+ },
+ "COL-25": {
+  "people": "Yalcón and Timaná",
+  "density": 0.25
+ },
+ "COL-27": {
+  "people": "Nukak and Tukano",
+  "density": 0.03
+ },
+ "COL-15": {
+  "people": "Arma and Carrapa",
+  "density": 0.3
+ },
+ "COL-14": {
+  "people": "Achagua",
+  "density": 0.06
+ },
+ "COL-23": {
+  "people": "Guayupe",
+  "density": 0.06
+ },
+ "COL-10": {
+  "people": "Guane",
+  "density": 0.35
+ },
+ "COL-21": {
+  "people": "Pijao and Panche",
+  "density": 0.25
+ },
+ "COL-19": {
+  "people": "Quimbaya",
+  "density": 0.35
+ },
+ "COL-17": {
+  "people": "Umbra and Ansermas",
+  "density": 0.3
+ },
+ "PRY-02": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-05": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-12": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-10": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-11": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-17": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-16": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-18": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-01": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-03": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-04": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-07": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-06": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-08": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-09": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-15": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-14": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRY-13": {
+  "people": "Guaraní",
+  "density": 0.15
+ },
+ "PRT-08": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "PRT-06": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "LSO-04": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "LSO-01": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "LSO-02": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "LSO-08": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "LSO-06": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "LSO-03": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "LSO-05": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "LSO-07": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "LSO-09": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "LSO-10": {
+  "people": "San and Sotho forerunners",
+  "density": 0.1
+ },
+ "CMR-10": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "CMR-01": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "CMR-02": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "CMR-03": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "CMR-04": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "CMR-06": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "CMR-09": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "CMR-08": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "CMR-05": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "CMR-07": {
+  "people": "Bantu and Grassfields chiefdoms",
+  "density": 0.3
+ },
+ "GAB-01": {
+  "people": "Bantu forest peoples",
+  "density": 0.08
+ },
+ "GAB-02": {
+  "people": "Bantu forest peoples",
+  "density": 0.08
+ },
+ "GAB-06": {
+  "people": "Bantu forest peoples",
+  "density": 0.08
+ },
+ "GAB-05": {
+  "people": "Bantu forest peoples",
+  "density": 0.08
+ },
+ "GAB-08": {
+  "people": "Bantu forest peoples",
+  "density": 0.08
+ },
+ "GAB-09": {
+  "people": "Bantu forest peoples",
+  "density": 0.08
+ },
+ "GAB-03": {
+  "people": "Bantu forest peoples",
+  "density": 0.08
+ },
+ "GAB-07": {
+  "people": "Bantu forest peoples",
+  "density": 0.08
+ },
+ "GAB-04": {
+  "people": "Bantu forest peoples",
+  "density": 0.08
+ },
+ "NER-04": {
+  "people": "Hausa and Kanuri borderers",
+  "density": 0.15
+ },
+ "NER-01": {
+  "people": "Kel Air Tuareg",
+  "density": 0.02
+ },
+ "BFA-07": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-13": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-12": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-02": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-04": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-11": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-09": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-10": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-08": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-05": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-06": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "BFA-03": {
+  "people": "Gurunsi, Lobi and Bobo farmers",
+  "density": 0.3
+ },
+ "TGO-01": {
+  "people": "Ewe and Gurma peoples",
+  "density": 0.3
+ },
+ "TGO-02": {
+  "people": "Ewe and Gurma peoples",
+  "density": 0.3
+ },
+ "TGO-03": {
+  "people": "Ewe and Gurma peoples",
+  "density": 0.3
+ },
+ "TGO-04": {
+  "people": "Ewe and Gurma peoples",
+  "density": 0.3
+ },
+ "TGO-05": {
+  "people": "Ewe and Gurma peoples",
+  "density": 0.3
+ },
+ "GHA-01": {
+  "people": "Akan, Ga and Ewe peoples",
+  "density": 0.35
+ },
+ "GHA-03": {
+  "people": "Akan, Ga and Ewe peoples",
+  "density": 0.35
+ },
+ "GHA-05": {
+  "people": "Akan, Ga and Ewe peoples",
+  "density": 0.35
+ },
+ "GHA-09": {
+  "people": "Akan, Ga and Ewe peoples",
+  "density": 0.35
+ },
+ "GHA-02": {
+  "people": "Akan, Ga and Ewe peoples",
+  "density": 0.35
+ },
+ "GHA-10": {
+  "people": "Akan, Ga and Ewe peoples",
+  "density": 0.35
+ },
+ "GHA-08": {
+  "people": "Akan, Ga and Ewe peoples",
+  "density": 0.35
+ },
+ "GHA-06": {
+  "people": "Akan, Ga and Ewe peoples",
+  "density": 0.35
+ },
+ "GHA-07": {
+  "people": "Akan, Ga and Ewe peoples",
+  "density": 0.35
+ },
+ "USA-03": {
+  "people": "Coast Salish and Plateau peoples",
+  "density": 0.2
+ },
+ "USA-10": {
+  "people": "Shoshone and Nez Perce",
+  "density": 0.05
+ },
+ "USA-04": {
+  "people": "Plains and Plateau hunters",
+  "density": 0.04
+ },
+ "USA-02": {
+  "people": "Mandan, Hidatsa and Plains hunters",
+  "density": 0.08
+ },
+ "USA-05": {
+  "people": "Dakota and Ojibwe",
+  "density": 0.1
+ },
+ "USA-07": {
+  "people": "Anishinaabe",
+  "density": 0.1
+ },
+ "USA-22": {
+  "people": "Fort Ancient peoples",
+  "density": 0.25
+ },
+ "USA-21": {
+  "people": "Susquehannock and Monongahela",
+  "density": 0.2
+ },
+ "USA-14": {
+  "people": "Haudenosaunee (Five Nations)",
+  "density": 0.3
+ },
+ "USA-11": {
+  "people": "Abenaki",
+  "density": 0.08
+ },
+ "USA-13": {
+  "people": "Abenaki and Pennacook",
+  "density": 0.08
+ },
+ "USA-06": {
+  "people": "Abenaki and Penobscot",
+  "density": 0.08
+ },
+ "USA-43": {
+  "people": "Hohokam and Pueblo descendants",
+  "density": 0.15
+ },
+ "USA-37": {
+  "people": "Californian peoples (Chumash, Miwok, Yokuts)",
+  "density": 0.3
+ },
+ "USA-42": {
+  "people": "Pueblo peoples",
+  "density": 0.25
+ },
+ "USA-48": {
+  "people": "Caddo, Jumano and Coahuiltecans",
+  "density": 0.06
+ },
+ "USA-01": {
+  "people": "Iñupiat, Yupik and Athabaskans",
+  "density": 0.02
+ },
+ "USA-49": {
+  "people": "Caddo and Plaquemine chiefdoms",
+  "density": 0.25
+ },
+ "USA-46": {
+  "people": "Natchez and Plaquemine chiefdoms",
+  "density": 0.35
+ },
+ "USA-45": {
+  "people": "Moundville chiefdom",
+  "density": 0.3
+ },
+ "USA-50": {
+  "people": "Timucua, Apalachee and Calusa",
+  "density": 0.3
+ },
+ "USA-44": {
+  "people": "Cofitachequi chiefdom",
+  "density": 0.3
+ },
+ "USA-40": {
+  "people": "Catawba and Cherokee ancestors",
+  "density": 0.25
+ },
+ "USA-36": {
+  "people": "Powhatan ancestors",
+  "density": 0.25
+ },
+ "USA-31": {
+  "people": "Piscataway",
+  "density": 0.25
+ },
+ "USA-28": {
+  "people": "Piscataway and Nanticoke",
+  "density": 0.25
+ },
+ "USA-30": {
+  "people": "Lenape and Nanticoke",
+  "density": 0.25
+ },
+ "USA-23": {
+  "people": "Lenape",
+  "density": 0.25
+ },
+ "USA-19": {
+  "people": "Pequot and Mohegan",
+  "density": 0.25
+ },
+ "USA-18": {
+  "people": "Narragansett",
+  "density": 0.3
+ },
+ "USA-16": {
+  "people": "Massachusett and Wampanoag",
+  "density": 0.25
+ },
+ "USA-12": {
+  "people": "Chinook and Plateau peoples",
+  "density": 0.15
+ },
+ "USA-55": {
+  "people": "Taíno and Kalinago",
+  "density": 0.25
+ },
+ "USA-53": {
+  "people": "Taíno of Boriken",
+  "density": 0.5
+ },
+ "USA-52": {
+  "people": "Taíno and Kalinago",
+  "density": 0.25
+ },
+ "USA-51": {
+  "people": "Native Hawaiians",
+  "density": 0.6
+ },
+ "USA-59": {
+  "people": "Samoan chiefdoms",
+  "density": 0.5
+ },
+ "USA-58": {
+  "people": "Chamorro",
+  "density": 0.4
+ },
+ "USA-57": {
+  "people": "Chamorro",
+  "density": 0.35
+ },
+ "USA-56": {
+  "people": "Chamorro",
+  "density": 0.35
+ },
+ "USA-54": {
+  "people": "Chamorro",
+  "density": 0.3
+ },
+ "USA-27": {
+  "people": "Fremont descendants and Ute",
+  "density": 0.03
+ },
+ "USA-15": {
+  "people": "Shoshone hunters",
+  "density": 0.03
+ },
+ "USA-26": {
+  "people": "Numic peoples (Paiute)",
+  "density": 0.02
+ },
+ "USA-29": {
+  "people": "Plains hunters and Ute",
+  "density": 0.04
+ },
+ "USA-09": {
+  "people": "Arikara and Plains hunters",
+  "density": 0.06
+ },
+ "USA-20": {
+  "people": "Central Plains villagers (Pawnee ancestors)",
+  "density": 0.08
+ },
+ "USA-33": {
+  "people": "Great Bend villagers (Wichita ancestors)",
+  "density": 0.08
+ },
+ "USA-39": {
+  "people": "Caddoan and Plains villagers (Spiro)",
+  "density": 0.12
+ },
+ "USA-17": {
+  "people": "Oneota peoples",
+  "density": 0.12
+ },
+ "USA-34": {
+  "people": "Late Mississippians",
+  "density": 0.2
+ },
+ "USA-08": {
+  "people": "Ho-Chunk and Menominee",
+  "density": 0.12
+ },
+ "USA-24": {
+  "people": "Oneota and late Mississippians",
+  "density": 0.2
+ },
+ "USA-35": {
+  "people": "Fort Ancient and Mississippians",
+  "density": 0.2
+ },
+ "USA-41": {
+  "people": "Caddo and Mississippian chiefdoms",
+  "density": 0.25
+ },
+ "USA-38": {
+  "people": "Mississippian chiefdoms (Cumberland)",
+  "density": 0.3
+ },
+ "USA-32": {
+  "people": "Monongahela and Fort Ancient",
+  "density": 0.15
+ },
+ "USA-25": {
+  "people": "Fort Ancient peoples",
+  "density": 0.2
+ },
+ "CAN-05": {
+  "people": "Haida, Tsimshian and Coast Salish",
+  "density": 0.12
+ },
+ "CAN-04": {
+  "people": "Niitsitapi (Blackfoot) and Cree",
+  "density": 0.03
+ },
+ "CAN-07": {
+  "people": "Cree",
+  "density": 0.02
+ },
+ "CAN-06": {
+  "people": "Cree and Assiniboine",
+  "density": 0.02
+ },
+ "CAN-10": {
+  "people": "Anishinaabe and St Lawrence Iroquoians",
+  "density": 0.04
+ },
+ "CAN-09": {
+  "people": "Innu and James Bay Cree",
+  "density": 0.02
+ },
+ "CAN-11": {
+  "people": "Wolastoqiyik (Maliseet)",
+  "density": 0.06
+ },
+ "CAN-03": {
+  "people": "Tutchone and Tlingit",
+  "density": 0.02
+ },
+ "CAN-01": {
+  "people": "Thule Inuit",
+  "density": 0.01
+ },
+ "CAN-08": {
+  "people": "Innu, Beothuk and Inuit",
+  "density": 0.02
+ },
+ "CAN-13": {
+  "people": "Mi'kmaq",
+  "density": 0.08
+ },
+ "CAN-02": {
+  "people": "Dene",
+  "density": 0.01
+ },
+ "CAN-12": {
+  "people": "Mi'kmaq",
+  "density": 0.08
+ },
+ "MEX-02": {
+  "people": "O'odham and Seri",
+  "density": 0.05
+ },
+ "MEX-01": {
+  "people": "Yuman peoples (Kumeyaay, Cochimí)",
+  "density": 0.04
+ },
+ "MEX-03": {
+  "people": "Paquimé (Casas Grandes) and Rarámuri",
+  "density": 0.06
+ },
+ "MEX-04": {
+  "people": "Coahuiltecans",
+  "density": 0.03
+ },
+ "MEX-09": {
+  "people": "Huastec and Coahuiltecans",
+  "density": 0.1
+ },
+ "MEX-06": {
+  "people": "Coahuiltecans",
+  "density": 0.03
+ },
+ "MEX-29": {
+  "people": "Chontal Maya traders",
+  "density": 0.4
+ },
+ "MEX-32": {
+  "people": "Tzotzil, Tzeltal and Chiapanec",
+  "density": 0.4
+ },
+ "MEX-25": {
+  "people": "Colima lordships",
+  "density": 0.3
+ },
+ "MEX-13": {
+  "people": "Cora and Huichol",
+  "density": 0.15
+ },
+ "MEX-05": {
+  "people": "Guaycura and Pericú",
+  "density": 0.03
+ },
+ "MEX-07": {
+  "people": "Cáhita and Tahue",
+  "density": 0.15
+ },
+ "MEX-17": {
+  "people": "Coca, Tecuexe and Cazcan lordships",
+  "density": 0.3
+ },
+ "MEX-15": {
+  "people": "Otomí and Pame",
+  "density": 0.2
+ },
+ "MEX-14": {
+  "people": "Guamare Chichimecs and Otomí",
+  "density": 0.12
+ },
+ "MEX-11": {
+  "people": "Guachichil Chichimecs and Huastecs",
+  "density": 0.08
+ },
+ "MEX-10": {
+  "people": "Zacateco Chichimecs",
+  "density": 0.05
+ },
+ "MEX-12": {
+  "people": "Guachichil Chichimecs",
+  "density": 0.05
+ },
+ "MEX-08": {
+  "people": "Tepehuán",
+  "density": 0.06
+ },
+ "BLZ-04": {
+  "people": "Mopan and Manche Ch'ol Maya",
+  "density": 0.25
+ },
+ "BLZ-02": {
+  "people": "Mopan and Manche Ch'ol Maya",
+  "density": 0.25
+ },
+ "BLZ-06": {
+  "people": "Mopan and Manche Ch'ol Maya",
+  "density": 0.25
+ },
+ "BLZ-05": {
+  "people": "Mopan and Manche Ch'ol Maya",
+  "density": 0.25
+ },
+ "BLZ-03": {
+  "people": "Mopan and Manche Ch'ol Maya",
+  "density": 0.25
+ },
+ "PAN-02": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-07": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-01": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-08": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-10": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-04": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-06": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-09": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-03": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-05": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-12": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "PAN-11": {
+  "people": "Cueva and Ngäbe chiefdoms",
+  "density": 0.3
+ },
+ "VEN-19": {
+  "people": "Warao",
+  "density": 0.08
+ },
+ "VEN-24": {
+  "people": "Carib and Pemón",
+  "density": 0.04
+ },
+ "VEN-25": {
+  "people": "Yanomami and Piaroa",
+  "density": 0.02
+ },
+ "VEN-12": {
+  "people": "Wayuu and Añú",
+  "density": 0.12
+ },
+ "VEN-22": {
+  "people": "Timoto-Cuica",
+  "density": 0.25
+ },
+ "VEN-23": {
+  "people": "Achagua and Otomaco",
+  "density": 0.06
+ },
+ "VEN-20": {
+  "people": "Timoto-Cuica chiefdoms",
+  "density": 0.3
+ },
+ "VEN-13": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-01": {
+  "people": "Caquetío",
+  "density": 0.15
+ },
+ "VEN-07": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-09": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-11": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-04": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-08": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-17": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-06": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-14": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-02": {
+  "people": "Guaiquerí",
+  "density": 0.2
+ },
+ "VEN-03": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "VEN-18": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-15": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-05": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-21": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-10": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "VEN-16": {
+  "people": "Carib and Arawak peoples",
+  "density": 0.12
+ },
+ "PNG-02": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-16": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-03": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-06": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-14": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-17": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-20": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-18": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-19": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-15": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-11": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-08": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-05": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-04": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-01": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-12": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-07": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-09": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-10": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "PNG-13": {
+  "people": "Papuan and Melanesian peoples",
+  "density": 0.25
+ },
+ "YEM-03": {
+  "people": "Mahra tribes",
+  "density": 0.1
+ },
+ "MRT-01": {
+  "people": "Sanhaja and Hassani nomads",
+  "density": 0.03
+ },
+ "MRT-03": {
+  "people": "Sanhaja and Hassani nomads",
+  "density": 0.03
+ },
+ "MRT-02": {
+  "people": "Sanhaja and Hassani nomads",
+  "density": 0.03
+ },
+ "MRT-08": {
+  "people": "Sanhaja and Hassani nomads",
+  "density": 0.03
+ },
+ "MRT-04": {
+  "people": "Sanhaja and Hassani nomads",
+  "density": 0.03
+ },
+ "MRT-07": {
+  "people": "Sanhaja and Hassani nomads",
+  "density": 0.03
+ },
+ "MRT-05": {
+  "people": "Sanhaja and Hassani nomads",
+  "density": 0.03
+ },
+ "GNQ-04": {
+  "people": "Fang and Bubi peoples",
+  "density": 0.12
+ },
+ "GNQ-03": {
+  "people": "Fang and Bubi peoples",
+  "density": 0.12
+ },
+ "GNQ-06": {
+  "people": "Fang and Bubi peoples",
+  "density": 0.12
+ },
+ "GNQ-05": {
+  "people": "Fang and Bubi peoples",
+  "density": 0.12
+ },
+ "GNQ-01": {
+  "people": "Fang and Bubi peoples",
+  "density": 0.12
+ },
+ "GNQ-02": {
+  "people": "Fang and Bubi peoples",
+  "density": 0.12
+ },
+ "NZL-16": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "NZL-17": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "NZL-15": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "NZL-12": {
+  "people": "Moriori",
+  "density": 0.1
+ },
+ "NZL-01": {
+  "people": "Niuean Polynesians",
+  "density": 0.2
+ },
+ "NZL-14": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-10": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-11": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-13": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-03": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-04": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-09": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-08": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-06": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-02": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-05": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "NZL-07": {
+  "people": "Māori iwi",
+  "density": 0.15
+ },
+ "AUS-04": {
+  "people": "Aboriginal Australians",
+  "density": 0.04
+ },
+ "AUS-02": {
+  "people": "Aboriginal Australians",
+  "density": 0.04
+ },
+ "AUS-05": {
+  "people": "Aboriginal Australians",
+  "density": 0.04
+ },
+ "AUS-03": {
+  "people": "Aboriginal Australians",
+  "density": 0.04
+ },
+ "AUS-06": {
+  "people": "Aboriginal Australians",
+  "density": 0.04
+ },
+ "AUS-07": {
+  "people": "Aboriginal Australians",
+  "density": 0.04
+ },
+ "AUS-09": {
+  "people": "Aboriginal Australians",
+  "density": 0.04
+ },
+ "AUS-10": {
+  "people": "Aboriginal Australians",
+  "density": 0.04
+ },
+ "AUS-11": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "AUS-01": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "AUS-08": {
+  "people": "Aboriginal Australians",
+  "density": 0.04
+ },
+ "MDG-04": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-03": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-01": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-02": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-05": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-12": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-16": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-20": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-21": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-22": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-19": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-14": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-07": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-09": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-06": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-10": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-13": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-15": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-08": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-18": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-17": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "MDG-11": {
+  "people": "Malagasy clans",
+  "density": 0.2
+ },
+ "PHL-15": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-14": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-10": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-12": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-13": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-17": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-08": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-06": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-07": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-03": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-02": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-11": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-09": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "PHL-01": {
+  "people": "Barangay communities",
+  "density": 0.25
+ },
+ "BHS-07": {
+  "people": "Lucayan Taíno",
+  "density": 0.2
+ },
+ "BHS-06": {
+  "people": "Lucayan Taíno",
+  "density": 0.2
+ },
+ "BHS-05": {
+  "people": "Lucayan Taíno",
+  "density": 0.2
+ },
+ "BHS-03": {
+  "people": "Lucayan Taíno",
+  "density": 0.2
+ },
+ "BHS-04": {
+  "people": "Lucayan Taíno",
+  "density": 0.2
+ },
+ "BHS-02": {
+  "people": "Lucayan Taíno",
+  "density": 0.2
+ },
+ "BHS-01": {
+  "people": "Lucayan Taíno",
+  "density": 0.2
+ },
+ "TWN-02": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "TWN-05": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "TWN-06": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "TWN-08": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "TWN-09": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "TWN-10": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "TWN-11": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "TWN-07": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "TWN-03": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "TWN-01": {
+  "people": "Formosan Austronesians",
+  "density": 0.25
+ },
+ "JPN-01": {
+  "people": "Ainu",
+  "density": 0.08
+ },
+ "SYC-02": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "SYC-01": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "KIR-01": {
+  "people": "I-Kiribati",
+  "density": 0.25
+ },
+ "TTO-03": {
+  "people": "Arawak and Kalinago",
+  "density": 0.25
+ },
+ "TTO-02": {
+  "people": "Arawak and Kalinago",
+  "density": 0.25
+ },
+ "TTO-04": {
+  "people": "Arawak and Kalinago",
+  "density": 0.25
+ },
+ "TTO-05": {
+  "people": "Arawak and Kalinago",
+  "density": 0.25
+ },
+ "TTO-06": {
+  "people": "Arawak and Kalinago",
+  "density": 0.25
+ },
+ "TTO-01": {
+  "people": "Arawak and Kalinago",
+  "density": 0.25
+ },
+ "GRD-01": {
+  "people": "Kalinago",
+  "density": 0.25
+ },
+ "VCT-01": {
+  "people": "Kalinago",
+  "density": 0.25
+ },
+ "BRB-01": {
+  "people": "Kalinago",
+  "density": 0.2
+ },
+ "BRB-02": {
+  "people": "Kalinago",
+  "density": 0.2
+ },
+ "LCA-01": {
+  "people": "Kalinago",
+  "density": 0.25
+ },
+ "LCA-02": {
+  "people": "Kalinago",
+  "density": 0.25
+ },
+ "DMA-03": {
+  "people": "Kalinago",
+  "density": 0.25
+ },
+ "DMA-02": {
+  "people": "Kalinago",
+  "density": 0.25
+ },
+ "DMA-01": {
+  "people": "Kalinago",
+  "density": 0.25
+ },
+ "ATG-01": {
+  "people": "Kalinago",
+  "density": 0.2
+ },
+ "KNA-02": {
+  "people": "Kalinago",
+  "density": 0.25
+ },
+ "KNA-01": {
+  "people": "Kalinago",
+  "density": 0.25
+ },
+ "JAM-04": {
+  "people": "Taíno",
+  "density": 0.4
+ },
+ "JAM-02": {
+  "people": "Taíno",
+  "density": 0.4
+ },
+ "JAM-01": {
+  "people": "Taíno",
+  "density": 0.4
+ },
+ "JAM-03": {
+  "people": "Taíno",
+  "density": 0.4
+ },
+ "JAM-06": {
+  "people": "Taíno",
+  "density": 0.4
+ },
+ "JAM-08": {
+  "people": "Taíno",
+  "density": 0.4
+ },
+ "JAM-05": {
+  "people": "Taíno",
+  "density": 0.4
+ },
+ "JAM-07": {
+  "people": "Taíno",
+  "density": 0.4
+ },
+ "MUS-02": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "MUS-03": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "MUS-01": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "COM-03": {
+  "people": "Comorian Swahili",
+  "density": 0.3
+ },
+ "COM-02": {
+  "people": "Comorian Swahili",
+  "density": 0.3
+ },
+ "COM-01": {
+  "people": "Comorian Swahili",
+  "density": 0.3
+ },
+ "STP-02": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "STP-01": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "CPV-02": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "CPV-01": {
+  "people": "Uninhabited",
+  "density": 0.0
+ },
+ "FJI-04": {
+  "people": "Fijian chiefdoms",
+  "density": 0.45
+ },
+ "FJI-02": {
+  "people": "Fijian chiefdoms",
+  "density": 0.45
+ },
+ "FJI-03": {
+  "people": "Fijian chiefdoms",
+  "density": 0.45
+ },
+ "FJI-01": {
+  "people": "Fijian chiefdoms",
+  "density": 0.45
+ },
+ "WSM-01": {
+  "people": "Samoan chiefdoms",
+  "density": 0.5
+ },
+ "WSM-02": {
+  "people": "Samoan chiefdoms",
+  "density": 0.5
+ },
+ "WSM-04": {
+  "people": "Samoan chiefdoms",
+  "density": 0.5
+ },
+ "WSM-03": {
+  "people": "Samoan chiefdoms",
+  "density": 0.5
+ },
+ "SLB-09": {
+  "people": "Solomon Islanders",
+  "density": 0.25
+ },
+ "SLB-07": {
+  "people": "Solomon Islanders",
+  "density": 0.25
+ },
+ "SLB-08": {
+  "people": "Solomon Islanders",
+  "density": 0.25
+ },
+ "SLB-04": {
+  "people": "Solomon Islanders",
+  "density": 0.25
+ },
+ "SLB-06": {
+  "people": "Solomon Islanders",
+  "density": 0.25
+ },
+ "SLB-05": {
+  "people": "Solomon Islanders",
+  "density": 0.25
+ },
+ "SLB-03": {
+  "people": "Solomon Islanders",
+  "density": 0.25
+ },
+ "SLB-02": {
+  "people": "Solomon Islanders",
+  "density": 0.25
+ },
+ "SLB-01": {
+  "people": "Solomon Islanders",
+  "density": 0.25
+ },
+ "NRU-01": {
+  "people": "Nauruans",
+  "density": 0.3
+ },
+ "NRU-02": {
+  "people": "Nauruans",
+  "density": 0.3
+ },
+ "VUT-06": {
+  "people": "Ni-Vanuatu",
+  "density": 0.3
+ },
+ "VUT-05": {
+  "people": "Ni-Vanuatu",
+  "density": 0.3
+ },
+ "VUT-04": {
+  "people": "Ni-Vanuatu",
+  "density": 0.3
+ },
+ "VUT-02": {
+  "people": "Ni-Vanuatu",
+  "density": 0.3
+ },
+ "VUT-03": {
+  "people": "Ni-Vanuatu",
+  "density": 0.3
+ },
+ "VUT-01": {
+  "people": "Ni-Vanuatu",
+  "density": 0.3
+ },
+ "PLW-01": {
+  "people": "Palauans",
+  "density": 0.3
+ }
+}

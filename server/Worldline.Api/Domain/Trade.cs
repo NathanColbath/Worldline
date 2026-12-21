@@ -12,6 +12,8 @@ public sealed class Market
     public List<TradeFlow> Flows { get; set; } = [];
     /// <summary>World GDP when the market was created; raw output grows with the world economy.</summary>
     public double BaseWorldGdp { get; set; }
+    /// <summary>1400s: each province's people when the market was made; its harvest grows and shrinks with them.</summary>
+    public Dictionary<string, double> BasePopulation { get; set; } = [];
 }
 
 public sealed class GoodMarket
@@ -62,6 +64,8 @@ public sealed class NationTrade
     public Dictionary<string, double> Stock { get; set; } = [];
     /// <summary>Reserve the nation is building toward, per good (units).</summary>
     public Dictionary<string, double> Targets { get; set; } = [];
+    /// <summary>1400s: how much of its own grain a realm's people eat compared with the world average (set so realms start mostly self-sufficient).</summary>
+    public double FoodNeed { get; set; } = 1;
     public Dictionary<string, GoodBalance> Goods { get; set; } = [];
     public double ExportValue { get; set; }
     public double ImportValue { get; set; }
@@ -73,6 +77,8 @@ public sealed class NationTrade
     /// <summary>Sea basins the nation trades through.</summary>
     public List<string> Basins { get; set; } = [];
     public List<PartnerValue> TopExports { get; set; } = [];
+    /// <summary>Two-way trade per partner each month (kept for the player only).</summary>
+    public Dictionary<string, double> Partners { get; set; } = [];
     public List<PartnerValue> TopImports { get; set; } = [];
 }
 
@@ -121,6 +127,32 @@ public static class Trade
     };
     public static readonly HashSet<string> Manufactured = ["goods", "tech", "arms"];
 
+    // ---- the same seven slots, as the 15th century knew them ----
+    public static readonly Dictionary<string, string> MedievalNames = new()
+    {
+        ["food"] = "Grain", ["energy"] = "Timber and fuel", ["metals"] = "Iron and copper", ["rare_earths"] = "Spices and silk",
+        ["goods"] = "Cloth and crafts", ["tech"] = "Books and instruments", ["arms"] = "Arms and armour",
+    };
+    private static readonly Dictionary<string, double> MedievalGdpShare = new()
+    {
+        ["food"] = 0.10, ["energy"] = 0.03, ["metals"] = 0.02, ["rare_earths"] = 0.025, ["goods"] = 0.06, ["tech"] = 0.006, ["arms"] = 0.012,
+    };
+    private static readonly Dictionary<string, double> MedievalSteepness = new()
+    {
+        ["food"] = 2.6, ["energy"] = 1.6, ["metals"] = 1.6, ["rare_earths"] = 1.4, ["goods"] = 1.2, ["tech"] = 1.2, ["arms"] = 1.8,
+    };
+    /// <summary>Tolls, staple duties and monopolies: the spice trade enriched whoever held the chokepoints.</summary>
+    private static readonly Dictionary<string, double> MedievalLevy = new()
+    {
+        ["food"] = 0.05, ["energy"] = 0.06, ["metals"] = 0.1, ["rare_earths"] = 0.3, ["goods"] = 0.08, ["tech"] = 0.05, ["arms"] = 0.1,
+    };
+
+    public static string NameOf(string era, string good) =>
+        (era == Domain.Era.Medieval ? MedievalNames : Names).GetValueOrDefault(good, good);
+    private static Dictionary<string, double> GdpShareOf(GameState g) => g.IsMedieval() ? MedievalGdpShare : GdpShare;
+    private static Dictionary<string, double> SteepnessOf(GameState g) => g.IsMedieval() ? MedievalSteepness : Steepness;
+    private static Dictionary<string, double> LevyOf(GameState g) => g.IsMedieval() ? MedievalLevy : Levy;
+
     // National endowments (approximate shares of world output) for the raw goods; others come from provinces alone.
     private static readonly Dictionary<string, double> EnergyShare = new()
     {
@@ -166,7 +198,33 @@ public static class Trade
 
     // ---- sea lanes ----
 
-    public static IEnumerable<(string A, string B, string Cp)> LaneList() => Lanes.Select(l => (l.A, l.B, l.Cp));
+    public static IEnumerable<(string A, string B, string Cp)> LaneList(GameState g) => LanesFor(g).Select(l => (l.A, l.B, l.Cp));
+
+    /// <summary>
+    /// 1400: no canals; Red Sea goods cross Egypt overland (the Alexandria portage), and the open-ocean routes exist only
+    /// once someone has sailed them (gated by a discovery of the same id).
+    /// </summary>
+    private static readonly (string A, string B, double Len, string Cp)[] MedievalLanes =
+    [
+        ("BALTIC", "ATL", 1, "danish"), ("BLACK", "MED", 1, "bosporus"), ("MED", "ATL", 1.5, "gibraltar"),
+        ("MED", "RED", 2.5, "alexandria"), ("RED", "INDIAN", 1, "bab"), ("GULF", "INDIAN", 1, "hormuz"),
+        ("INDIAN", "WPAC", 2, "malacca"), ("INDIAN", "WPAC", 3.5, "sunda"),
+        ("ATL", "INDIAN", 9, "cape_route"), ("WPAC", "EPAC", 8, "pacific_crossing"), ("ATL", "EPAC", 11, "pacific_crossing"),
+    ];
+
+    public static (string A, string B, double Len, string Cp)[] LanesFor(GameState g)
+    {
+        if (!g.IsMedieval()) return Lanes;
+        var found = g.Church.Discoveries.Select(d => d.Id).ToHashSet();
+        return MedievalLanes.Where(l => l.Cp is not ("cape_route" or "pacific_crossing" or "atlantic_crossing") || found.Contains(l.Cp)).ToArray();
+    }
+
+    private static readonly (string Id, string Name, double Lat, double Lon)[] MedievalChokepointSeeds =
+    [
+        ("hormuz", "Strait of Hormuz", 26.6, 56.3), ("malacca", "Strait of Malacca", 2.2, 102.2), ("alexandria", "Alexandria and the Egyptian portage", 31.2, 29.9),
+        ("bab", "Bab-el-Mandeb", 12.6, 43.4), ("bosporus", "Bosporus", 41.1, 29.05), ("gibraltar", "Strait of Gibraltar", 36.0, -5.6),
+        ("danish", "The Øresund", 55.6, 12.7), ("sunda", "Sunda Strait", -6.0, 105.8),
+    ];
 
     private static readonly string[] Basins = ["BALTIC", "ATL", "MED", "BLACK", "RED", "GULF", "INDIAN", "WPAC", "EPAC"];
 
@@ -242,9 +300,9 @@ public static class Trade
             {
                 var provinces = g.ProvincesOf(n.Code).ToList();
                 if (provinces.Count == 0) continue;
-                var weights = provinces.Select(p => (p, w: ProvinceWeight(good, p))).ToList();
+                var weights = provinces.Select(p => (p, w: g.IsMedieval() ? MedievalWeight(good, p) : ProvinceWeight(good, p))).ToList();
                 var sum = weights.Sum(x => x.w);
-                var national = good switch
+                var national = g.IsMedieval() ? sum : good switch
                 {
                     "energy" => EnergyShare.TryGetValue(n.Code, out var e) ? e * 40 : sum,
                     "metals" => MetalShare.TryGetValue(n.Code, out var mt) ? mt * 40 : sum,
@@ -262,13 +320,14 @@ public static class Trade
             }
             var total = raw.Values.Sum();
             if (total <= 0) continue;
-            var scale = GdpShare[good] * worldMonthly / total;
+            var scale = GdpShareOf(g)[good] * worldMonthly / total;
             foreach (var (id, v) in raw)
             {
                 var p = g.Provinces[id];
                 p.Capacity ??= [];
-                var cap = Math.Round(v * scale, 4);
-                if (cap >= 0.0005) p.Capacity[good] = cap;
+                // 1400s output is in millions of ducats: keep far finer amounts than the modern $bn market needs.
+                var cap = g.IsMedieval() ? Math.Round(v * scale, 7) : Math.Round(v * scale, 4);
+                if (cap >= (g.IsMedieval() ? 0.0000005 : 0.0005)) p.Capacity[good] = cap;
             }
             m.Goods[good] = new GoodMarket();
         }
@@ -279,6 +338,7 @@ public static class Trade
             n.Trade.Basins = NationBasins(g, n.Code);
         }
 
+        if (g.IsMedieval()) m.BasePopulation = g.Provinces.Values.ToDictionary(p => p.Id, p => Math.Max(0.001, p.Population));
         // Calibrate consumption so the world starts roughly balanced.
         var prod = Production(g);
         foreach (var good in Ids)
@@ -287,8 +347,19 @@ public static class Trade
             var c = g.Nations.Values.Where(n => n.Alive).Sum(n => RawConsumption(g, n, good, prod.GetValueOrDefault(n.Code)));
             m.Goods[good].ConsScale = c > 0 ? p / c * 0.985 : 1;
         }
+        if (g.IsMedieval())
+        {
+            // Medieval realms fed themselves: each starts close to its own harvest, leaving a little for the grain trade.
+            var cs = m.Goods["food"].ConsScale;
+            foreach (var n in g.Nations.Values.Where(n => n.Alive))
+            {
+                var own = prod.GetValueOrDefault(n.Code)?.GetValueOrDefault("food") ?? 0;
+                var need = n.Population * cs;
+                n.Trade.FoodNeed = need > 0 ? Math.Clamp(own / need * 0.97, 0.6, 1.4) : 1;
+            }
+        }
 
-        m.Chokepoints = ChokepointSeeds.Select(s => new Chokepoint
+        m.Chokepoints = (g.IsMedieval() ? MedievalChokepointSeeds : ChokepointSeeds).Select(s => new Chokepoint
         {
             Id = s.Id, Name = s.Name, Lat = s.Lat, Lon = s.Lon,
             Province = g.Provinces.Values.Where(p => p.Coastal).OrderBy(p => Dist(p.Lat, p.Lon, s.Lat, s.Lon)).First().Id,
@@ -302,6 +373,23 @@ public static class Trade
         "energy" => p.Resource switch { "oil" => 5, "gas" => 4, "coal" => 2.5, "uranium" => 1.5, _ => 0.02 },
         "metals" => p.Resource switch { "iron" => 4, "copper" => 4, "gold" => 2, _ => 0.02 },
         "rare_earths" => p.Resource == "rare_earths" ? 5 : 0,
+        "goods" => Math.Max(0, p.Gdp) * (0.4 + p.Industry * 0.12),
+        "tech" => Math.Max(0, p.Gdp) * (0.2 + p.Industry * 0.1) * (0.4 + p.Development * 0.08),
+        "arms" => Math.Max(0, p.Gdp) * (0.3 + p.Industry * 0.1),
+        _ => 0,
+    };
+
+    /// <summary>Where 15th-century goods came from: grain from farmland, spices from the Indies, silk from China.</summary>
+    private static double MedievalWeight(string good, Province p) => good switch
+    {
+        "food" => p.Population * Agri.GetValueOrDefault(p.Terrain, 0.6) * (p.Resource == "grain" ? 2.2 : p.Resource == "fish" ? 1.5 : 1),
+        "energy" => p.Resource is "timber" ? 4 : p.Terrain switch { "forest" => 2, "jungle" => 1.2, "hills" => 0.6, _ => 0.15 } * (0.5 + p.Population * 0.2),
+        "metals" => p.Resource switch { "iron" => 4, "copper" => 4, "gold" => 3, "silver" => 3, _ => p.Terrain is "mountains" or "hills" ? 0.3 : 0.02 },
+        "rare_earths" => p.Resource is "spices" or "silk" ? 5 : p.Region switch
+        {
+            "indies" => 3, "india_south" => 2.5, "southeast_asia" => 1.2, "china" => 1.5, "east_africa" => 0.4, "arabia" => 0.6,
+            "persia" or "central_asia" => 0.3, _ => 0,
+        } * (0.5 + Math.Min(2, p.Population * 0.3)),
         "goods" => Math.Max(0, p.Gdp) * (0.4 + p.Industry * 0.12),
         "tech" => Math.Max(0, p.Gdp) * (0.2 + p.Industry * 0.1) * (0.4 + p.Development * 0.08),
         "arms" => Math.Max(0, p.Gdp) * (0.3 + p.Industry * 0.1),
@@ -358,7 +446,9 @@ public static class Trade
                 f *= Policies.Mult(n, "prod:" + good);
                 if (Manufactured.Contains(good))
                     f *= Math.Clamp(n.Productivity / Math.Max(0.01, n.Trade.BaseProductivity), 0.3, 3) * InputFactor(n, good) * Policies.Mult(n, "prod:manufactured");
-                else f *= rawGrowth;
+                else if (g.IsMedieval() && good == "food")
+                    f *= Math.Clamp(p.Population / m.BasePopulation.GetValueOrDefault(p.Id, Math.Max(0.001, p.Population)), 0.1, 3);
+                else f *= g.IsMedieval() ? Math.Min(1.3, rawGrowth) : rawGrowth;
                 bag[good] = bag.GetValueOrDefault(good) + cap * f;
             }
         }
@@ -383,7 +473,7 @@ public static class Trade
         double P(string x) => prod?.GetValueOrDefault(x) ?? 0;
         return good switch
         {
-            "food" => n.Population,
+            "food" => g.IsMedieval() ? n.Population * n.Trade.FoodNeed : n.Population,
             "energy" => n.Gdp,
             "metals" => (P("goods") + P("tech") + P("arms")) + n.Gdp * 0.02,
             "rare_earths" => P("tech") + P("arms") * 0.5 + n.Gdp * 0.002,
@@ -499,7 +589,7 @@ public static class Trade
             var unmet = demand.Sum(kv => kv.Value - got[kv.Key]);
             var wanted = demand.Values.Sum();
             var ratio = worldDemand / Math.Max(1e-6, worldSupply);
-            var target = Math.Pow(Math.Max(0.2, ratio), Steepness[good]) * (1 + (wanted > 0 ? unmet / wanted : 0) * 1.2);
+            var target = Math.Pow(Math.Max(0.2, ratio), SteepnessOf(g)[good]) * (1 + (wanted > 0 ? unmet / wanted : 0) * 1.2);
             gm.Price = Math.Round(Math.Clamp(gm.Price + (Math.Clamp(target, 0.3, 5) - gm.Price) * 0.5, 0.3, 5), 3);
             gm.Supply = Math.Round(worldSupply, 2);
             gm.Demand = Math.Round(worldDemand, 2);
@@ -536,7 +626,7 @@ public static class Trade
                 };
                 exportsByNation[n.Code] += exp * gm.Price;
                 importsByNation[n.Code] += imp * gm.Price;
-                levies[n.Code] += exp * gm.Price * Levy[good] + imp * gm.Price * t.Tariff;
+                levies[n.Code] += exp * gm.Price * LevyOf(g)[good] + imp * gm.Price * t.Tariff;
                 // Terms of trade: exporters gain, importers lose, as the price moves away from its starting level.
                 priceEffect[n.Code] += (exp - imp) * (gm.Price - 1);
             }
@@ -565,6 +655,16 @@ public static class Trade
             t.TopImports = partnersIn[n.Code].OrderByDescending(kv => kv.Value.V).Take(5)
                 .Select(kv => new PartnerValue { Nation = kv.Key, Good = kv.Value.G, Value = Math.Round(kv.Value.V, 3) }).ToList();
         }
+        foreach (var tr in g.Treaties.Where(t => t.Type == "trade"))
+        {
+            double V(string a, string b) => partnersOut.TryGetValue(a, out var d) && d.TryGetValue(b, out var x) ? x.V : 0;
+            tr.Flow = Math.Round(V(tr.A, tr.B) + V(tr.B, tr.A), 6);
+        }
+        // The player's full two-way trade by partner, so a new agreement can be measured against what came before.
+        if (g.Nations.TryGetValue(g.PlayerNation, out var pl) && partnersOut.ContainsKey(pl.Code))
+            pl.Trade.Partners = partnersOut[pl.Code].Select(kv => (kv.Key, kv.Value.V))
+                .Concat(partnersIn[pl.Code].Select(kv => (kv.Key, kv.Value.V)))
+                .GroupBy(x => x.Key).ToDictionary(x => x.Key, x => Math.Round(x.Sum(y => y.V), 6));
         m.Flows = flows.OrderByDescending(kv => kv.Value.Value).Take(120)
             .Select(kv => new TradeFlow { From = kv.Key.Item1, To = kv.Key.Item2, Good = kv.Value.Good, Value = Math.Round(kv.Value.Value, 3) }).ToList();
 
@@ -620,7 +720,7 @@ public static class Trade
         {
             var g = _g;
             if (g.AtWar(i, j)) return 0;
-            if (g.Treaties.Any(t => t.Type == "sanctions" && ((t.A == i && t.B == j) || (t.A == j && t.B == i)))) return 0;
+            if (Sanctions.Blocks(g, i, j, "trade")) return 0;
             double cost;
             if (_land.TryGetValue(i, out var nb) && nb.Contains(j)) cost = 1;
             else
@@ -652,7 +752,9 @@ public static class Trade
                 cost += 1 + (raided.Count > 0 && (bi.Any(raided.Contains) || bj.Any(raided.Contains)) ? 4 : 0); // ports, shipping, U-boat risk
             }
             var weight = 1 / (1 + cost * 0.3) * Policies.Mult(g.Nations[i], "trade_weight") * Policies.Mult(g.Nations[j], "trade_weight");
-            if (g.HasTreaty("trade", i, j)) weight *= 1.8;
+            // A trade agreement opens markets in proportion to its size (0.1 small … 2 sweeping).
+            var deal = g.Treaties.FirstOrDefault(t => t.Type == "trade" && ((t.A == i && t.B == j) || (t.A == j && t.B == i)));
+            if (deal != null) weight *= 1.4 + 0.4 * Math.Clamp(deal.Value, 0.1, 2);
             if (Assembly.SameBloc(g, i, j)) weight *= 1.5;
             if (g.Allied(i, j)) weight *= 1.2;
             weight *= 1 + g.Opinion(i, j) / 250.0;
@@ -664,7 +766,7 @@ public static class Trade
             if (_dist.TryGetValue(key, out var d)) return d;
             d = [];
             foreach (var a in Basins) foreach (var b in Basins) d[(a, b)] = a == b ? 0 : double.PositiveInfinity;
-            foreach (var l in Lanes)
+            foreach (var l in LanesFor(_g))
             {
                 if (l.Cp != "" && blocked.Contains(l.Cp)) continue;
                 if (blocked.Contains("zone:" + l.A) || blocked.Contains("zone:" + l.B)) continue;
@@ -708,13 +810,13 @@ public static class Trade
         if (before <= 0) return;
         var change = after / before - 1;
         if (Math.Abs(change) < 0.25 && !(after >= 2 && before < 2) && !(after <= 0.6 && before > 0.6)) return;
-        var name = Names[good].ToLowerInvariant();
+        var name = NameOf(g.Era, good).ToLowerInvariant();
         var up = change > 0;
         var movers = g.Nations.Values.Where(n => n.Alive && n.Trade.Goods.TryGetValue(good, out var b) && b.Exports > 0)
             .OrderByDescending(n => n.Trade.Goods[good].Exports).Take(3).Select(n => n.Code).ToList();
         report.Events.Add(new WorldEvent
         {
-            Title = up ? $"{Names[good]} prices jump {change * 100:0}%" : $"{Names[good]} prices slide {-change * 100:0}%",
+            Title = up ? $"{NameOf(g.Era, good)} prices jump {change * 100:0}%" : $"{NameOf(g.Era, good)} prices slide {-change * 100:0}%",
             Description = up
                 ? $"World {name} prices rose to {after:0.00}× their starting level as supply tightened. Exporters gain; importers pay more."
                 : $"World {name} prices fell to {after:0.00}× their starting level on plentiful supply, squeezing exporters.",
@@ -735,9 +837,11 @@ public static class Trade
                 report.Events.Add(new WorldEvent
                 {
                     Title = $"Food shortages in {n.Name}", Kind = "disaster", Nations = [n.Code], Location = n.CapitalProvince ?? n.Code, Source = "world",
-                    Description = $"{n.Name} can cover only {food * 100:0}% of its food needs. Prices are soaring and queues are forming.",
+                    Description = g.IsMedieval()
+                        ? $"{n.Name} grows only {food * 100:0}% of the grain it needs. Bread prices have tripled; the poor beg at monastery gates and bodies lie unburied by the roads."
+                        : $"{n.Name} can cover only {food * 100:0}% of its food needs. Prices are soaring and queues are forming.",
                 });
-            if (energy < 0.8 && n.Gdp > 100)
+            if (energy < 0.8 && n.Gdp > 100 && !g.IsMedieval())
                 report.Events.Add(new WorldEvent
                 {
                     Title = $"Energy crisis in {n.Name}", Kind = "economic", Nations = [n.Code], Location = n.CapitalProvince ?? n.Code, Source = "world",
@@ -790,9 +894,9 @@ public static class Trade
         {
             n.Trade.ExportBans.Add(good);
             foreach (var p in n.Trade.TopExports.Where(p => p.Good == good)) g.AddOpinion(n.Code, p.Nation, -6);
-            return $"{n.Name} banned exports of {Names[good].ToLowerInvariant()}.";
+            return $"{n.Name} banned exports of {NameOf(n.Era, good).ToLowerInvariant()}.";
         }
-        if (!ban && n.Trade.ExportBans.Remove(good)) return $"{n.Name} lifted its ban on {Names[good].ToLowerInvariant()} exports.";
+        if (!ban && n.Trade.ExportBans.Remove(good)) return $"{n.Name} lifted its ban on {NameOf(n.Era, good).ToLowerInvariant()} exports.";
         return ban ? "Already banned." : "No ban to lift.";
     }
 
@@ -804,8 +908,8 @@ public static class Trade
         months = Math.Clamp(months, 0, 12);
         var cons = n.Trade.Goods.GetValueOrDefault(good)?.Cons ?? 0;
         n.Trade.Targets[good] = Math.Round(cons * months, 3);
-        return months <= 0 ? $"{n.Name} stopped building {Names[good].ToLowerInvariant()} reserves."
-            : $"{n.Name} is building a {months:0.#}-month strategic reserve of {Names[good].ToLowerInvariant()}.";
+        return months <= 0 ? $"{n.Name} stopped building {NameOf(n.Era, good).ToLowerInvariant()} reserves."
+            : $"{n.Name} is building a {months:0.#}-month strategic reserve of {NameOf(n.Era, good).ToLowerInvariant()}.";
     }
 
     public static string SetStrait(GameState g, Nation n, string key, bool close)
@@ -836,7 +940,7 @@ public static class Trade
         good = NormalizeGood(good) ?? throw new ActionException($"unknown good '{good}'");
         var gm = g.Market.Goods[good];
         gm.Shock = Math.Round(Math.Clamp(gm.Shock * (1 + Math.Clamp(percent, -40, 40) / 100), 0.5, 1.5), 4);
-        return $"World {Names[good].ToLowerInvariant()} supply {(percent >= 0 ? "+" : "")}{percent:0}%.";
+        return $"World {NameOf(g.Era, good).ToLowerInvariant()} supply {(percent >= 0 ? "+" : "")}{percent:0}%.";
     }
 
     public static Chokepoint? FindChokepoint(GameState g, string key)

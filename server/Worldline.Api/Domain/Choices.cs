@@ -45,7 +45,7 @@ public static class Choices
         if (g.Choices.Any(c => !c.Resolved)) return;
         var chance = g.Difficulty switch { "easy" => 0.3, "hard" => 0.5, "brutal" => 0.6, _ => 0.4 };
         if (rng.NextDouble() > chance) return;
-        var made = Generate(g, rng);
+        var made = g.IsMedieval() ? MedievalChoices.Generate(g, rng) : Generate(g, rng);
         if (made == null) return;
         g.Choices.Add(made);
         report.Events.Add(new WorldEvent
@@ -141,7 +141,7 @@ public static class Choices
         return null;
     }
 
-    private static Choice? Make(GameState g, string template, string title, string text, Nation? target, string province, params (string Id, string Label, string Detail)[] opts) =>
+    internal static Choice? Make(GameState g, string template, string title, string text, Nation? target, string province, params (string Id, string Label, string Detail)[] opts) =>
         new()
         {
             Id = $"X{g.NextChoiceId++}", Template = template, Title = title, Text = text, Target = target?.Code ?? "", Province = province,
@@ -164,7 +164,10 @@ public static class Choices
         }
         void Pay(double bn) { me.Treasury -= bn; if (me.Treasury < 0) { me.Debt -= me.Treasury; me.Treasury = 0; } }
         string result;
-        switch (c.Template + ":" + option)
+        if (WorldDirector.ApplyStrifeChoice(g, c, option, rng) is { } strife) result = strife;
+        else if (Sanctions.ApplyChoice(g, c, option, rng) is { } sanc) result = sanc;
+        else if (MedievalChoices.Apply(g, c, option, rng) is { } medieval) result = medieval;
+        else switch (c.Template + ":" + option)
         {
             case "embassy:evacuate": Do("adjust_stability", -2); result = "Our diplomats are home; critics call it a retreat."; break;
             case "embassy:protest": Do("sanction", 0, x!.Code); Do("change_opinion", -15, x.Code); Do("adjust_stability", 3); me.WarSupport = Math.Min(100, me.WarSupport + 5); result = $"Sanctions imposed on {x.Name}."; break;

@@ -34,15 +34,43 @@ public static class ActionTypes
         ("break_alliance", "actor ends its alliance with target."),
         ("trade_deal", "actor and target sign a trade agreement. amount = size 0.1-2."),
         ("cancel_trade", "actor ends its trade agreement with target."),
-        ("sanction", "actor imposes sanctions on target."),
-        ("lift_sanctions", "actor lifts its sanctions on target."),
+        ("sanction", "actor imposes sanctions on target: text = measures separated by , (trade, finance, arms, travel) or empty for all. Repeat to widen them."),
+        ("lift_sanctions", "actor lifts its sanctions on target: text = measures to lift, or empty for all."),
+        ("set_currency", "actor changes its currency: text = settings separated by ; name=, code=, symbol=, devalue=PERCENT, revalue=PERCENT, peg=USD|EUR|CODE|float, union=EUR or union=leave, print=AMOUNT (USD billions of new money: fills the treasury, feeds inflation)."),
+        ("call_sanctions", "actor asks its allies and friends to join its sanctions on target; each decides for itself."),
+        ("ultimatum", "actor issues an ultimatum to target: text = demands separated by ; (pay=AMOUNT, cede=PROVINCE_ID, lift_sanctions, break_alliance=CODE, access, peace, withdraw, custom=WORDS), province = consequence (war | sanctions | none), amount = months to answer (1-6). The target accepts or refuses; refusal leaves the actor to make good on the threat or lose credibility."),
         ("military_access", "actor grants target's armies passage through its territory."),
         ("non_aggression", "actor and target sign a non-aggression pact."),
         ("change_opinion", "opinion between actor and target shifts by amount (-30..30)."),
-        ("transfer_money", "actor sends amount (USD bn) of aid or loans to target."),
+        ("transfer_money", "actor gives amount (USD bn) to target as a grant, aid, bribe or payment that is never repaid."),
+        ("loan", "actor lends amount (USD bn) to target, repaid monthly with interest; text = terms such as \"36 months at 6%\" (default 24 months, 5%). Use this, not transfer_money, for any credit line or loan. army = months to draw it down for a credit line (money arrives monthly, repayment starts after)."),
+        ("repudiate_loan", "actor (the borrower) stops paying its loans from target."),
+        ("effect", "catch-all for anything no other action covers: changes actor's stat target by amount, once or every month. target = treasury (money, USD bn) | debt | economy (% output) | growth (pts/yr) | stability | war_support | manpower (k) | quality | research | opinion | tariff | population (%) | unrest, development, devastation (need province) | legitimacy, prestige (1400). army = months to repeat (0 or empty = once). text = reason; add \"from:CODE\" to name the other side (the payer of a treasury flow, the other nation for opinion). Example: 12 months of Chinese aid at 2bn a month = effect(actor=player, target=treasury, amount=2, army=12, text=\"Chinese aid from:CHN\"). Repayable credit is a loan instead."),
+        ("invest_abroad", "actor's state or companies invest amount (USD bn) in target's economy, optionally in province: target's output rises, relations improve."),
+        ("share_tech", "actor shares technology with target: amount = months of actor's research handed over (default 6); text = field or technology name."),
+        ("arms_sale", "actor sells weapons worth amount (USD bn) to target, who pays for them: target's forces improve. text = what (fighters, missiles, air defence, drones, tanks...)."),
         ("move_army", "actor's army (id or name) marches toward province (id or name). Engine resolves movement and battles."),
+        ("set_stance", "actor's army takes a standing order: text = hold (garrison where it stands, +20% defence, the high command leaves it alone) | defend (only fights on actor's own soil) | raid (plunders nearby enemy land, at war only) | free."),
+        ("launch_operation", "actor launches a named operation: army = one or more army ids separated by commas; province = objective; text = offensive | siege | landing | raid | defend | withdraw, optionally followed by \":Name\". The armies work toward it month after month and progress is reported."),
+        ("cancel_operation", "actor calls off operation text (id or name)."),
+        ("establish_base", "actor asks target for a base: text = land | naval | air; province = site in target (optional); amount = monthly rent (optional). target may refuse; a base gives supply, passage through target's land and somewhere to station troops. target = actor builds a fortified hub at home."),
+        ("grant_base", "actor (the host) lets target open a base on actor's soil: text = land | naval | air; province optional; amount = monthly rent. Use for basing agreements already agreed."),
+        ("close_base", "actor closes its base (or, as host, evicts the foreign base) text = base id or province name."),
+        ("lend_army", "actor puts its army under target's command (an expeditionary force): target moves and fights with it, actor still pays for it and can recall it."),
+        ("send_troops", "actor sends amount thousand troops from its armies to target as an expeditionary force; they arrive at province (target's capital if empty) under target's command."),
+        ("recall_army", "actor recalls its lent army (or, as the receiver, sends it home) text or army = army id or name."),
+        ("buy_concession", "actor buys a resource concession (RGO) in a foreign province: amount = extraction levels (1-5, default 1). Output there rises and actor takes half the extra every month. The host may refuse."),
+        ("grant_concession", "actor (the host) grants target a resource concession in province (actor picks the best if empty): amount = levels. target pays for the works."),
+        ("nationalize", "actor seizes a foreign concession on its soil: text = concession id or province; amount = compensation paid (0 = none). The investor will be angry."),
+        ("answer_request", "actor answers a pending foreign request (base or concession): text = request id; amount = 1 to accept, 0 to refuse."),
         ("recruit", "actor raises amount thousand troops in its own province. text = infantry | mechanized | armour | artillery | airborne | marines | air."),
-        ("assign_commander", "actor puts general text (character id or name) in command of army."),
+        ("assign_commander", "actor puts general text (character id or name) in command of army (an army id, or an army group id). With target = a formation name, commands that formation of the army. Seniority: brigade needs Colonel+, division Brigadier+, army Lieutenant General+, army group General+."),
+        ("promote_officer", "actor promotes (text = up, or a rank name) or demotes (text = down) officer target (character id). Ranks: Colonel, Brigadier General, Major General, Lieutenant General, General, Field Marshal (navy: Captain to Fleet Admiral). At most 2 of the top rank. Passed-over officers resent it."),
+        ("form_army_group", "actor forms an army group: text = name (optional), army = army ids separated by , (optional)."),
+        ("set_army_group", "actor moves army into army group target (id or name), or target = none to answer to the high command directly."),
+        ("disband_army_group", "actor disbands army group target."),
+        ("rename_army_group", "actor renames army group target to text."),
+        ("transfer_formation", "actor moves formation text from army to army target; both armies in the same province."),
         ("appoint", "actor appoints text (a new name, or an existing character id) to role target: head_of_state | head_of_government | foreign | finance | defence | intelligence | chief_of_staff | admiral | general."),
         ("dismiss", "actor removes character target (id or name) from office; a successor is found automatically."),
         ("remember", "character target (id or name) will remember text. Use for grudges, promises, triumphs and humiliations."),
@@ -50,7 +78,7 @@ public static class ActionTypes
         ("disband", "actor demobilises army."),
         ("set_tax", "actor sets tax rate to amount (0.05-0.6 share of GDP)."),
         ("set_spending", "actor sets civil spending to amount (0.05-0.5 share of GDP)."),
-        ("invest", "actor starts a construction project costing amount (USD bn) in province; text = development | industry | fort | depot | shipyard | factory goods | factory tech (chip fab) | factory arms | mine metals | mine rare_earths | field energy | farm. Projects take months."),
+        ("invest", "actor starts a construction project costing amount (USD bn) in province; text = extraction (expands the province's resource output one level; instant) | development | industry | fort | depot | shipyard | factory goods | factory tech (chip fab) | factory arms | mine metals | mine rare_earths | field energy | farm. Projects take months."),
         ("build_ship", "actor lays down amount hulls (1-6) of ship design text (a design name or hull: patrol, corvette, frigate, destroyer, cruiser, carrier, submarine, amphibious) at shipyard province."),
         ("move_fleet", "actor's fleet (army = fleet name or id) sails to sea text: Atlantic, Baltic, Mediterranean, Black Sea, Red Sea, Persian Gulf, Indian Ocean, Western Pacific, Eastern Pacific."),
         ("fleet_mission", "actor's fleet (army = fleet) takes mission text = patrol | blockade (cut enemy trade and landings) | raid (submarine war on shipping) | escort (protect own trade)."),
@@ -90,16 +118,90 @@ public static class ActionTypes
         ("stockpile", "actor builds a strategic reserve of good text worth amount months of consumption (0 = stop)."),
         ("close_strait", "actor closes (amount 1) or reopens (amount 0) the chokepoint named in text (hormuz, malacca, suez, bab, bosporus, gibraltar, panama, danish, sunda). Actor must control its shore."),
         ("supply_shock", "world supply of good text changes by amount percent (-40..40): cartel cuts, strikes, disasters, gluts, new fields."),
+        ("market_shock", "financial markets move: actor = the nation (leave empty for the whole world); amount = -1 (crash, bank run, panic) to 1 (rally, bubble); text = why. Feeds confidence, growth and recessions for months."),
+        ("stimulus", "actor's government spends amount (default 2% of output) to revive confidence and growth for six months; it adds to debt."),
         ("adjust_stability", "actor's stability shifts by amount (-25..25) because of events."),
         ("adjust_economy", "actor's economic output shifts by amount percent (-15..15): booms, crashes, disasters."),
         ("adjust_unrest", "province unrest shifts by amount (-40..40)."),
         ("devastate", "province suffers amount (0-60) devastation: disasters, bombing, sabotage."),
         ("set_leader", "actor's head of government becomes text."),
-        ("set_government", "actor's form of government becomes text."),
+        ("set_government", "actor's form of government becomes text (e.g. absolute monarchy, military junta, one-party state, parliamentary republic). Parliament, elections and offices follow it automatically."),
+        ("set_institutions", "actor changes parts of its state: text = settings separated by ; e.g. \"parliament=off; elections=off; abolish=head_of_government; title:head_of_state=King; legislature=Royal Council; restore=foreign\". Offices: head_of_government, foreign, finance, defence, intelligence, opposition. New offices: \"create=Minister of Propaganda:propaganda\" (portfolio economy|revenue|security|propaganda|welfare|military|science|diplomacy|special), remove them with \"remove=Minister of Propaganda\"."),
+        ("split_army", "actor splits army (id) in two where it stands: amount = thousands of troops for the new army (default half), or text = formation names separated by , to move exactly those formations."),
+        ("merge_armies", "actor merges army target (id) into army (id); both must stand in the same province."),
         ("set_goals", "record actor's strategic goals in text (memory for future turns)."),
+        ("set_ambition", "give actor (not the player) a concrete ambition it will chase: text = kind | title, kind = conquer (target + province ids) | alliance (target) | subvert (target) | custom (anything, however bold); amount = months to achieve it (default 36)."),
+        ("start_scheme", "actor begins a grand scheme: an extraordinary project that takes months (moon base, wonder weapon, mega-canal, cloning lab...). text = name, target = payoff kind (economy | stability | research | military | prestige | dread), amount = total cost (USD bn; 0 = about 8% of GDP), province = where. It is billed monthly and pays off when complete."),
+        ("cancel_scheme", "actor abandons its grand scheme text (name or id)."),
     ];
 
-    public static readonly string[] All = Catalogue.Select(c => c.Type).ToArray();
+    /// <summary>Medieval-only actions, and medieval wording for shared ones.</summary>
+    public static readonly (string Type, string Help)[] MedievalCatalogue =
+    [
+        ("transfer_money", "actor pays amount (millions of ducats) to target: gift, dowry, ransom, subsidy or bribe that is never repaid."),
+        ("loan", "actor lends amount (millions of ducats) to target, repaid monthly with interest; text = terms such as \"36 months at 12%\" (default 24 months, 10%). Use this for any loan or credit from bankers or princes. army = months to draw it down (a line of credit)."),
+        ("invest_abroad", "actor's merchants and bankers invest amount (millions of ducats) in target's lands, optionally in province: target's wealth grows."),
+        ("share_tech", "actor shares learning or craft with target (masons, shipwrights, gunfounders, scholars): amount = months of learning handed over; text = what."),
+        ("arms_sale", "actor sells arms, armour, horses or guns worth amount (millions of ducats) to target, who pays: target's host improves. text = what."),
+        ("establish_base", "actor asks target for a garrison: text = land (castle garrison) | naval (harbour); province = site in target (optional); amount = yearly fee. target may refuse."),
+        ("grant_base", "actor (the host) lets target keep a garrison or harbour on actor's soil: text = land | naval; province optional; amount = fee."),
+        ("send_troops", "actor sends amount thousand men (a free company or royal contingent) to fight for target; they arrive at province (target's capital if empty) under target's command."),
+        ("buy_concession", "actor's merchants buy a charter (mines, salt pans, alum, spice gardens) in a foreign province: amount = levels (1-5). Output rises and actor takes half the extra. The host may refuse."),
+        ("grant_concession", "actor (the host) grants target a trading or mining charter in province: amount = levels; target pays."),
+        ("nationalize", "actor seizes a foreign charter on its soil: text = charter id or province; amount = compensation."),
+        ("recruit", "actor raises amount thousand troops in its own province. text = levy | men_at_arms | knights | archers | crossbowmen | horse_archers | bombards."),
+        ("appoint", "actor appoints text (a new name, or an existing character id) to role target: head_of_state (the ruler) | head_of_government (chancellor) | foreign (envoy) | finance (steward) | defence (marshal) | intelligence (spymaster) | chief_of_staff (constable) | admiral | general."),
+        ("set_tax", "actor sets the tax burden to amount (0.03-0.3 share of the realm's wealth). High taxes anger the estates."),
+        ("set_spending", "actor sets court and administration spending to amount (0.03-0.3 share of the realm's wealth)."),
+        ("invest", "actor starts a work costing amount (millions of ducats) in province; text = development (roads, markets, mills) | industry (guild workshops) | fort (castle walls) | depot (granary and arsenal) | shipyard | factory goods (cloth and craft workshops) | factory arms (armoury) | factory tech (scriptorium and school) | mine metals | mine rare_earths (spice or luxury plantation) | field energy (timber and charcoal) | farm (drainage, new fields) | cathedral | university. Works take months."),
+        ("build_ship", "actor lays down amount hulls (1-6) of type text (cog, galley, great_galley, carrack, caravel, war_galley, or a design name) at shipyard province."),
+        ("enact_policy", "actor adopts policy text (" + string.Join(", ", Policies.For(Domain.Era.Medieval).Select(p => p.Id)) + ")."),
+        ("build_network", "actor spends amount (M ducats) on agents, informers and envoys in target."),
+        ("counter_intel", "actor spends amount (M ducats) rooting out foreign agents."),
+        ("spy_op", "actor runs a covert scheme text (steal_tech | sabotage | incite | smear) against target, optionally in province."),
+        ("set_command", "actor hands area text (army | navy) to its marshal (target = on) or takes it back (target = off); text = posture with target = defensive | balanced | aggressive."),
+        ("research", "actor pursues advance text."),
+        ("research_spending", "actor sets spending on learning and invention to amount (share of wealth, 0-0.04)."),
+        ("export_ban", "actor bans (amount 1) or allows (amount 0) exports of good text = food (grain) | energy (timber and fuel) | metals (iron and copper) | rare_earths (spices and silk) | goods (cloth and crafts) | tech (books and instruments) | arms (arms and armour)."),
+        ("stockpile", "actor fills its granaries and stores with good text worth amount months of need (0 = stop)."),
+        ("close_strait", "actor closes (amount 1) or reopens (amount 0) a strait it holds: bosporus, gibraltar, danish (Øresund), hormuz, malacca, bab, alexandria (the Egyptian spice portage)."),
+        ("start_scheme", "actor begins a grand work that takes months (a cathedral, a great wall, an alchemists' tower, a treasure fleet...). text = name, target = payoff kind (economy | stability | research | military | prestige | dread), amount = total cost (M ducats; 0 = about 8% of the realm's wealth), province = where. It is billed monthly and pays off when complete."),
+        ("set_leader", "actor's ruler is replaced by text (usurpation or deposition; succession by death is automatic)."),
+        ("set_government", "actor's form of rule becomes text (feudal monarchy, merchant republic, theocracy…)."),
+        ("explore", "actor sends an expedition toward world region text (a region id from the digest) from province (a port for sea voyages); amount = funding in M ducats (0.05-2). Ocean voyages need the right ships and navigation. The engine decides what they find."),
+        ("found_colony", "actor sends amount thousand settlers (from its colonists) to found a colony in province (unowned land in a region the actor knows)."),
+        ("abandon_colony", "actor abandons its colony in province."),
+        ("native_relations", "actor deals with the natives of province: text = trade | gifts | treaty | drive_out (war on them) | convert."),
+        ("vassalize", "target swears fealty to actor (after defeat or by agreement). text = vassal | tributary."),
+        ("release_vassal", "actor frees vassal target from fealty."),
+        ("demand_tribute", "actor demands amount (M ducats) of yearly tribute from target, who pays or refuses (refusal is grounds for war)."),
+        ("grant_title", "actor grants province to its vassal target (or creates a new vassal named in text if target is empty)."),
+        ("arrange_marriage", "actor's dynasty marries into target's: relations improve and a claim may arise. text = who marries whom."),
+        ("designate_heir", "actor names text (character id or name) as heir to the throne."),
+        ("press_claim", "actor declares a dynastic claim to target's throne (grounds for war; target's legitimacy suffers)."),
+        ("convert_province", "actor sends missionaries to convert province to the actor's faith (takes months, raises unrest)."),
+        ("change_religion", "actor's realm adopts faith text (a dramatic act: the estates and neighbours react)."),
+        ("call_crusade", "actor (the Papacy for a crusade, a great Muslim ruler for a jihad) calls a holy war against target; faithful realms may join."),
+        ("excommunicate", "the Pope (actor) excommunicates target's ruler (Catholic realms only), or lifts it with amount 0."),
+        ("estate_privilege", "actor grants privilege text to estate target (nobility | clergy | burghers): loyalty rises, crown authority falls."),
+        ("revoke_privilege", "actor revokes privilege text from estate target: authority rises, that estate's loyalty falls."),
+        ("hire_mercenaries", "actor hires amount thousand mercenaries (a free company or condottieri) to appear in province; costly upkeep."),
+        ("raise_levies", "actor calls its vassals' and peasants' levies to arms: manpower and troops surge, harvest and treasury suffer."),
+        ("dismiss_levies", "actor sends its levies home."),
+    ];
+
+    private static readonly Dictionary<string, string> MedievalHelp = MedievalCatalogue.ToDictionary(c => c.Type, c => c.Help);
+
+    /// <summary>The catalogue an era's game master sees: its own actions, with its own wording.</summary>
+    public static IEnumerable<(string Type, string Help)> For(string era)
+    {
+        if (era != Domain.Era.Medieval) return Catalogue.Where(c => Domain.Era.Allows(era, c.Type));
+        var shared = Catalogue.Where(c => Domain.Era.Allows(era, c.Type)).Select(c => (c.Type, MedievalHelp.GetValueOrDefault(c.Type, c.Help)));
+        var own = MedievalCatalogue.Where(c => Catalogue.All(x => x.Type != c.Type));
+        return shared.Concat(own).ToList();
+    }
+
+    public static readonly string[] All = Catalogue.Select(c => c.Type).Concat(MedievalCatalogue.Select(c => c.Type)).Distinct().ToArray();
 }
 
 public static class ActionApplier
@@ -107,7 +209,9 @@ public static class ActionApplier
     /// <summary>Applies one action. Returns a human-readable result, or throws <see cref="ActionException"/>.</summary>
     public static string Apply(GameState g, WorldAction a, Random rng)
     {
-        var actor = Need(g.FindNation(a.Actor), "actor", a.Actor, requireForAll: a.Type is not ("adjust_unrest" or "devastate" or "remember" or "character_dies" or "supply_shock"));
+        if (!Era.Allows(g.Era, a.Type)) throw new ActionException($"'{a.Type}' does not exist in this era");
+        var actor = Need(g.FindNation(a.Actor), "actor", a.Actor, requireForAll: a.Type is not ("effect" or "market_shock" or "adjust_unrest" or "devastate" or "remember" or "character_dies" or "supply_shock"));
+        if (Era.IsMedievalAction(a.Type)) return MedievalRules.Apply(g, a, actor!, rng);
         if (a.Type == "set_command" && actor != null) return HighCommand.Set(g, actor, a.Text, a.Target);
         Nation? Tgt() => Need(g.FindNation(a.Target), "target", a.Target);
         Province Prov() => g.FindProvince(a.Province) ?? throw new ActionException($"unknown province '{a.Province}'");
@@ -177,6 +281,7 @@ public static class ActionApplier
                 foreach (var key in SplitIds(a.Province))
                 {
                     var p = g.FindProvince(key) ?? throw new ActionException($"unknown province '{key}'");
+                    if (p.Owner == "") throw new ActionException($"{p.Name} belongs to no realm; found a colony there instead");
                     var from = g.Nations[p.Owner];
                     p.Owner = t.Code; p.Controller = t.Code;
                     if (p.IsCapital) { p.IsCapital = false; ReassignCapital(g, from); }
@@ -219,6 +324,19 @@ public static class ActionApplier
                 n.Population = ids.Sum(p => p.Population);
                 n.ManpowerCap = n.Population * 1000 * 0.012;
                 n.Manpower = n.ManpowerCap * 0.5;
+                if (g.IsMedieval())
+                {
+                    n.Era = g.Era; n.Government = "feudal_monarchy"; n.TaxRate = 0.1; n.CivilSpending = 0.08; n.ManpowerCap = n.Population * 1000 * 0.01;
+                    n.Goals = "Hold what was won and keep the old masters out.";
+                    n.Realm = new RealmState
+                    {
+                        Religion = ids[0].Religion != "" ? ids[0].Religion : parent.Realm.Religion, Culture = ids[0].Culture != "" ? ids[0].Culture : parent.Realm.Culture,
+                        TechGroup = parent.Realm.TechGroup, Known = [.. parent.Realm.Known], Dynasty = name.Split(' ').Last(), Legitimacy = 40, Rank = 3,
+                    };
+                    n.Research.Done = [.. parent.Research.Done];
+                    n.Trade.FoodNeed = parent.Trade.FoodNeed;
+                    MedievalRules.SeedRealm(n);
+                }
                 g.Nations[code] = n;
                 g.Armies.Add(new Army { Id = $"A{g.NextArmyId++}", Name = "Militia", Owner = code, Province = ids[0].Id, Strength = Math.Round(Math.Max(3, n.Population * 4), 1), Morale = 0.8 });
                 foreach (var army in g.Armies.Where(x => ids.Any(p => p.Id == x.Province) && x.Owner == parent.Code))
@@ -240,28 +358,18 @@ public static class ActionApplier
             {
                 var t = Tgt()!;
                 if (g.HasTreaty("trade", actor!.Code, t.Code)) throw new ActionException("trade deal already exists");
-                g.Treaties.Add(new Treaty { Type = "trade", A = actor.Code, B = t.Code, StartTurn = g.Turn, Value = Math.Clamp(a.Amount <= 0 ? 0.5 : a.Amount, 0.1, 2) });
+                var other = actor.Code == g.PlayerNation ? t.Code : t.Code == g.PlayerNation ? actor.Code : null;
+                g.Treaties.Add(new Treaty { Type = "trade", A = actor.Code, B = t.Code, StartTurn = g.Turn, Value = Math.Clamp(a.Amount <= 0 ? 0.5 : a.Amount, 0.1, 2),
+                    FlowAtStart = other != null ? g.Nations[g.PlayerNation].Trade.Partners.GetValueOrDefault(other) : -1 });
                 g.AddOpinion(actor.Code, t.Code, 10);
                 return $"{actor.Name} and {t.Name} signed a trade agreement.";
             }
             case "cancel_trade": return RemoveTreaty(g, "trade", actor!, Tgt()!, -10, "cancelled their trade agreement");
-            case "sanction":
-            {
-                var t = Tgt()!;
-                if (g.Treaties.Any(x => x.Type == "sanctions" && x.A == actor!.Code && x.B == t.Code)) throw new ActionException("sanctions already in place");
-                g.Treaties.Add(new Treaty { Type = "sanctions", A = actor!.Code, B = t.Code, StartTurn = g.Turn });
-                g.Treaties.RemoveAll(x => x.Type == "trade" && ((x.A == actor.Code && x.B == t.Code) || (x.A == t.Code && x.B == actor.Code)));
-                g.AddOpinion(actor.Code, t.Code, -20);
-                return $"{actor.Name} imposed sanctions on {t.Name}.";
-            }
-            case "lift_sanctions":
-            {
-                var t = Tgt()!;
-                var n = g.Treaties.RemoveAll(x => x.Type == "sanctions" && x.A == actor!.Code && x.B == t.Code);
-                if (n == 0) throw new ActionException("no sanctions to lift");
-                g.AddOpinion(actor!.Code, t.Code, 10);
-                return $"{actor.Name} lifted sanctions on {t.Name}.";
-            }
+            case "sanction": return Sanctions.Impose(g, actor!, Tgt()!, a.Text);
+            case "lift_sanctions": return Sanctions.Lift(g, actor!, Tgt()!, a.Text);
+            case "set_currency": return Currency.Set(g, actor!, a.Text);
+            case "call_sanctions": return Sanctions.CallCoalition(g, actor!, Tgt()!, rng);
+            case "ultimatum": return Sanctions.Issue(g, actor!, Tgt()!, a.Text, a.Province, (int)a.Amount);
             case "military_access":
             {
                 var t = Tgt()!;
@@ -281,20 +389,20 @@ public static class ActionApplier
             case "change_opinion":
             {
                 var t = Tgt()!;
-                var d = (int)Math.Clamp(a.Amount, -30, 30);
+                var d = (int)Math.Clamp(a.Amount, -30 * Realism.Scale(g), 30 * Realism.Scale(g));
                 g.AddOpinion(actor!.Code, t.Code, d);
                 return $"Relations {actor.Name}–{t.Name} {(d >= 0 ? "+" : "")}{d}.";
             }
             case "transfer_money":
             {
                 var t = Tgt()!;
-                var amt = Math.Clamp(a.Amount, 0, Math.Max(0, actor!.Gdp * 0.05));
+                var amt = Math.Clamp(a.Amount, 0, Math.Max(0, actor!.Gdp * 0.05 * Realism.Scale(g)));
                 if (amt <= 0) throw new ActionException("amount must be positive");
                 actor.Treasury -= amt;
                 if (actor.Treasury < 0) { actor.Debt -= actor.Treasury; actor.Treasury = 0; }
                 t.Treasury += amt;
                 g.AddOpinion(actor.Code, t.Code, (int)Math.Min(20, 3 + amt));
-                return $"{actor.Name} sent ${amt:0.#}bn to {t.Name}.";
+                return $"{actor.Name} sent {Era.Money(g, amt)} to {t.Name}.";
             }
             case "move_army":
             {
@@ -315,7 +423,9 @@ public static class ActionApplier
                 if (p.Owner != actor!.Code || p.Controller != actor.Code) throw new ActionException($"{p.Name} is not held by {actor.Name}");
                 var amt = Math.Round(Math.Clamp(a.Amount, 1, Math.Max(1, actor.Manpower)), 1);
                 if (actor.Manpower < 1) throw new ActionException($"{actor.Name} has no manpower left");
-                var type = Military.Types.Contains(a.Text.Trim().ToLowerInvariant()) ? a.Text.Trim().ToLowerInvariant() : "infantry";
+                var type = Military.ParseType(g.Era, a.Text);
+                if (type == "bombards" && !actor.Research.Done.Contains("bombards")) throw new ActionException($"{actor.Name} cannot cast great bombards yet");
+                if (type == "knights" && actor.Realm.TechGroup is "mesoamerican" or "andean" or "north_american" or "oceanic") throw new ActionException("there are no horses here");
                 if (type == "marines" && !p.Coastal) throw new ActionException("marines must be raised in a coastal province");
                 var cost = amt * Engine.UpkeepPerThousand(actor) * 4 * Military.CostFactor(type);
                 actor.Manpower -= amt;
@@ -326,12 +436,14 @@ public static class ActionApplier
                 else
                 {
                     var count = g.Armies.Count(x => x.Owner == actor.Code);
-                    var army = new Army { Id = $"A{g.NextArmyId++}", Name = $"{World.Ordinal(count + 1)} Army", Owner = actor.Code, Province = p.Id, Strength = 0, Morale = 0.6 };
+                    var army = new Army { Id = $"A{g.NextArmyId++}", Name = g.IsMedieval() ? MedievalRules.HostName(g, actor, p) : $"{World.Ordinal(count + 1)} Army", Owner = actor.Code, Province = p.Id, Strength = 0, Morale = 0.6 };
                     Military.AddTroops(army, actor, type, amt);
                     g.Armies.Add(army);
                 }
-                return $"{actor.Name} raised {amt:0.#}k {type} troops in {p.Name} (${cost:0.##}bn).";
+                return $"{actor.Name} raised {amt:0.#}k {type.Replace('_', ' ')} in {p.Name} ({Era.Money(g, cost)}).";
             }
+            case "split_army": return Warfare.Split(g, actor!, a.Army, a.Amount, a.Text);
+            case "merge_armies": return Warfare.Merge(g, actor!, a.Army, a.Target);
             case "disband":
             {
                 var army = g.FindArmy(actor!.Code, a.Army) ?? throw new ActionException($"{actor.Name} has no army '{a.Army}'");
@@ -339,12 +451,25 @@ public static class ActionApplier
                 actor.Manpower = Math.Min(actor.ManpowerCap, actor.Manpower + army.Strength * 0.8);
                 return $"{actor.Name} disbanded {army.Name}.";
             }
+            case "assign_commander" when OrderOfBattle.FindGroup(g, actor!.Code, a.Army) is { } grp:
+                return OrderOfBattle.AssignGroup(g, actor, grp, Characters.Find(g, a.Text) ?? throw new ActionException($"unknown character '{a.Text}'"), actor.Code == g.PlayerNation);
+            case "assign_commander" when !string.IsNullOrWhiteSpace(a.Target):
+                return OrderOfBattle.AssignFormation(g, actor!, g.FindArmy(actor!.Code, a.Army) ?? throw new ActionException($"{actor.Name} has no army '{a.Army}'"), a.Target,
+                    Characters.Find(g, a.Text) ?? throw new ActionException($"unknown character '{a.Text}'"), actor.Code == g.PlayerNation);
+            case "promote_officer": return OrderOfBattle.Promote(g, actor!, a.Target, a.Text);
+            case "form_army_group": return OrderOfBattle.FormGroup(g, actor!, a.Text, a.Army);
+            case "set_army_group": return OrderOfBattle.SetGroup(g, actor!, a.Army, a.Target);
+            case "disband_army_group": return OrderOfBattle.DisbandGroup(g, actor!, string.IsNullOrWhiteSpace(a.Target) ? a.Army : a.Target);
+            case "rename_army_group": return OrderOfBattle.RenameGroup(g, actor!, string.IsNullOrWhiteSpace(a.Target) ? a.Army : a.Target, a.Text);
+            case "transfer_formation": return OrderOfBattle.Transfer(g, actor!, a.Army, a.Target, a.Text);
             case "assign_commander":
             {
                 var army = g.FindArmy(actor!.Code, a.Army) ?? throw new ActionException($"{actor.Name} has no army '{a.Army}'");
                 var c = Characters.Find(g, a.Text) ?? throw new ActionException($"unknown character '{a.Text}'");
                 if (c.Nation != actor.Code || !c.Alive) throw new ActionException($"{c.Name} cannot command {actor.Name}'s forces");
                 if (c.Role is not ("general" or "chief_of_staff" or "admiral")) throw new ActionException($"{c.Name} is not a military officer");
+                OrderOfBattle.CheckArmyCommand(g, c, actor.Code == g.PlayerNation);
+                OrderOfBattle.Vacate(g, c);
                 var old = army.CommanderId != null ? g.Characters.FirstOrDefault(x => x.Id == army.CommanderId) : null;
                 if (old != null) { old.ArmyId = null; Characters.Remember(g, old, $"Replaced as commander of the {army.Name} by {c.Name}."); }
                 if (c.ArmyId != null) { var prev = g.Armies.FirstOrDefault(x => x.Id == c.ArmyId); if (prev != null) prev.CommanderId = null; }
@@ -357,7 +482,10 @@ public static class ActionApplier
             {
                 var role = a.Target.Trim().ToLowerInvariant();
                 string[] roles = [.. Characters.CivilRoles, "chief_of_staff", "admiral", "general"];
-                if (!roles.Contains(role)) throw new ActionException($"unknown role '{a.Target}'");
+                if (Institutions.IsCreated(role) && Institutions.CreatedOffice(actor!, role) == null)
+                    role = actor!.Constitution.Offices.FirstOrDefault(o => o.Title.Equals(a.Target.Trim(), StringComparison.OrdinalIgnoreCase))?.Id ?? role;
+                if (!Institutions.IsCreated(role) && actor!.Constitution.Offices.FirstOrDefault(o => o.Title.Equals(a.Target.Trim(), StringComparison.OrdinalIgnoreCase)) is { } named) role = named.Id;
+                if (!roles.Contains(role) && Institutions.CreatedOffice(actor!, role) == null) throw new ActionException($"unknown role '{a.Target}'");
                 if (role == "general")
                 {
                     var gen = Characters.Create(g, actor!, "general", rng, string.IsNullOrWhiteSpace(a.Text) ? null : a.Text);
@@ -393,15 +521,40 @@ public static class ActionApplier
             }
             case "set_tax":
                 actor!.TaxRate = Math.Round(Math.Clamp(a.Amount, 0.05, 0.6), 3);
-                return $"{actor.Name} set taxes to {actor.TaxRate:P0} of GDP.";
+                return $"{actor.Name} set taxes to {actor.TaxRate:P0} of {(g.IsMedieval() ? "the realm's wealth" : "GDP")}.";
             case "set_spending":
                 actor!.CivilSpending = Math.Round(Math.Clamp(a.Amount, 0.05, 0.5), 3);
-                return $"{actor.Name} set civil spending to {actor.CivilSpending:P0} of GDP.";
+                return $"{actor.Name} set {(g.IsMedieval() ? "household and court spending" : "civil spending")} to {actor.CivilSpending:P0} of {(g.IsMedieval() ? "the realm's wealth" : "GDP")}.";
             case "invest":
             {
                 var p = Prov();
+                if (a.Text.Contains("extraction", StringComparison.OrdinalIgnoreCase) || a.Text.Trim().Equals("rgo", StringComparison.OrdinalIgnoreCase))
+                    return Concessions.BuildOwn(g, actor!, p);
                 return Construction.Start(g, actor!, p, a.Text, a.Amount);
             }
+            case "set_stance": return Warfare.SetStance(g, actor!, a.Army, a.Text);
+            case "launch_operation": return Warfare.Launch(g, actor!, a.Army, Prov(), a.Text, rng);
+            case "cancel_operation": return Warfare.Cancel(g, actor!, string.IsNullOrWhiteSpace(a.Text) ? a.Army : a.Text);
+            case "establish_base":
+            {
+                var host = g.FindNation(a.Target) ?? actor!;
+                return Warfare.EstablishBase(g, actor!, host, g.FindProvince(a.Province), a.Text, a.Amount, granted: false);
+            }
+            case "grant_base": return Warfare.EstablishBase(g, Tgt()!, actor!, g.FindProvince(a.Province), a.Text, a.Amount, granted: true);
+            case "close_base": return Warfare.CloseBase(g, actor!, string.IsNullOrWhiteSpace(a.Text) ? a.Province : a.Text);
+            case "lend_army": return Warfare.LendArmy(g, actor!, a.Army, Tgt()!, granted: false);
+            case "send_troops": return Warfare.SendTroops(g, actor!, Tgt()!, a.Amount, string.IsNullOrWhiteSpace(a.Province) ? null : a.Province, granted: false);
+            case "recall_army": return Warfare.Recall(g, actor!, string.IsNullOrWhiteSpace(a.Army) ? a.Text : a.Army);
+            case "buy_concession":
+                return Concessions.Buy(g, actor!, g.FindProvince(a.Province), (int)Math.Round(a.Amount), granted: false, host: g.FindNation(a.Target));
+            case "grant_concession":
+            {
+                var p = g.FindProvince(a.Province) ?? Concessions.PickSite(g, actor!.Code, Tgt()!.Code) ?? throw new ActionException($"{actor!.Name} has no province to offer");
+                if (p.Owner != actor!.Code) throw new ActionException($"{p.Name} is not {actor.Name}'s to grant");
+                return Concessions.Buy(g, Tgt()!, p, (int)Math.Round(a.Amount), granted: true);
+            }
+            case "nationalize": case "nationalise": return Concessions.Nationalise(g, actor!, string.IsNullOrWhiteSpace(a.Text) ? a.Province : a.Text, a.Amount);
+            case "answer_request": return Warfare.Answer(g, actor!, a.Text.Trim(), a.Amount >= 0.5);
             case "build_ship": return Navy.Build(g, actor!, Prov(), a.Text, (int)Math.Max(1, a.Amount));
             case "move_fleet": return Navy.Move(g, actor!, a.Army, a.Text);
             case "fleet_mission": return Navy.SetMission(g, actor!, a.Army, a.Text);
@@ -454,12 +607,20 @@ public static class ActionApplier
             case "stockpile": return Trade.Stockpile(g, actor!, a.Text, a.Amount);
             case "close_strait": return Trade.SetStrait(g, actor!, a.Text, a.Amount >= 0.5);
             case "supply_shock": return Trade.Shock(g, a.Text, a.Amount);
+            case "market_shock": return Markets.Shock(g, actor, a.Amount, a.Text);
+            case "stimulus": return Markets.Stimulus(g, actor!, a.Amount);
             case "adjust_stability":
-                actor!.Stability = Math.Clamp(actor.Stability + Math.Clamp(a.Amount, -25, 25), 0, 100);
-                return $"{actor.Name} stability {(a.Amount >= 0 ? "+" : "")}{Math.Clamp(a.Amount, -25, 25):0}.";
+            {
+                var lim = 25 * Realism.Scale(g);
+                actor!.Stability = Math.Clamp(actor.Stability + Math.Clamp(a.Amount, -lim, lim), 0, 100);
+                return $"{actor.Name} stability {(a.Amount >= 0 ? "+" : "")}{Math.Clamp(a.Amount, -lim, lim):0}.";
+            }
             case "adjust_economy":
-                actor!.Productivity *= 1 + Math.Clamp(a.Amount, -15, 15) / 100;
-                return $"{actor.Name} economy {(a.Amount >= 0 ? "+" : "")}{Math.Clamp(a.Amount, -15, 15):0.#}%.";
+            {
+                var lim = 15 * Realism.Scale(g);
+                actor!.Productivity *= 1 + Math.Clamp(a.Amount, -lim, lim) / 100;
+                return $"{actor.Name} economy {(a.Amount >= 0 ? "+" : "")}{Math.Clamp(a.Amount, -lim, lim):0.#}%.";
+            }
             case "adjust_unrest":
             {
                 var p = Prov();
@@ -474,12 +635,27 @@ public static class ActionApplier
             }
             case "set_leader":
                 if (string.IsNullOrWhiteSpace(a.Text)) throw new ActionException("leader name required");
-                Characters.Appoint(g, actor!, "head_of_government", a.Text.Trim(), rng, "took power");
+                if (actor!.Code == g.PlayerNation && g.PlayerCharacterId != "") throw new ActionException("the player's leader is replaced only by the player");
+                Characters.Appoint(g, actor, Institutions.LeaderRole(actor), a.Text.Trim(), rng, "took power");
                 return $"{actor.Name} is now led by {actor.Leader}.";
             case "set_government":
                 if (string.IsNullOrWhiteSpace(a.Text)) throw new ActionException("government required");
-                actor!.Government = a.Text.Trim();
-                return $"{actor.Name} government: {actor.Government}.";
+                return Institutions.ChangeGovernment(g, actor!, a.Text, rng);
+            case "set_institutions":
+                return Institutions.Change(g, actor!, a.Text, rng);
+            case "loan": Sanctions.Check(g, actor!, Tgt()!, "finance", "A loan"); return Deals.Lend(g, actor!, Tgt()!, a.Amount, a.Text, int.TryParse(a.Army.Trim(), out var draw) ? draw : 0);
+            case "effect": return Deals.Effect(g, actor, a);
+            case "repudiate_loan": return Deals.Repudiate(g, actor!, Tgt()!);
+            case "invest_abroad": Sanctions.Check(g, actor!, Tgt()!, "finance", "Investment"); return Deals.InvestAbroad(g, actor!, Tgt()!, a.Amount, string.IsNullOrWhiteSpace(a.Province) ? null : g.FindProvince(a.Province));
+            case "share_tech": return Deals.ShareTech(g, actor!, Tgt()!, a.Amount, a.Text.Trim());
+            case "arms_sale": Sanctions.Check(g, actor!, Tgt()!, "arms", "An arms sale"); return Deals.ArmsSale(g, actor!, Tgt()!, a.Amount, a.Text.Trim());
+            case "set_ambition":
+                if (actor!.Code == g.PlayerNation) throw new ActionException("the player sets their own aims");
+                return WorldDirector.SetAmbition(g, actor, a);
+            case "start_scheme":
+                return Schemes.Start(g, actor!, a.Text, a.Target, a.Amount, a.Province);
+            case "cancel_scheme":
+                return Schemes.Cancel(g, actor!, a.Text);
             case "set_goals":
                 actor!.Goals = a.Text.Trim();
                 return $"{actor.Name} goals updated.";

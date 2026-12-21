@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { FormsModule } from '@angular/forms';
 import { GameStore, fmtMoney } from '../game.store';
 import { GOODS, MapMode, RESOURCE_ICONS } from '../models';
-import { MapBattle, MapChoke, MapFlow, MapHub, MapIcon, MapPin, MapRoute, MapShip, MapSite, WorldMapComponent } from '../map/world-map.component';
+import { MapBase, MapBattle, MapChoke, MapFlow, MapHub, MapIcon, MapPin, MapRoute, MapShip, MapSite, WorldMapComponent } from '../map/world-map.component';
 import { ShipDesignerComponent } from './ship-designer.component';
 import { ChoiceCardComponent } from './choice-card.component';
 import { YearReviewComponent } from './year-review.component';
 import { AircraftDesignerComponent } from './aircraft-designer.component';
 import { computeArmies, computeAttackArrows, computeFills, computeFronts, computeNationLabels, fitProjection, routeFor } from '../map/map-view';
 import { SidePanelComponent } from './side-panel.component';
+import { computeFlights, computeRoads, computeTowns, computeVoyages } from '../map/traffic';
 import { ReportModalComponent } from './report-modal.component';
 import { PlanPanelComponent } from './plan-panel.component';
 import { BattleMapComponent } from './battle-map.component';
@@ -30,7 +31,7 @@ import { FlagComponent } from '../shared/flag.component';
         <button type="button" class="ghost" (click)="store.leave()" title="Back to menu">&#9776;</button>
         <wl-flag [svg]="store.player()?.flag" [alt]="(store.player()?.name ?? '') + ' flag'" style="--flag-w: 30px" />
         <strong class="nation">{{ store.player()?.name }}</strong>
-        <span class="pill">GDP {{ money(store.player()?.gdp ?? 0) }}</span>
+        <span class="pill">{{ store.medieval() ? 'Wealth' : 'GDP' }} {{ money(store.player()?.gdp ?? 0) }}</span>
         <span class="pill">Treasury {{ money(store.player()?.treasury ?? 0) }}</span>
         <span class="pill" [class.bad]="(store.player()?.stability ?? 0) < 35">Stability {{ (store.player()?.stability ?? 0).toFixed(0) }}</span>
         <span class="spacer"></span>
@@ -52,7 +53,7 @@ import { FlagComponent } from '../shared/flag.component';
           @if (store.map(); as map) {
             <wl-world-map #worldMap [data]="map" [fills]="view().fills" [patterns]="view().patterns" [labels]="labels()"
                           [markers]="armies().markers" [routes]="routes()" [pins]="pins()" (pinClick)="openPin($event)"
-                          [battles]="battles()" (battleClick)="openBattle($event)" [fronts]="fronts()" [attacks]="attacks()" [flows]="flows()" [chokes]="chokes()" [ships]="ships()" [sites]="sites()" [icons]="icons()" [hubs]="hubs()" (fleetClick)="onFleet($event)"
+                          [battles]="battles()" (battleClick)="openBattle($event)" [fronts]="fronts()" [attacks]="attacks()" [flows]="flows()" [chokes]="chokes()" [ships]="ships()" [sites]="sites()" [icons]="icons()" [hubs]="hubs()" [bases]="bases()" [towns]="towns()" [roads]="roads()" [movers]="movers()" (fleetClick)="onFleet($event)"
                           [selectedProvince]="store.selectedProvince()" [highlightNation]="store.selectedNation()"
                           [targeting]="!!store.selectedArmy() || store.planning()"
                           (provinceClick)="store.selectProvince($event)" (markerClick)="onArmy($event)" (hover)="hovered.set($event)" />
@@ -228,7 +229,7 @@ export class GameScreenComponent {
     const ranked = [...provinces].sort((a, b) => b.gdp - a.gdp);
     const top = ranked[0]?.gdp ?? 1;
     const out: MapHub[] = [];
-    const fmt = (v: number) => (v >= 1000 ? '$' + (v / 1000).toFixed(1) + 'T' : '$' + v.toFixed(0) + 'bn');
+    const fmt = (v: number) => fmtMoney(v);
     const short = (name: string) => name.split(' ')[0].split(',')[0].split('(')[0];
     const hubs = new Set([...ranked.slice(0, mode === 'economy' ? 120 : 60), ...ranked.filter(p => p.owner === me).slice(0, 4)]);
     for (const p of hubs) {
@@ -253,6 +254,30 @@ export class GameScreenComponent {
     if (f.owner === g!.playerNation) { this.store.selectedFleet.set(id); this.store.openMilitary('navy'); }
     else this.store.selectNation(f.owner);
   }
+
+  /** Military bases abroad, in the owner's colour. */
+  readonly bases = computed<MapBase[]>(() => {
+    const g = this.store.game(), map = this.store.map();
+    if (!g?.bases?.length || !map || this.store.mapMode() === 'terrain') return [];
+    const pos = new Map(map.provinces.map(p => [p.id, p]));
+    const kinds: Record<string, string> = { naval: 'naval base', air: 'air base', land: 'base' };
+    return g.bases.filter(b => b.status === 'active').map(b => {
+      const p = pos.get(b.province), o = g.nations[b.owner];
+      return p && o ? { x: p.x, y: p.y, color: o.color, label: `${o.name} ${kinds[b.kind] ?? 'base'}`, kind: b.kind, mine: b.owner === g.playerNation } : null;
+    }).filter((x): x is MapBase => !!x);
+  });
+
+  /** Modern map detail: towns, roads and rail, and live air and sea traffic that follows wars, sanctions and trade. */
+  readonly towns = computed(() => { const map = this.store.map(); return map && !this.store.medieval() ? computeTowns(map) : []; });
+  readonly roads = computed(() => {
+    const g = this.store.game(), map = this.store.map();
+    return g && map && !this.store.medieval() ? computeRoads(g, map) : [];
+  });
+  readonly movers = computed(() => {
+    const g = this.store.game();
+    if (!g || this.store.medieval()) return [];
+    return [...computeVoyages(g), ...computeFlights(g)];
+  });
 
   /** Trade mode: the biggest flows as arcs between capitals, coloured by their main good. */
   readonly flows = computed<MapFlow[]>(() => {
@@ -363,7 +388,9 @@ export class GameScreenComponent {
     if (!g || !map) return [];
     const names = Object.fromEntries(Object.values(g.nations).map(n => [n.code, n.name]));
     const capitals = Object.fromEntries(Object.values(g.nations).map(n => [n.code, n.capitalProvince]));
-    return computeNationLabels(map, id => g.provinces[id]?.owner ?? '', names, capitals, id => g.provinces[id]?.neighbors ?? []);
+    const known = g.era === 'medieval' ? new Set(g.nations[g.playerNation]?.realm?.known ?? []) : null;
+    const owner = (id: string) => { const p = g.provinces[id]; return !p || (known && p.region && !known.has(p.region)) ? '' : p.owner; };
+    return computeNationLabels(map, owner, names, capitals, id => g.provinces[id]?.neighbors ?? []);
   });
   readonly armies = computed(() => {
     const g = this.store.game(), map = this.store.map();

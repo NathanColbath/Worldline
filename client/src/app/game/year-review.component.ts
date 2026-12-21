@@ -27,8 +27,8 @@ const WEIGHT: Record<string, number> = { battle: 5, military: 5, decision: 4, po
       </div>
 
       <div class="charts">
-        <wl-line-chart title="GDP ($bn a year)" [series]="charts().gdp" [labels]="charts().labels" [fmt]="moneyFmt" />
-        <wl-line-chart title="Treasury and debt ($bn)" [series]="charts().money" [labels]="charts().labels" [fmt]="moneyFmt" [zero]="true" />
+        <wl-line-chart [title]="store.medieval() ? 'Wealth (M ducats a year)' : 'GDP ($bn a year)'" [series]="charts().gdp" [labels]="charts().labels" [fmt]="moneyFmt" />
+        <wl-line-chart [title]="store.medieval() ? 'Treasury and debt (M ducats)' : 'Treasury and debt ($bn)'" [series]="charts().money" [labels]="charts().labels" [fmt]="moneyFmt" [zero]="true" />
         <wl-line-chart title="Stability" [series]="charts().stability" [labels]="charts().labels" [fmt]="numFmt" />
       </div>
 

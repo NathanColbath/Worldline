@@ -12,8 +12,8 @@ public static class Difficulty
     public static string GameMasterNote(GameState g) => g.Difficulty switch
     {
         "easy" => "Difficulty EASY: be generous. Plausible player orders succeed; rivals are cautious.",
-        "hard" => "Difficulty HARD: be strict and realistic. Ambitious orders often succeed only partly; rivals push back and exploit weakness.",
+        "hard" => "Difficulty HARD: be strict. Ambitious orders often succeed only partly; rivals push back and exploit weakness.",
         "brutal" => "Difficulty BRUTAL: be unforgiving. Orders face fierce resistance and frequent failure; rivals coordinate against the player and punish every mistake.",
-        _ => "Difficulty NORMAL: be fair and realistic.",
+        _ => "Difficulty NORMAL: be fair.",
     };
 }

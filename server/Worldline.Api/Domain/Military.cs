@@ -7,16 +7,38 @@ public sealed class Formation
     /// <summary>infantry | mechanized | armour | artillery | airborne | marines | air</summary>
     public string Type { get; set; } = "infantry";
     public double Share { get; set; }
+    /// <summary>The officer commanding this formation (player nations only).</summary>
+    public string? CommanderId { get; set; }
 }
 
 public static class Military
 {
     public static readonly string[] Types = ["infantry", "mechanized", "armour", "artillery", "airborne", "marines", "air"];
+    public static readonly string[] MedievalTypes = ["levy", "men_at_arms", "knights", "archers", "crossbowmen", "horse_archers", "bombards"];
+
+    public static string[] TypesFor(string era) => era == Domain.Era.Medieval ? MedievalTypes : Types;
+
+    /// <summary>Reads a unit type for the era, mapping the other era's words across (armour = knights, infantry = levy…).</summary>
+    public static string ParseType(string era, string text)
+    {
+        var t = text.Trim().ToLowerInvariant().Replace(' ', '_').Replace('-', '_');
+        if (era != Domain.Era.Medieval) return Types.Contains(t) ? t : "infantry";
+        if (MedievalTypes.Contains(t)) return t;
+        if (t.StartsWith("knight") || t.Contains("cavalry") || t.Contains("armour") || t.Contains("horse") && !t.Contains("archer")) return "knights";
+        if (t.Contains("horse_archer") || t.Contains("mounted_archer")) return "horse_archers";
+        if (t.Contains("crossbow")) return "crossbowmen";
+        if (t.Contains("archer") || t.Contains("bow")) return "archers";
+        if (t.Contains("bombard") || t.Contains("cannon") || t.Contains("artillery") || t.Contains("gun")) return "bombards";
+        if (t.Contains("men_at_arms") || t.Contains("mercen") || t.Contains("professional") || t.Contains("mechan")) return "men_at_arms";
+        return "levy";
+    }
 
     /// <summary>Relative cost of raising a thousand troops of each type.</summary>
     public static double CostFactor(string type) => type switch
     {
-        "armour" => 2.2, "mechanized" => 1.6, "artillery" => 1.5, "air" => 3.0, "marines" => 1.4, "airborne" => 1.5, _ => 1.0,
+        "armour" => 2.2, "mechanized" => 1.6, "artillery" => 1.5, "air" => 3.0, "marines" => 1.4, "airborne" => 1.5,
+        "levy" => 0.5, "men_at_arms" => 1.6, "knights" => 3.0, "archers" => 1.0, "crossbowmen" => 1.2, "horse_archers" => 1.4, "bombards" => 2.5,
+        _ => 1.0,
     };
 
     private static readonly HashSet<string> Open = ["plains", "desert", "tundra"];
@@ -24,6 +46,8 @@ public static class Military
 
     private static string Label(string type) => type switch
     {
+        "levy" => "Levy", "men_at_arms" => "Company of Men-at-Arms", "knights" => "Banner of Knights", "archers" => "Company of Archers",
+        "crossbowmen" => "Company of Crossbowmen", "horse_archers" => "Horde of Horse Archers", "bombards" => "Train of Bombards",
         "armour" => "Armoured Division", "mechanized" => "Mechanised Division", "artillery" => "Artillery Brigade",
         "airborne" => "Airborne Brigade", "marines" => "Marine Brigade", "air" => "Air Wing", _ => "Infantry Division",
     };
@@ -33,6 +57,7 @@ public static class Military
     /// <summary>A plausible order of battle for a starting army, richer for better-equipped militaries.</summary>
     public static void SeedFormations(Army a, Nation n, Random rng)
     {
+        if (n.IsMedieval()) { SeedMedieval(a, n, rng); return; }
         var q = n.MilitaryQuality;
         var mix = new Dictionary<string, double>
         {
@@ -54,6 +79,35 @@ public static class Military
                 a.Formations.Add(new Formation { Name = NextFormationName(n, type), Type = type, Share = share / count });
         }
         a.Experience = Math.Round(15 + rng.NextDouble() * 25 * q, 1);
+        Normalize(a);
+    }
+
+    /// <summary>A 1400 host: mostly levies, a core of men-at-arms and knights, and what the realm is known for.</summary>
+    private static void SeedMedieval(Army a, Nation n, Random rng)
+    {
+        var q = n.MilitaryQuality;
+        var group = n.Realm.TechGroup;
+        var mix = new Dictionary<string, double>
+        {
+            ["levy"] = Math.Max(0.3, 0.6 - 0.3 * (q - 0.5)),
+            ["men_at_arms"] = 0.12 + 0.12 * Math.Max(0, q - 0.5),
+            ["knights"] = group is "western" or "eastern" ? 0.08 + 0.06 * q : group is "muslim" or "indian" ? 0.08 : 0.02,
+            ["archers"] = group is "western" or "indian" or "chinese" or "sub_saharan" ? 0.1 : 0.04,
+            ["crossbowmen"] = group is "western" or "chinese" ? 0.06 : 0,
+            ["horse_archers"] = group is "nomad" ? 0.45 : group is "muslim" or "chinese" ? 0.12 : 0,
+            ["bombards"] = n.Research.Done.Contains("bombards") ? 0.03 : 0,
+        };
+        if (group is "mesoamerican" or "andean" or "north_american" or "oceanic") { mix["knights"] = 0; mix["crossbowmen"] = 0; mix["horse_archers"] = 0; mix["bombards"] = 0; }
+        var total = mix.Values.Sum();
+        var companies = (int)Math.Clamp(Math.Round(a.Strength / 4), 2, 8);
+        foreach (var (type, w) in mix.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value))
+        {
+            var share = w / total;
+            var count = type == "bombards" ? 1 : Math.Max(1, (int)Math.Round(share * companies));
+            for (var i = 0; i < count; i++)
+                a.Formations.Add(new Formation { Name = NextFormationName(n, type), Type = type, Share = share / count });
+        }
+        a.Experience = Math.Round(10 + rng.NextDouble() * 25 * q, 1);
         Normalize(a);
     }
 
@@ -92,6 +146,14 @@ public static class Military
             "airborne" => 1.1,
             "marines" => amphibious ? 1.6 : 1.05,
             "air" => attacking ? 1.5 : 1.3,
+            // 15th century: knights win the open field, archers and pikes hold, horse archers rule the steppe.
+            "levy" => !attacking && rough ? 0.85 : 0.7,
+            "men_at_arms" => 1.25,
+            "knights" => open ? (attacking ? 1.9 : 1.4) : rough ? 0.9 : 1.4,
+            "archers" => attacking ? 1.0 : 1.4,
+            "crossbowmen" => attacking ? 1.05 : 1.35,
+            "horse_archers" => open ? 1.7 : rough ? 0.8 : 1.2,
+            "bombards" => attacking ? 1.1 : 0.9,
             _ => 1.0,
         };
         var mix = a.Formations.Count == 0 ? 1.0 : a.Formations.Sum(f => f.Share * TypeMult(f.Type));
@@ -120,10 +182,13 @@ public static class Military
                 if (t == "Amphibious specialist" && amphibious) amphibPenalty = Math.Min(1, amphibPenalty + 0.2);
             }
         }
+        cmd *= OrderOfBattle.Bonus(g, a);
         var exp = 1 + Math.Clamp(a.Experience, 0, 100) * 0.002;
         var supply = (0.55 + 0.45 * Math.Clamp(a.Supply, 0, 1)) * Policies.Mult(n, "power") * (n.Air.Edge <= 0 ? 1 : n.Air.Edge);
         if (amphibious) amphibPenalty = Math.Min(1, amphibPenalty + 0.3 * a.LandingSupport);
-        return a.Strength * n.MilitaryQuality * (0.4 + 0.6 * a.Morale) * mix * cmd * exp * amphibPenalty * supply;
+        // Dug-in garrisons and troops fighting from their own base hold harder.
+        var dug = attacking ? 1.0 : (a.Stance == "hold" ? 1.2 : 1.0) * (g.BaseAt(a.LentBy ?? a.Owner, a.Province) != null ? 1.1 : 1.0);
+        return a.Strength * n.MilitaryQuality * (0.4 + 0.6 * a.Morale) * mix * cmd * exp * amphibPenalty * supply * dug;
     }
 
     /// <summary>After a battle: experience, commander records and memories, and the occasional fallen general.</summary>

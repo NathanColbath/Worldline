@@ -79,7 +79,7 @@ public static class Adviser
         var me = g.Nations[g.PlayerNation];
         var b = me.LastBudget;
         var sb = new StringBuilder();
-        string M(double v) => (v < 0 ? "-$" : "$") + Math.Abs(v).ToString(Math.Abs(v) >= 100 ? "0" : "0.#", CultureInfo.InvariantCulture) + "bn";
+        string M(double v) => Era.Money(g.Era, v);
         sb.AppendLine($"Date: {g.DateLabel}, turn {g.Turn}. Difficulty {g.Difficulty}.");
         sb.AppendLine($"## {me.Name} ({me.Government}, leader {me.Leader})");
         sb.AppendLine($"GDP {M(me.Gdp)} a year, growth {me.AnnualGrowth:0.0}%, population {me.Population:0.#}M, stability {me.Stability:0}, war support {me.WarSupport:0}.");
@@ -160,11 +160,11 @@ public static class Adviser
         }
         switch (kind)
         {
-            case "gdp": return Line($"{me.Name} GDP", "$bn a year", ("GDP", s.Select(x => x.Gdp)));
-            case "treasury_debt": return Line("Treasury and debt", "$bn", ("Treasury", s.Select(x => x.Treasury)), ("Debt", s.Select(x => x.Debt)));
+            case "gdp": return Line($"{me.Name} {(g.IsMedieval() ? "wealth" : "GDP")}", Unit(g) + " a year", ("GDP", s.Select(x => x.Gdp)));
+            case "treasury_debt": return Line("Treasury and debt", Unit(g), ("Treasury", s.Select(x => x.Treasury)), ("Debt", s.Select(x => x.Debt)));
             case "stability": return Line("Stability", "0-100", ("Stability", s.Select(x => x.Stability)));
             case "growth": return Line("Annual growth", "%", ("Growth", s.Select(x => x.Growth)));
-            case "trade_history": return Line("Exports and imports", "$bn a month", ("Exports", s.Select(x => x.Exports)), ("Imports", s.Select(x => x.Imports)));
+            case "trade_history": return Line("Exports and imports", Unit(g) + " a month", ("Exports", s.Select(x => x.Exports)), ("Imports", s.Select(x => x.Imports)));
             case "military_history": return Line("Army size", "thousand troops", ("Troops", s.Select(x => x.Troops)));
             case "approval":
             {
@@ -179,31 +179,31 @@ public static class Adviser
                 var hist = g.History.TakeLast(n).Select(r => Short(r.Date)).ToList();
                 while (hist.Count < n) hist.Insert(0, "");
                 return new() { Kind = "line", Title = "World prices (1 = start)", Unit = "index", Labels = hist,
-                    Series = m.Goods.Select(kv => new ChartSeries { Name = Trade.Names[kv.Key], Values = kv.Value.History.Select(v => Math.Round(v, 3)).ToList() }).ToList() };
+                    Series = m.Goods.Select(kv => new ChartSeries { Name = Trade.NameOf(g.Era, kv.Key), Values = kv.Value.History.Select(v => Math.Round(v, 3)).ToList() }).ToList() };
             }
             case "goods":
             {
                 var goods = me.Trade.Goods;
-                return new() { Kind = "hbar", Title = "What we make and use", Unit = "$bn a month", Labels = goods.Keys.Select(k => Trade.Names[k]).ToList(),
+                return new() { Kind = "hbar", Title = "What we make and use", Unit = Unit(g) + " a month", Labels = goods.Keys.Select(k => Trade.NameOf(g.Era, k)).ToList(),
                     Series = [new() { Name = "Made", Values = goods.Values.Select(v => Math.Round(v.Prod, 2)).ToList() }, new() { Name = "Used", Values = goods.Values.Select(v => Math.Round(v.Cons, 2)).ToList() }] };
             }
             case "budget":
             {
                 var b = me.LastBudget;
                 var items = new (string, double)[] { ("Taxes", b.Revenue), ("Trade", b.Trade), ("Civil", -b.Civil), ("Military", -b.Military), ("Interest", -b.Interest), ("Policies", -b.Policies), ("Research", -b.Research), ("Investment", -b.Investment), ("Balance", b.Net) };
-                return new() { Kind = "hbar", Title = "Monthly budget", Unit = "$bn", Labels = items.Select(i => i.Item1).ToList(), Series = [new() { Name = "Amount", Values = items.Select(i => Math.Round(i.Item2, 2)).ToList() }] };
+                return new() { Kind = "hbar", Title = "Monthly budget", Unit = Unit(g), Labels = items.Select(i => i.Item1).ToList(), Series = [new() { Name = "Amount", Values = items.Select(i => Math.Round(i.Item2, 2)).ToList() }] };
             }
             case "spending_split":
             {
                 var b = me.LastBudget;
                 var items = new (string, double)[] { ("Civil", b.Civil), ("Military", b.Military), ("Interest", b.Interest), ("Policies", b.Policies), ("Research", Math.Max(0, b.Research)), ("Investment", b.Investment) }.Where(i => i.Item2 > 0.001).ToList();
-                return new() { Kind = "pie", Title = "Where the money goes", Unit = "$bn a month", Labels = items.Select(i => i.Item1).ToList(), Series = [new() { Name = "Spending", Values = items.Select(i => Math.Round(i.Item2, 2)).ToList() }] };
+                return new() { Kind = "pie", Title = "Where the money goes", Unit = Unit(g) + " a month", Labels = items.Select(i => i.Item1).ToList(), Series = [new() { Name = "Spending", Values = items.Select(i => Math.Round(i.Item2, 2)).ToList() }] };
             }
             case "partners":
             {
                 var ex = me.Trade.TopExports.Take(5).ToList(); var im = me.Trade.TopImports.Take(5).ToList();
                 var names = ex.Select(p => p.Nation).Concat(im.Select(p => p.Nation)).Distinct().Take(8).ToList();
-                return new() { Kind = "hbar", Title = "Trade partners", Unit = "$bn a month", Labels = names.Select(c => g.Nations[c].Name).ToList(),
+                return new() { Kind = "hbar", Title = "Trade partners", Unit = Unit(g) + " a month", Labels = names.Select(c => g.Nations[c].Name).ToList(),
                     Series = [new() { Name = "Exports to", Values = names.Select(c => Math.Round(ex.FirstOrDefault(p => p.Nation == c)?.Value ?? 0, 2)).ToList() },
                               new() { Name = "Imports from", Values = names.Select(c => Math.Round(im.FirstOrDefault(p => p.Nation == c)?.Value ?? 0, 2)).ToList() }] };
             }
@@ -213,7 +213,7 @@ public static class Adviser
                 if (ps.Count == 0) return null;
                 return new() { Kind = "pie", Title = "Seats in parliament", Unit = "% of seats", Labels = ps.Select(p => p.Name + (p.InGovernment ? " (gov)" : "")).ToList(), Series = [new() { Name = "Seats", Values = ps.Select(p => p.Seats).ToList() }] };
             }
-            case "compare_gdp": return Compare("GDP", "$bn a year", n => n.Gdp);
+            case "compare_gdp": return Compare("GDP", Unit(g) + " a year", n => n.Gdp);
             case "compare_troops": return Compare("Army", "thousand troops", n => g.ArmyStrength(n.Code));
             case "compare_navy": return Compare("Warships", "ships", n => g.Fleets.Where(f => f.Owner == n.Code).Sum(f => f.Groups.Sum(x => x.Count)));
             case "compare_air": return Compare("Air power", "index", n => AirUnits.AirPower(g, n));
@@ -252,7 +252,7 @@ public static class Adviser
             {
                 var top = g.Nations.Values.Where(n => n.Alive).OrderByDescending(n => n.Gdp).Take(10).ToList();
                 if (!top.Contains(me)) top[^1] = me;
-                return new() { Kind = "hbar", Title = "Largest economies", Unit = "$bn a year", Labels = top.Select(n => n.Name).ToList(), Series = [new() { Name = "GDP", Values = top.Select(n => Math.Round(n.Gdp, 0)).ToList() }] };
+                return new() { Kind = "hbar", Title = "Largest economies", Unit = Unit(g) + " a year", Labels = top.Select(n => n.Name).ToList(), Series = [new() { Name = "GDP", Values = top.Select(n => Math.Round(n.Gdp, 0)).ToList() }] };
             }
             case "terror":
             {
@@ -275,7 +275,7 @@ public static class Adviser
         var items = new (string, double)[] { ("civil spending", b.Civil), ("the military", b.Military), ("interest", b.Interest), ("policies", b.Policies), ("research", Math.Max(0, b.Research)), ("investment", b.Investment) };
         var total = items.Sum(i => i.Item2);
         var top = items.OrderByDescending(i => i.Item2).First();
-        return $"We spend ${total:0.#}bn a month; {top.Item1} takes the largest share ({top.Item2 / Math.Max(0.001, total):P0}).";
+        return $"We spend {Era.Money(me.Era, total)} a month; {top.Item1} takes the largest share ({top.Item2 / Math.Max(0.001, total):P0}).";
     }
 
     /// <summary>
@@ -420,9 +420,9 @@ public static class Adviser
         else if (rule.Text != null && charts.Count == 0) text = rule.Text;
         else if (charts.Count > 0) text = charts[0].Item1 switch
         {
-            "gdp" => $"Here is our economy over time. We stand at ${me.Gdp:0}bn, growing {me.AnnualGrowth:0.0}% a year.",
-            "budget" => $"This month we run a {(me.LastBudget.Net >= 0 ? "surplus" : "deficit")} of ${Math.Abs(me.LastBudget.Net):0.#}bn.",
-            "prices" => "World prices, indexed to where they started (1 = the start of the game). " + string.Join(", ", (g.Market?.Goods ?? []).Select(kv => $"{Trade.Names[kv.Key].ToLowerInvariant()} \u00d7{kv.Value.Price:0.00}")) + ".",
+            "gdp" => $"Here is our economy over time. We stand at {Era.Money(g.Era, me.Gdp)}, growing {me.AnnualGrowth:0.0}% a year.",
+            "budget" => $"This month we run a {(me.LastBudget.Net >= 0 ? "surplus" : "deficit")} of {Era.Money(g.Era, Math.Abs(me.LastBudget.Net))}.",
+            "prices" => "World prices, indexed to where they started (1 = the start of the game). " + string.Join(", ", (g.Market?.Goods ?? []).Select(kv => $"{Trade.NameOf(g.Era, kv.Key).ToLowerInvariant()} \u00d7{kv.Value.Price:0.00}")) + ".",
             "spending_split" => SpendingLine(me),
             var k when k.StartsWith("compare_") && Build(g, k, charts[0].Item2) is { } cmp =>
                 string.Join(", ", cmp.Labels.Select((l, i) => $"{l} {cmp.Series[0].Values[i].ToString(cmp.Series[0].Values[i] >= 100 ? "N0" : "0.#", CultureInfo.InvariantCulture)}")) + $" ({cmp.Unit}).",
@@ -431,16 +431,16 @@ public static class Adviser
         else if (Has("summary", "how are we", "situation", "overview", "status", "report", "brief"))
         {
             var deficit = me.LastBudget.Net < 0;
-            text = $"In short:\n- GDP ${me.Gdp:0}bn, growing {me.AnnualGrowth:0.0}% a year\n- Stability {me.Stability:0}" +
+            text = $"In short:\n- {(g.IsMedieval() ? "Wealth" : "GDP")} {Era.Money(g.Era, me.Gdp)}, growing {me.AnnualGrowth:0.0}% a year\n- Stability {me.Stability:0}" +
                    (me.Politics.Parties.Count > 0 ? $", approval {me.Politics.Approval:0}%" : "") +
-                   $"\n- A {(deficit ? "deficit" : "surplus")} of ${Math.Abs(me.LastBudget.Net):0.#}bn a month; debt at {me.Debt / Math.Max(1, me.Gdp) * 100:0}% of GDP\n\n" +
+                   $"\n- A {(deficit ? "deficit" : "surplus")} of {Era.Money(g.Era, Math.Abs(me.LastBudget.Net))} a month; debt at {me.Debt / Math.Max(1, me.Gdp) * 100:0}% of GDP\n\n" +
                    (g.Enemies(me.Code).Any() ? staffText : "We are at peace.");
             charts.Add(("budget", []));
         }
         else if (Has("econom", "budget", "deficit", "money", "debt"))
         {
             var b = me.LastBudget;
-            text = $"Revenue ${b.Revenue + b.Trade:0.#}bn a month against spending ${b.Civil + b.Military + b.Interest + b.Policies + Math.Max(0, b.Research) + b.Investment:0.#}bn. " +
+            text = $"Revenue {Era.Money(g.Era, b.Revenue + b.Trade)} a month against spending {Era.Money(g.Era, b.Civil + b.Military + b.Interest + b.Policies + Math.Max(0, b.Research) + b.Investment)}. " +
                    (b.Net < 0 ? "We are borrowing: raise taxes a little, trim civil spending, or drop costly policies." : "We have room to invest: factories or infrastructure would compound growth.");
             charts.Add(("budget", []));
         }
@@ -450,4 +450,6 @@ public static class Adviser
             : "At your service. I can brief you, explain how things work, draw charts, or prepare orders for your signature.";
         return new Answer(text, charts, orders);
     }
+
+    private static string Unit(GameState g) => g.IsMedieval() ? "M ducats" : "$bn";
 }

@@ -20,7 +20,7 @@ import { TechDef } from '../models';
           <strong>Nothing being researched.</strong><span class="muted small">Choose a technology below. Points bank up to 400 meanwhile ({{ r.points | number: '1.0-0' }} banked).</span>
         }
       </div>
-      <label class="slider">Research budget <b>{{ spend() * 100 | number: '1.1-1' }}% of GDP</b> \u00b7 {{ money(((store.player()?.gdp ?? 0) / 12) * spend()) }} a month
+      <label class="slider">Research budget <b>{{ spend() * 100 | number: '1.1-1' }}% of {{ store.medieval() ? 'wealth' : 'GDP' }}</b> \u00b7 {{ money(((store.player()?.gdp ?? 0) / 12) * spend()) }} a month
         <input type="range" min="0" max="0.04" step="0.0025" [value]="spend()" (input)="draft.set(+$any($event.target).value)" (change)="setSpend()" />
       </label>
 

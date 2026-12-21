@@ -52,9 +52,19 @@ const CODENAMES = ['Thunderbolt', 'Iron Tide', 'Northern Star', 'Granite', 'Sea 
           <p class="supply-f" [class.bad]="p.supplyForecast < 0.5">Supply at target: <b>{{ p.supplyForecast >= 0.8 ? 'good' : p.supplyForecast >= 0.5 ? 'strained' : p.supplyForecast > 0 ? 'low' : 'none' }}</b> ({{ (p.supplyForecast * 100).toFixed(0) }}%)</p>
         }
 
+        <label class="name">Kind
+          <select [ngModel]="kind()" (ngModelChange)="kind.set($event)">
+            <option value="offensive">Offensive: take the province</option>
+            <option value="siege">Siege: invest the fortress</option>
+            <option value="landing">Landing: assault from the sea</option>
+            <option value="raid">{{ store.medieval() ? 'Chevauchée' : 'Raid' }}: plunder it and come home</option>
+            <option value="defend">Defend: hold it against all comers</option>
+            <option value="withdraw">Withdraw: fall back to it</option>
+          </select>
+        </label>
         <label class="name">Operation name <input [ngModel]="name()" (ngModelChange)="name.set($event)" /></label>
         <div class="acts">
-          <button type="button" class="primary" [disabled]="!canLaunch() || store.busy()" (click)="store.executePlan(name())">Launch operation</button>
+          <button type="button" class="primary" [disabled]="!canLaunch() || store.busy()" (click)="store.executePlan(name(), kind())">Launch operation</button>
           <button type="button" (click)="store.plan.set(null)">Pick another target</button>
         </div>
       } @else {
@@ -89,6 +99,7 @@ const CODENAMES = ['Thunderbolt', 'Iron Tide', 'Northern Star', 'Granite', 'Sea 
 })
 export class PlanPanelComponent {
   readonly store = inject(GameStore);
+  readonly kind = signal('offensive');
   readonly name = signal(CODENAMES[Math.floor(Math.random() * CODENAMES.length)]);
   troops = fmtTroops;
 

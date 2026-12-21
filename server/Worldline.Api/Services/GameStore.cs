@@ -30,7 +30,7 @@ public sealed class GameStore
         if (!File.Exists(p)) return null;
         await using var fs = File.OpenRead(p);
         var g = await JsonSerializer.DeserializeAsync<GameState>(fs, Json.Options);
-        if (g != null) Characters.Ensure(g); // older saves get their cast on first load
+        if (g != null) { g.Attach(); Characters.Ensure(g); } // older saves get their cast on first load
         return g;
     }
 
@@ -61,7 +61,7 @@ public sealed class GameStore
                 var g = await LoadAsync(Path.GetFileNameWithoutExtension(file));
                 if (g == null) continue;
                 list.Add(new SavedGameSummary(g.Id, g.PlayerNation, g.Nations.GetValueOrDefault(g.PlayerNation)?.Name ?? g.PlayerNation,
-                    g.DateLabel, g.Turn, g.Provider, g.UpdatedUtc, g.MapVersion));
+                    g.DateLabel, g.Turn, g.Provider, g.UpdatedUtc, g.MapVersion, g.ScenarioId, g.Era));
             }
             catch (JsonException) { /* skip unreadable saves */ }
         }
@@ -69,4 +69,4 @@ public sealed class GameStore
     }
 }
 
-public sealed record SavedGameSummary(string Id, string Nation, string NationName, string Date, int Turn, string Provider, DateTime UpdatedUtc, int MapVersion);
+public sealed record SavedGameSummary(string Id, string Nation, string NationName, string Date, int Turn, string Provider, DateTime UpdatedUtc, int MapVersion, string ScenarioId = "", string Era = "modern");

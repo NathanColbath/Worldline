@@ -1,10 +1,10 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { ApiService, errorText } from './api.service';
 import { TimelineItem, buildTimeline, dayLabel } from './game/timeline';
 import { Army, BattleRecord, Character, GameState, JobInfo, MapData, MapMode, Nation, OperationPlan, ProviderInfo, TurnReport, WorldAction, TalkTarget, Catalogue, Briefing } from './models';
 
 export type Tab = 'advisor' | 'nation' | 'government' | 'province' | 'diplomacy' | 'trade' | 'policy' | 'research' | 'command' | 'military' | 'navy' | 'intel' | 'chronicle';
-export type MilitarySub = 'army' | 'navy' | 'air' | 'nuclear';
+export type MilitarySub = 'army' | 'command' | 'navy' | 'air' | 'nuclear';
 
 @Injectable({ providedIn: 'root' })
 export class GameStore {
@@ -13,6 +13,9 @@ export class GameStore {
   readonly map = signal<MapData | null>(null);
   readonly providers = signal<ProviderInfo[]>([]);
   readonly game = signal<GameState | null>(null);
+  private readonly moneySync = effect(() => syncMoneyDisplay(this.game()));
+  /** Re-renders everything after the money display changes. */
+  refreshMoney() { syncMoneyDisplay(this.game()); this.game.update(g => (g ? { ...g } : g)); }
   readonly provider = signal('claude');
   readonly mapMode = signal<MapMode>('political');
   readonly tab = signal<Tab>('nation');
@@ -45,12 +48,26 @@ export class GameStore {
   readonly jumpProgress = signal<{ done: number; total: number } | null>(null);
   private stopJump = false;
   readonly difficulty = signal('normal');
+  readonly realism = signal('cinematic');
+  readonly playerName = signal(localStorage.getItem('wl-player-name') ?? '');
   readonly pendingChoice = computed(() => (this.game()?.choices ?? []).find(c => !c.resolved) ?? null);
   intervene() { this.stopJump = true; }
   async decide(option: string) {
     const g = this.game(), c = this.pendingChoice();
     if (!g || !c) return;
     await this.run(async () => { const r = await this.api.decide(g.id, c.id, option); this.game.set(r.state); this.flash(r.result); });
+  }
+  async rename(name: string) {
+    const g = this.game();
+    if (!g || !name.trim()) return;
+    localStorage.setItem('wl-player-name', name.trim());
+    await this.run(async () => { const r = await this.api.setOptions(g.id, { playerName: name.trim() }); this.game.set(r.state); this.flash(`You are now ${name.trim()}.`); });
+  }
+  async setRealism(level: string) {
+    const g = this.game();
+    if (!g) return;
+    const label = level === 'unhinged' ? 'Anything goes' : level === 'grounded' ? 'Grounded' : 'Cinematic';
+    await this.run(async () => { const r = await this.api.setOptions(g.id, { realism: level }); this.game.set(r.state); this.flash(`Realism: ${label}.`); });
   }
   async setDifficulty(level: string) {
     const g = this.game();
@@ -107,7 +124,8 @@ export class GameStore {
   /** Year in review: the year shown, or null when closed. */
   readonly yearReview = signal<number | null>(null);
   readonly selectedFleet = signal<string | null>(null);
-  async loadCatalogue() { if (!this.catalogue()) { try { this.catalogue.set(await this.api.catalogue()); } catch { /* offline */ } } }
+  private catalogueEra = 'modern';
+  async loadCatalogue() { if (!this.catalogue()) { try { this.catalogue.set(await this.api.catalogue(this.catalogueEra)); } catch { /* offline */ } } }
   designName(id: string) { return this.game()?.designs?.find(d => d.id === id)?.name ?? id; }
   async saveDesign(body: { name: string; hull: string; modules: string[] }) {
     const g = this.game();
@@ -223,8 +241,17 @@ export class GameStore {
     return g ? g.armies.filter(a => a.owner === g.playerNation) : [];
   });
 
-  async loadMap() {
-    if (!this.map()) this.map.set(await this.api.map());
+  /** Which map file is loaded: each era has its own world. */
+  readonly mapFile = signal<string | null>(null);
+  readonly era = computed(() => this.game()?.era ?? 'modern');
+  readonly medieval = computed(() => this.era() === 'medieval');
+
+  async loadMap(file = 'world.json') {
+    if (!this.map() || this.mapFile() !== file) {
+      const data = await this.api.map(file);
+      this.map.set(data);
+      this.mapFile.set(file);
+    }
     if (!this.providers().length) {
       try { this.providers.set(await this.api.providers()); } catch { /* server offline: start screen shows the error */ }
     }
@@ -238,6 +265,9 @@ export class GameStore {
   }
 
   enter(g: GameState) {
+    moneyEra = g.era ?? 'modern';
+    if (this.mapFile() !== (g.mapFile ?? 'world.json')) void this.loadMap(g.mapFile ?? 'world.json');
+    if (this.catalogueEra !== moneyEra) { this.catalogue.set(null); this.catalogueEra = moneyEra; }
     this.game.set(g);
     this.provider.set(g.provider);
     this.selectedProvince.set(g.nations[g.playerNation]?.capitalProvince ?? null);
@@ -362,13 +392,14 @@ export class GameStore {
     if (!g) return;
     await this.run(async () => this.plan.set(await this.api.plan(g.id, this.planArmies(), province)));
   }
-  async executePlan(name: string) {
+  async executePlan(name: string, kind = 'offensive') {
     const p = this.plan();
     if (!p) return;
-    for (const a of p.armies.filter(x => x.reachable))
-      await this.command({ type: 'move_army', army: a.id, province: p.target, text: name ? `Operation ${name}` : '' });
-    this.flash(`Operation ${name || p.targetName} launched.`);
-    this.cancelPlan();
+    const ids = p.armies.filter(x => x.reachable).map(a => a.id).join(',');
+    const label = name ? (this.medieval() ? name : `Operation ${name}`) : '';
+    this.error.set(null);
+    await this.command({ type: 'launch_operation', army: ids, province: p.target, text: label ? `${kind}:${label}` : kind });
+    if (!this.error()) this.cancelPlan();
   }
 
   async endTurn() {
@@ -462,8 +493,32 @@ function saveQueue(id: string, turn: number, list: string[]) {
   try { list.length ? localStorage.setItem(queueKey(id, turn), JSON.stringify(list)) : localStorage.removeItem(queueKey(id, turn)); } catch { /* storage full or blocked */ }
 }
 
+/** The era whose money is being shown: modern dollars (billions) or 1400s ducats (millions). */
+export let moneyEra = 'modern';
+export const setMoneyEra = (era: string) => { moneyEra = era; };
+export const moneyUnit = () => (moneyEra === 'medieval' ? 'ducats' : '$');
+/** Show money in a nation's own currency (null: US dollars). Set from the currency panel and kept across sessions. */
+let displayNation: string | null = (() => { try { return localStorage.getItem('wl-money-display'); } catch { return null; } })();
+let displayRate = 1, displaySymbol = '$';
+export const moneyDisplay = () => displayNation;
+export const setMoneyDisplay = (code: string | null) => {
+  displayNation = code;
+  try { code ? localStorage.setItem('wl-money-display', code) : localStorage.removeItem('wl-money-display'); } catch { /* blocked */ }
+};
+/** Called whenever the game changes: the rate moves month by month. */
+export const syncMoneyDisplay = (g: GameState | null) => {
+  const c = displayNation && g ? g.nations[displayNation]?.currency : null;
+  if (!c || displayNation !== g?.playerNation) { displayRate = 1; displaySymbol = '$'; return; }
+  displayRate = c.rate; displaySymbol = c.symbol || c.code;
+};
 export const fmtMoney = (bn: number): string => {
   if (bn < 0) return `−${fmtMoney(-bn)}`;
+  if (moneyEra !== 'medieval' && displaySymbol !== '$') {
+    const v = bn * displayRate, s = displaySymbol;
+    return v >= 1e6 ? `${s}${(v / 1e6).toFixed(2)}Q` : v >= 1000 ? `${s}${(v / 1000).toFixed(2)}T` : v >= 1 ? `${s}${v.toFixed(1)}B` : `${s}${(v * 1000).toFixed(0)}M`;
+  }
+  if (moneyEra === 'medieval')
+    return bn >= 1 ? `${bn.toFixed(bn >= 100 ? 0 : 2)}M ducats` : bn >= 0.001 ? `${Math.round(bn * 1000).toLocaleString()}K ducats` : `${Math.abs(Math.round(bn * 1e6)).toLocaleString()} ducats`;
   return bn >= 1000 ? `$${(bn / 1000).toFixed(2)}T` : bn >= 1 ? `$${bn.toFixed(1)}B` : `$${(bn * 1000).toFixed(0)}M`;
 };
 export const fmtPop = (m: number) => (m >= 1 ? `${m.toFixed(m >= 100 ? 0 : 1)}M` : `${Math.round(m * 1000)}K`);

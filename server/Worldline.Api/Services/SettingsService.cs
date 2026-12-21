@@ -11,7 +11,7 @@ namespace Worldline.Api.Services;
 /// returned to the browser in full. Keys from configuration or environment variables still work
 /// as a fallback when nothing has been saved here.
 /// </summary>
-public sealed class SettingsService
+public sealed partial class SettingsService
 {
     public static readonly string[] ClaudeModels = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-2"];
     public static readonly string[] DeepSeekModels = ["deepseek-chat", "deepseek-reasoner"];
@@ -42,6 +42,10 @@ public sealed class SettingsService
 
     public KeyInfo Claude => Resolve(_stored.ClaudeKey, "Ai:Claude:ApiKey", "ANTHROPIC_API_KEY");
     public KeyInfo DeepSeek => Resolve(_stored.DeepSeekKey, "Ai:DeepSeek:ApiKey", "DEEPSEEK_API_KEY");
+    public KeyInfo Venice => Resolve(_stored.VeniceKey, "Ai:Venice:ApiKey", "VENICE_API_KEY");
+
+    /// <summary>Venice's model list changes often, so any model id is accepted; "" means Venice's default model.</summary>
+    public string VeniceModel => _stored.VeniceModel ?? _config["Ai:Venice:Model"] ?? "";
 
     public void Update(SettingsUpdate u)
     {
@@ -52,6 +56,8 @@ public sealed class SettingsService
             if (u.DeepSeekKey != null) _stored.DeepSeekKey = Protect(u.DeepSeekKey);
             if (u.ClaudeModel != null && ClaudeModels.Contains(u.ClaudeModel)) _stored.ClaudeModel = u.ClaudeModel;
             if (u.DeepSeekModel != null && DeepSeekModels.Contains(u.DeepSeekModel)) _stored.DeepSeekModel = u.DeepSeekModel;
+            if (u.VeniceKey != null) _stored.VeniceKey = Protect(u.VeniceKey);
+            if (u.VeniceModel != null && (u.VeniceModel.Length == 0 || ModelId().IsMatch(u.VeniceModel))) _stored.VeniceModel = u.VeniceModel;
             var tmp = _path + ".tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(_stored, Json.Options));
             File.Move(tmp, _path, overwrite: true);
@@ -85,7 +91,12 @@ public sealed class SettingsService
         public string? ClaudeModel { get; set; }
         public string? DeepSeekKey { get; set; }
         public string? DeepSeekModel { get; set; }
+        public string? VeniceKey { get; set; }
+        public string? VeniceModel { get; set; }
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[A-Za-z0-9._:/\-]{1,120}$")]
+    private static partial System.Text.RegularExpressions.Regex ModelId();
 }
 
 public sealed record KeyInfo(string? Key, string Source)
@@ -95,4 +106,4 @@ public sealed record KeyInfo(string? Key, string Source)
     public string Hint => IsSet && Key!.Length > 8 ? "••••" + Key[^4..] : IsSet ? "••••" : "";
 }
 
-public sealed record SettingsUpdate(string? ClaudeKey, string? ClaudeModel, string? DeepSeekKey, string? DeepSeekModel);
+public sealed record SettingsUpdate(string? ClaudeKey, string? ClaudeModel, string? DeepSeekKey, string? DeepSeekModel, string? VeniceKey = null, string? VeniceModel = null);

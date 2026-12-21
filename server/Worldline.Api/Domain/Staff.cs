@@ -29,7 +29,7 @@ public static class Staff
         foreach (var b in HighCommand.Brief(g).Take(14))
             sb.AppendLine($"- [{b.Area}/{b.Level}] {b.Title}: {b.Text}{(b.Suggest != null ? $" (suggested order: {b.Suggest})" : "")}");
         sb.AppendLine();
-        sb.AppendLine($"High command runs: army {(me.Command.Army ? "yes" : "no")}, navy {(me.Command.Navy ? "yes" : "no")}, air {(me.Command.Air ? "yes" : "no")}; posture {me.Command.Posture}. Manpower available {me.Manpower:0}k. Treasury ${me.Treasury:0.#}bn.");
+        sb.AppendLine($"High command runs: army {(me.Command.Army ? "yes" : "no")}, navy {(me.Command.Navy ? "yes" : "no")}, air {(me.Command.Air ? "yes" : "no")}; posture {me.Command.Posture}. Manpower available {me.Manpower:0}k. Treasury {Era.Money(me.Era, me.Treasury)}.");
         sb.AppendLine("## Our armies (id | name | location id/name | troops k | supply | target)");
         foreach (var a in g.Armies.Where(a => a.Owner == me.Code))
             sb.AppendLine($"- {a.Id} | {a.Name} | {a.Province}/{g.Provinces[a.Province].Name} | {a.Strength:0} | {a.SupplyState} | {(a.Target != null ? g.Provinces[a.Target].Name : "-")}");

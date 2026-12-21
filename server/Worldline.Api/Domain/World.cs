@@ -32,7 +32,7 @@ public static class World
 
     /// <summary>Can armies of <paramref name="mover"/> stand in a province controlled by <paramref name="controller"/>?</summary>
     public static bool CanEnter(this GameState g, string mover, string controller) =>
-        mover == controller || g.Allied(mover, controller) || g.AtWar(mover, controller) || g.HasTreaty("military_access", mover, controller);
+        mover == controller || g.Allied(mover, controller) || g.AtWar(mover, controller) || g.HasTreaty("military_access", mover, controller) || g.HasBase(mover, controller);
 
     public static IEnumerable<Province> ProvincesOf(this GameState g, string owner) => g.Provinces.Values.Where(p => p.Owner == owner);
 

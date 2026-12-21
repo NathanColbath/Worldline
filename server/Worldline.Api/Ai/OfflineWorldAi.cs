@@ -24,7 +24,7 @@ public sealed class OfflineWorldAi : IWorldAi
             Narrative = "The engine advanced the world by one month. Armies marched, economies grew or shrank, and unrest shifted, " +
                         "but no AI game master was consulted, so no new diplomacy or events took place.",
             AdvisorNote = hasOrders
-                ? "Written orders need an AI game master (Claude or DeepSeek). Direct commands from the panels still work offline."
+                ? "Written orders need an AI game master (Claude, DeepSeek or Venice). Direct commands from the panels still work offline."
                 : "Use the panels to move armies, recruit, set taxes and invest.",
         });
     }

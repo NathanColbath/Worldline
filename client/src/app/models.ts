@@ -2,10 +2,11 @@ export interface MapProvince { id: string; n: string; c: string; d: string; x: n
 export interface MapCity { n: string; x: number; y: number; p: string; cap: boolean; }
 export interface MapData { width: number; height: number; provinces: MapProvince[]; countries: { c: string; d: string }[]; cities?: MapCity[]; }
 
-export interface ScenarioNation { code: string; name: string; color: string; gdp: number; population: number; government: string; military: number; capitalProvince: string | null; }
-export interface Scenario { id: string; name: string; description: string; startYear: number; startMonth: number; mapVersion: number; nations: ScenarioNation[]; }
+export interface ScenarioNation { code: string; name: string; color: string; gdp: number; population: number; government: string; military: number; capitalProvince: string | null;
+  short?: string; religion?: string; culture?: string; techGroup?: string; rank?: number; overlord?: string; dynasty?: string; ruler?: string | null; rulerTitle?: string | null; description?: string; }
+export interface Scenario { id: string; name: string; description: string; startYear: number; startMonth: number; mapVersion: number; era?: string; mapFile?: string; nations: ScenarioNation[]; }
 export interface ProviderInfo { id: string; displayName: string; available: boolean; }
-export interface SavedGame { id: string; nation: string; nationName: string; date: string; turn: number; provider: string; updatedUtc: string; mapVersion: number; }
+export interface SavedGame { id: string; nation: string; nationName: string; date: string; turn: number; provider: string; updatedUtc: string; mapVersion: number; scenarioId?: string; era?: string; }
 
 export interface Budget { policies?: number; research?: number;
  revenue: number; civil: number; military: number; interest: number; investment: number; trade: number; net: number; }
@@ -18,29 +19,63 @@ export interface Nation {
   population: number; stability: number; warSupport: number;
   militaryQuality: number; manpower: number; manpowerCap: number; trade?: NationTrade; policies?: string[]; policySince?: Record<string, number>;
   intel?: Intel; air?: AirForce; research?: Research; politics?: DomesticPolitics; demography?: Demography; command?: CommandState; counterTerror?: number;
+  realm?: RealmState; ambition?: Ambition | null; constitution?: Constitution; agenda?: string[]; strife?: Strife; finance?: NationFinance; currency?: CurrencyState;
 }
+
+export interface NationFinance { confidence: number; index: number; history: number[]; rating: string; recession: boolean; recessionMonths: number; unemployment: number; growthEffect: number; stimulus: number; defaulted: boolean; }
+export interface Crisis { id: string; kind: string; name: string; origin: string; startTurn: number; monthsLeft: number; severity: number; hit: string[]; }
+export interface WorldEconomy { cycle: number; drift: number; bubble: number; phase: string; phaseSince: number; index: number; history: number[]; rate: number; crises: Crisis[]; }
+export interface Strife { level: number; stage: string; movement: string; since: number; rebels: string; cause: string; }
+export interface Constitution { set: boolean; parliament: boolean; elections: boolean; legislature: string; titles: Record<string, string>; abolished: string[]; offices?: Office[]; }
+export interface Office { id: string; title: string; portfolio: string; created: number; }
+export interface Ambition { kind: string; title: string; target: string; provinces: string[]; startTurn: number; deadline: number; progress: number; status: string; note: string; endTurn: number; }
+export interface Scheme { id: string; owner: string; name: string; kind: string; province: string; cost: number; months: number; monthsLeft: number; strength: number; startTurn: number; status: string; endTurn: number; }
+
+export interface Estate { id: string; loyalty: number; influence: number; privileges: string[]; }
+export interface RealmState {
+  short: string; religion: string; culture: string; techGroup: string; dynasty: string; rank: number; liege: string; bond: string; fealty: number; hre: boolean;
+  legitimacy: number; prestige: number; authority: number; estates: Record<string, Estate>; known: string[]; colonists: number; excommunicated: boolean;
+  leviesRaised: boolean; leviesSince: number; regency: number; claimant: string; lastSuccessionTurn: number;
+}
+export interface Discovery { id: string; name: string; by: string; turn: number; date: string; }
+export interface Crusade { kind: string; calledBy: string; target: string; religion: string; startTurn: number; endTurn: number; joined: string[]; }
+export interface Christendom { emperor: string; papacy: string; antipope: string; schismEndsTurn: number; crusade: Crusade | null; discoveries: Discovery[]; }
+export interface Colony { province: string; owner: string; settlers: number; progress: number; foundedTurn: number; name: string; }
+export interface Expedition { id: string; owner: string; leader: string; target: string; from: string; bySea: boolean; ships: number; men: number; funding: number; months: number; needed: number; status: string; result: string; startTurn: number; }
 
 export interface Province {
   id: string; name: string; owner: string; controller: string; lon: number; lat: number;
   terrain: string; resource: string; coastal: boolean; isCapital: boolean;
   population: number; development: number; industry: number; fort: number; unrest: number; devastation: number; gdp: number;
-  siegeProgress: number; siegeBy: string; depot?: number; shipyard?: number; airbase?: number; minority?: string; separatism?: number; autonomy?: boolean; capacity?: Record<string, number> | null;
+  siegeProgress: number; siegeBy: string; rgo?: number; depot?: number; shipyard?: number; airbase?: number; minority?: string; separatism?: number; autonomy?: boolean; capacity?: Record<string, number> | null;
   neighbors: string[]; seaNeighbors: string[];
+  religion?: string; culture?: string; nativePeople?: string; natives?: number; nativeHostility?: number; region?: string;
 }
 
-export interface Formation { name: string; type: string; share: number; }
+export interface Formation { name: string; type: string; share: number; commanderId?: string | null; }
+export interface ArmyGroup { id: string; owner: string; name: string; commanderId: string | null; created: number; }
 export interface Army {
   id: string; name: string; owner: string; province: string; strength: number; morale: number; target: string | null; path: string[];
   commanderId: string | null; formations: Formation[]; experience: number;
   supply?: number; supplyState?: string; encircled?: boolean; attrition?: number;
+  stance?: string; lentBy?: string | null; operationId?: string | null; groupId?: string | null;
 }
+export interface MilBase { id: string; owner: string; host: string; province: string; kind: string; rent: number; startTurn: number; status: string; }
+export interface Operation { id: string; owner: string; name: string; kind: string; armies: string[]; target: string; origin: string; startTurn: number; endTurn: number; status: string; progress: string; odds: number; log: string[]; }
+export interface Concession { id: string; investor: string; host: string; province: string; resource: string; name: string; level: number; invested: number; share: number; startTurn: number; status: string; earned: number; lastDividend: number; }
 export interface Memory { turn: number; date: string; text: string; }
 export interface Character {
   id: string; name: string; nation: string; role: string; title: string; age: number; traits: string[]; skill: number; loyalty: number;
   alive: boolean; active: boolean; armyId: string | null; battles: number; victories: number; memories: Memory[]; hue: number;
+  rank?: number; post?: string | null;
 }
 export interface JobInfo { id: string; kind: string; target: string; reason: string; status: string; message: string; }
-export interface Treaty { type: string; a: string; b: string; startTurn: number; value: number; }
+export interface Treaty { type: string; a: string; b: string; startTurn: number; value: number; flow?: number; flowAtStart?: number; measures?: string[]; }
+export interface Ultimatum { id: string; from: string; to: string; demands: string[]; summary: string; consequence: string; issued: number; deadline: number; status: string; outcome: string; }
+export interface CurrencyState { name: string; code: string; symbol: string; rate: number; regime: string; anchor: string; parity: number; inflation: number; pulse: number; edge: number; startRate: number; }
+export interface Loan { id: string; lender: string; borrower: string; principal: number; rate: number; months: number; monthsLeft: number; instalment: number; startTurn: number; terms: string; }
+export interface Modifier { nation: string; province: string; stat: string; amount: number; from: string; reason: string; monthsLeft: number; startTurn: number; }
+export interface Commitment { nation: string; summary: string; turn: number; until: number; }
 export interface War { id: string; name: string; attackers: string[]; defenders: string[]; startTurn: number; warScore: number; goal: string; }
 
 export interface WorldEvent { title: string; description: string; kind: string; nations: string[]; location?: string; province?: string; source?: string; day?: number; }
@@ -65,6 +100,8 @@ export interface OperationPlan {
 }
 
 export interface GameState {
+  realism?: string; schemes?: Scheme[]; playerName?: string; playerCharacterId?: string;
+  bases?: MilBase[]; operations?: Operation[]; armyGroups?: ArmyGroup[]; ultimatums?: Ultimatum[]; credibility?: Record<string, number>; concessions?: Concession[]; economy?: WorldEconomy; loans?: Loan[]; commitments?: Commitment[]; modifiers?: Modifier[];
   id: string; scenarioId: string; playerNation: string; provider: string; turn: number; year: number; month: number; dateLabel: string;
   nations: Record<string, Nation>; provinces: Record<string, Province>; armies: Army[];
   opinions: Record<string, number>; treaties: Treaty[]; wars: War[]; history: TurnReport[]; pendingNotes: string[];
@@ -72,6 +109,7 @@ export interface GameState {
   market?: Market | null; supplyMap?: Record<string, number>;
   difficulty?: string; choices?: Choice[]; spyOps?: SpyOp[]; bodies?: WorldBodies; aircraftDesigns?: AircraftDesign[]; squadrons?: Squadron[]; terrorGroups?: TerrorGroup[]; adviser?: AdviserChat;
   projects?: Project[]; policyLog?: PolicyEvent[]; designs?: ShipDesign[]; fleets?: Fleet[]; series?: Snapshot[];
+  era?: string; mapFile?: string; church?: Christendom; colonies?: Colony[]; expeditions?: Expedition[];
 }
 
 export interface GoodBalance { prod: number; cons: number; imports: number; exports: number; fulfilment: number; stockDraw: number; }
@@ -155,7 +193,10 @@ export interface HullDef { id: string; name: string; slots: number; cost: number
 export interface ModuleDef { id: string; name: string; cost: number; help: string; stats: Record<string, number>; }
 export interface ZoneDef { id: string; name: string; lat: number; lon: number; }
 export interface BuildKind { id: string; good: string; name: string; months: number; help: string; }
-export interface Catalogue { hulls: HullDef[]; modules: ModuleDef[]; zones: ZoneDef[]; policies: PolicyDef[]; construction: BuildKind[]; techs: TechDef[]; spyOps: OpDef[]; airKinds: AirKind[]; permanent: string[]; frames: FrameDef[]; systems: SystemDef[]; }
+export interface Catalogue { hulls: HullDef[]; modules: ModuleDef[]; zones: ZoneDef[]; policies: PolicyDef[]; construction: BuildKind[]; techs: TechDef[]; spyOps: OpDef[]; airKinds: AirKind[]; permanent: string[]; frames: FrameDef[]; systems: SystemDef[];
+  ships?: MedievalShip[]; units?: string[]; regions?: Region[]; faiths?: string[]; }
+export interface Region { id: string; name: string; world: string; neighbors: string[]; seas: string[]; }
+export interface MedievalShip { id: string; name: string; cost: number; months: number; yard: number; unlock: string; help: string; }
 
 export interface ChatLine { role: 'player' | 'them' | 'note'; speaker: string; speakerId?: string; text: string; turn: number; date: string; }
 export interface Deal { id: string; type: string; giver: string; receiver: string; amount: number; summary: string; status: string; result: string; turn: number; order?: WorldAction | null; }
@@ -168,6 +209,7 @@ export interface TalkTarget { conversationId?: string; characterId?: string; nat
 export interface WorldAction { type: string; actor?: string; target?: string; province?: string; army?: string; amount?: number; text?: string; }
 
 export interface ProviderSettings { configured: boolean; source: 'app' | 'config' | 'environment' | 'none'; hint: string; model: string; models: string[]; }
-export interface SettingsView { claude: ProviderSettings; deepSeek: ProviderSettings; }
+export interface VeniceModelInfo { id: string; name: string; contextTokens: number; supportsSchema: boolean; isDefault: boolean; reasoning: boolean; }
+export interface SettingsView { claude: ProviderSettings; deepSeek: ProviderSettings; venice: ProviderSettings & { modelDetails: VeniceModelInfo[] }; }
 
 export type MapMode = 'political' | 'war' | 'diplomacy' | 'economy' | 'trade' | 'supply' | 'resources' | 'unrest' | 'terrain';

@@ -1,3 +1,6 @@
+import { CurrencyPanelComponent } from './currency-panel.component';
+import { HoldingsComponent } from './forces.component';
+import { MarketsPanelComponent } from './markets-panel.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { GameStore, fmtMoney } from '../game.store';
@@ -9,8 +12,10 @@ import { LineChartComponent } from '../shared/line-chart.component';
 @Component({
   selector: 'wl-trade-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe, PercentPipe, FlagComponent, LineChartComponent],
+  imports: [MarketsPanelComponent, HoldingsComponent, DecimalPipe, PercentPipe, FlagComponent, LineChartComponent, CurrencyPanelComponent],
   template: `
+    <wl-markets-panel />
+    <wl-currency-panel />
     @if (store.game()?.market; as m) {
       <h3>World market</h3>
       <wl-line-chart title="World prices (1 = start)" [series]="priceSeries()" [labels]="priceLabels()" [fmt]="idx" />
@@ -67,7 +72,7 @@ import { LineChartComponent } from '../shared/line-chart.component';
           @for (gd of goods; track gd.id) { <button type="button" [class.sel]="chartGood() === gd.id" (click)="chartGood.set(gd.id)">{{ gd.icon }}</button> }
         </div>
         <wl-line-chart [title]="chartTitle()" [series]="mySeries()" [labels]="myLabels()" [fmt]="units" [zero]="true" />
-        <p class="muted small">Units are $bn a month at starting prices. Shortages of food hit stability; energy, tech and metals slow growth and factories; arms weaken army supply.</p>
+        <p class="muted small">Units are {{ store.medieval() ? 'millions of ducats' : '$bn' }} a month at starting prices. Shortages of food hit stability; energy, tech and metals slow growth and factories; arms weaken army supply.</p>
 
         <h3>Policy</h3>
         <label class="slider">Import tariff <b>{{ tariff() | percent }}</b>
@@ -103,6 +108,16 @@ import { LineChartComponent } from '../shared/line-chart.component';
             </div>
           }
         }
+
+        <wl-holdings />
+        <h3>Trade agreements</h3>
+        @for (d of agreements(); track d.other) {
+          <div class="row deal"><wl-flag [svg]="store.flagOf(d.other)" style="--flag-w: 18px" /> {{ store.nationName(d.other) }}
+            <span class="muted small">size {{ d.size | number: '1.1-1' }}</span>
+            <b>{{ money(d.flow) }}/mo</b>
+            @if (d.before !== null) { <em [class.up]="d.flow > d.before" [class.down]="d.flow < d.before">{{ sinceSigning(d.flow, d.before) }} since signing</em> }
+          </div>
+        } @empty { <p class="muted small">No trade agreements. Sign one in talks: bigger agreements open markets further, boosting trade with that partner and your growth.</p> }
 
         <h3>Partners</h3>
         <div class="partners">
@@ -150,6 +165,7 @@ import { LineChartComponent } from '../shared/line-chart.component';
     .reserve { display: flex; gap: 6px; align-items: center; font-size: 13px; margin-top: 8px; flex-wrap: wrap; }
     .stocks { list-style: none; padding: 0; margin: 6px 0; font-size: 12px; }
     .row { display: flex; gap: 6px; align-items: center; font-size: 12.5px; padding: 2px 0; } .row b { margin-left: auto; }
+    .deal { display: flex; gap: 6px; align-items: baseline; } .deal b { margin-left: auto; } .deal em { font-style: normal; font-size: 12px; color: #9aa6bb; } .deal em.up { color: #6fbf73; } .deal em.down { color: #d9776b; }
     .partners { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .tiny { font-size: 11px; padding: 2px 9px !important; margin-left: auto; } .danger { border-color: #a04048 !important; color: #ffb0a8 !important; }
     .map-btn { width: 100%; margin-top: 12px; }
@@ -184,6 +200,17 @@ export class TradePanelComponent {
   readonly myLabels = computed(() => (this.store.game()?.series ?? []).map(x => x.date));
 
   readonly me = computed(() => this.store.game()?.playerNation ?? '');
+  readonly agreements = computed(() => {
+    const g = this.store.game(), me = this.me();
+    return (g?.treaties ?? []).filter(t => t.type === 'trade' && (t.a === me || t.b === me))
+      .map(t => ({ other: t.a === me ? t.b : t.a, size: t.value, flow: t.flow ?? 0, before: (t.flowAtStart ?? -1) >= 0 && t.startTurn > 0 ? t.flowAtStart! : null }))
+      .sort((a, b) => b.flow - a.flow);
+  });
+  sinceSigning(now: number, before: number) {
+    if (before <= 0) return now > 0 ? 'new trade' : 'no change';
+    const pct = (now / before - 1) * 100;
+    return `${pct >= 0 ? '+' : ''}${pct.toFixed(0)}%`;
+  }
   readonly mine = computed(() => this.store.player()?.trade ?? null);
   readonly tariff = computed(() => this.tariffDraft() ?? this.mine()?.tariff ?? 0);
   readonly troubled = computed(() => (this.store.game()?.market?.chokepoints ?? []).filter(c => c.status !== 'open'));

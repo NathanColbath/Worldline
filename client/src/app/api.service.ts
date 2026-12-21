@@ -7,7 +7,7 @@ import { AircraftDesign, Briefing, Catalogue, ShipDesign, GameState, JobInfo, Ma
 export class ApiService {
   private http = inject(HttpClient);
 
-  map() { return firstValueFrom(this.http.get<MapData>('/map/world.json?v=2.1')); }
+  map(file = 'world.json') { return firstValueFrom(this.http.get<MapData>(`/map/${file}?v=2.1`)); }
   scenarios() { return firstValueFrom(this.http.get<Scenario[]>('/api/scenarios')); }
   providers() { return firstValueFrom(this.http.get<ProviderInfo[]>('/api/providers')); }
   settings() { return firstValueFrom(this.http.get<SettingsView>('/api/settings')); }
@@ -18,8 +18,8 @@ export class ApiService {
   games() { return firstValueFrom(this.http.get<SavedGame[]>('/api/games')); }
   load(id: string) { return firstValueFrom(this.http.get<GameState>(`/api/games/${id}`)); }
   remove(id: string) { return firstValueFrom(this.http.delete(`/api/games/${id}`)); }
-  create(scenarioId: string, nation: string, provider: string, difficulty = 'normal') {
-    return firstValueFrom(this.http.post<GameState>('/api/games', { scenarioId, nation, provider, difficulty }));
+  create(scenarioId: string, nation: string, provider: string, difficulty = 'normal', realism = 'cinematic', playerName = '') {
+    return firstValueFrom(this.http.post<GameState>('/api/games', { scenarioId, nation, provider, difficulty, realism, playerName }));
   }
   command(id: string, cmd: WorldAction) {
     return firstValueFrom(this.http.post<{ result: string; state: GameState }>(`/api/games/${id}/commands`, cmd));
@@ -41,7 +41,7 @@ export class ApiService {
   }
   markRead(id: string, conversationId: string) { return firstValueFrom(this.http.post(`/api/games/${id}/conversations/${conversationId}/read`, {})); }
   decide(id: string, choiceId: string, option: string) { return firstValueFrom(this.http.post<{ result: string; state: GameState }>(`/api/games/${id}/choices/${choiceId}/${option}`, {})); }
-  setOptions(id: string, body: { difficulty?: string }) { return firstValueFrom(this.http.put<{ state: GameState }>(`/api/games/${id}/options`, body)); }
+  setOptions(id: string, body: { difficulty?: string; realism?: string; playerName?: string }) { return firstValueFrom(this.http.put<{ state: GameState }>(`/api/games/${id}/options`, body)); }
   highCommand(id: string) { return firstValueFrom(this.http.get<Briefing[]>(`/api/games/${id}/highcommand`)); }
   previewAircraft(id: string, body: { name: string; hull: string; modules: string[] }) { return firstValueFrom(this.http.post<AircraftDesign>(`/api/games/${id}/aircraft/preview`, body)); }
   saveAircraft(id: string, body: { name: string; hull: string; modules: string[] }) { return firstValueFrom(this.http.post<{ design: AircraftDesign; state: GameState }>(`/api/games/${id}/aircraft`, body)); }
@@ -49,7 +49,7 @@ export class ApiService {
   askAdviser(id: string, message: string, provider: string) { return firstValueFrom(this.http.post<{ state: GameState }>(`/api/games/${id}/advisor`, { message, provider })); }
   adviserOrder(id: string, oid: string, verb: 'do' | 'cancel') { return firstValueFrom(this.http.post<{ result: string; queue: string | null; state: GameState }>(`/api/games/${id}/advisor/orders/${oid}/${verb}`, {})); }
   clearAdviser(id: string) { return firstValueFrom(this.http.delete<{ state: GameState }>(`/api/games/${id}/advisor`)); }
-  catalogue() { return firstValueFrom(this.http.get<Catalogue>('/api/navy/catalogue')); }
+  catalogue(era = 'modern') { return firstValueFrom(this.http.get<Catalogue>(`/api/navy/catalogue?era=${era}`)); }
   previewDesign(id: string, body: { name: string; hull: string; modules: string[] }) { return firstValueFrom(this.http.post<ShipDesign>(`/api/games/${id}/designs/preview`, body)); }
   saveDesign(id: string, body: { name: string; hull: string; modules: string[] }) { return firstValueFrom(this.http.post<{ design: ShipDesign; state: GameState }>(`/api/games/${id}/designs`, body)); }
   deleteDesign(id: string, designId: string) { return firstValueFrom(this.http.delete<{ state: GameState }>(`/api/games/${id}/designs/${designId}`)); }

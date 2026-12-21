@@ -1,4 +1,6 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, effect, inject, input, output, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import { MapMover, MapRoad, MapTown, drawTraffic } from './traffic';
+import { AIRPORTS, project } from './geo';
 import { MapData } from '../models';
 
 export interface MapMarker {
@@ -19,6 +21,8 @@ export interface MapIcon { x: number; y: number; glyph: string; }
 /** Economic hubs, ports and airbases drawn over the map. */
 export interface MapHub { x: number; y: number; kind: 'hub' | 'port' | 'airbase' | 'industry'; size: number; label: string; mine: boolean; }
 export interface MapFlow { x1: number; y1: number; x2: number; y2: number; color: string; width: number; }
+/** A military base on foreign soil. */
+export interface MapBase { x: number; y: number; color: string; label: string; kind: string; mine: boolean; }
 export interface MapChoke { id: string; x: number; y: number; name: string; status: 'open' | 'contested' | 'closed'; }
 
 interface View { k: number; tx: number; ty: number; }
@@ -43,8 +47,12 @@ const AFFIL_FILL = { friend: '#80b4e8', hostile: '#ec8b82', neutral: '#9ed49e' }
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <canvas #base class="layer"></canvas>
+    <canvas #traffic class="layer passive"></canvas>
     <canvas #over class="layer" [class.targeting]="targeting()"></canvas>
     <div class="zoom">
+      @if (movers().length) {
+        <button type="button" class="traffic" [class.on]="trafficOn()" (click)="toggleTraffic()" [title]="trafficOn() ? 'Hide air and sea traffic' : 'Show air and sea traffic'">✈</button>
+      }
       <button type="button" (click)="zoomBy(1.6)" title="Zoom in">+</button>
       <button type="button" (click)="zoomBy(1 / 1.6)" title="Zoom out">−</button>
       <button type="button" (click)="reset()" title="Reset view">⌂</button>
@@ -59,6 +67,8 @@ const AFFIL_FILL = { friend: '#80b4e8', hostile: '#ec8b82', neutral: '#9ed49e' }
     .zoom button { width: 32px; height: 32px; border-radius: 6px; border: 1px solid #33415c; background: #1b263b; color: #e0e1dd;
       font-size: 18px; cursor: pointer; }
     .zoom button:hover { background: #26344f; }
+    .zoom button.traffic { font-size: 14px; opacity: 0.55; } .zoom button.traffic.on { opacity: 1; color: #f4e7c5; }
+    .layer.passive { pointer-events: none; }
   `,
 })
 export class WorldMapComponent implements AfterViewInit, OnDestroy {
@@ -80,6 +90,12 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
   readonly icons = input<MapIcon[]>([]);
   readonly hubs = input<MapHub[]>([]);
   readonly chokes = input<MapChoke[]>([]);
+  /** Towns beyond the map file's cities, roads and rail lines (base layer), and moving planes and ships (own layer). */
+  readonly bases = input<MapBase[]>([]);
+  readonly towns = input<MapTown[]>([]);
+  readonly roads = input<MapRoad[]>([]);
+  readonly movers = input<MapMover[]>([]);
+  readonly trafficOn = signal(localStorage.getItem('wl-traffic') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   readonly targeting = input(false);
 
   readonly provinceClick = output<string>();
@@ -93,6 +109,9 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly baseRef = viewChild.required<ElementRef<HTMLCanvasElement>>('base');
   private readonly overRef = viewChild.required<ElementRef<HTMLCanvasElement>>('over');
+  private readonly trafficRef = viewChild.required<ElementRef<HTMLCanvasElement>>('traffic');
+  private trafficFrame = 0;
+  private trafficLast = 0;
 
   private view: View = { k: 1, tx: 0, ty: 0 };
   private target: View = { k: 1, tx: 0, ty: 0 };
@@ -125,9 +144,11 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
       this.invalidate();
     });
     // Anything drawn on the base layer.
-    effect(() => { this.fills(); this.patterns(); this.labels(); this.patternCache.clear(); this.invalidate(); });
+    effect(() => { this.fills(); this.patterns(); this.labels(); this.towns(); this.roads(); this.patternCache.clear(); this.invalidate(); });
+    // Traffic runs on its own canvas and clock.
+    effect(() => { const on = this.trafficOn() && this.movers().length > 0; untracked(() => (on ? this.startTraffic() : this.stopTraffic())); });
     // Overlay-only inputs.
-    effect(() => { this.selectedProvince(); this.highlightNation(); this.markers(); this.routes(); this.pins(); this.battles(); this.fronts(); this.attacks(); this.flows(); this.chokes(); this.ships(); this.sites(); this.icons(); this.hubs(); this.request(); });
+    effect(() => { this.selectedProvince(); this.highlightNation(); this.markers(); this.routes(); this.pins(); this.battles(); this.fronts(); this.attacks(); this.flows(); this.chokes(); this.bases(); this.ships(); this.sites(); this.icons(); this.hubs(); this.request(); });
   }
 
   ngAfterViewInit() {
@@ -135,7 +156,7 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
       const r = this.host.nativeElement.getBoundingClientRect();
       this.dpr = Math.min(2, window.devicePixelRatio || 1);
       this.w = r.width; this.h = r.height;
-      for (const c of [this.baseRef().nativeElement, this.overRef().nativeElement, this.cache]) {
+      for (const c of [this.baseRef().nativeElement, this.overRef().nativeElement, this.trafficRef().nativeElement, this.cache]) {
         c.width = Math.max(1, Math.round(r.width * this.dpr));
         c.height = Math.max(1, Math.round(r.height * this.dpr));
       }
@@ -162,11 +183,45 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy() {
     this.resize?.disconnect();
     cancelAnimationFrame(this.frame);
+    this.stopTraffic();
     clearTimeout(this.settleTimer);
     this.listeners.forEach(off => off());
   }
 
   // ------------------------------------------------------------------ public view controls
+
+  toggleTraffic() {
+    this.trafficOn.update(v => !v);
+    localStorage.setItem('wl-traffic', this.trafficOn() ? 'on' : 'off');
+  }
+
+  private startTraffic() {
+    if (this.trafficFrame) return;
+    this.zone.runOutsideAngular(() => {
+      const tick = (t: number) => {
+        this.trafficFrame = requestAnimationFrame(tick);
+        if (t - this.trafficLast < 33) return; // about 30 frames a second is plenty
+        this.trafficLast = t;
+        this.renderTraffic(t);
+      };
+      this.trafficFrame = requestAnimationFrame(tick);
+    });
+  }
+  private stopTraffic() {
+    cancelAnimationFrame(this.trafficFrame);
+    this.trafficFrame = 0;
+    const c = this.trafficRef?.()?.nativeElement;
+    c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
+  }
+  private renderTraffic(now: number) {
+    if (!this.w) return;
+    const ctx = this.trafficRef().nativeElement.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const { u } = this.fit();
+    drawTraffic(ctx, this.movers(), now, (x, y) => this.toScreen(x, y), this.w, this.h, this.view.k * u);
+  }
 
   zoomBy(f: number) { this.zoomAt(f, this.data().width / 2, this.data().height / 2); }
   reset() { this.target = { k: 1, tx: 0, ty: 0 }; this.animate(); }
@@ -326,8 +381,58 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
       for (const p of d.provinces) if (p.x >= win[0] && p.x <= win[2] && p.y >= win[1] && p.y <= win[3]) ctx.fillText(p.n, p.x, p.y);
     }
 
-    // Cities (fixed screen size).
+    // Roads and railways, under the cities. Motorways and rail appear first; local roads only up close.
     const z = v.k * u;
+    if (z >= 1.25 && this.roads().length) {
+      ctx.lineCap = 'round';
+      const inWin = (r: MapRoad) => Math.max(r.x1, r.x2) >= win[0] && Math.min(r.x1, r.x2) <= win[2] && Math.max(r.y1, r.y2) >= win[1] && Math.min(r.y1, r.y2) <= win[3];
+      const stroke = (pred: (r: MapRoad) => boolean, style: string, width: number, dash: number[] = []) => {
+        ctx.beginPath();
+        for (const r of this.roads()) if (pred(r) && inWin(r)) { ctx.moveTo(r.x1, r.y1); ctx.lineTo(r.x2, r.y2); }
+        ctx.setLineDash(dash.map(x => x * px)); ctx.strokeStyle = style; ctx.lineWidth = width * px; ctx.stroke();
+      };
+      const fade = Math.min(1, (z - 1.25) / 0.8);
+      if (z >= 2.6) stroke(r => r.kind === 'road' && !r.cut, `rgba(230, 214, 180, ${0.32 * fade})`, 0.9);
+      stroke(r => r.kind === 'rail' && !r.cut, `rgba(20, 22, 30, ${0.55 * fade})`, 2.1);
+      stroke(r => r.kind === 'rail' && !r.cut, `rgba(235, 235, 235, ${0.6 * fade})`, 1.1, [3, 3]);
+      stroke(r => r.kind === 'motorway' && !r.cut, `rgba(25, 20, 10, ${0.45 * fade})`, 2.6);
+      stroke(r => r.kind === 'motorway' && !r.cut, `rgba(240, 196, 110, ${0.75 * fade})`, 1.4);
+      // Lines through occupied ground are cut: red and broken.
+      stroke(r => r.cut && (r.kind !== 'road' || z >= 2.6), `rgba(220, 90, 80, ${0.7 * fade})`, 1.4, [2, 4]);
+      ctx.setLineDash([]);
+    }
+
+    // Airports, up close.
+    if (z >= 3 && this.towns().length) {
+      ctx.font = '9px system-ui, sans-serif'; ctx.textAlign = 'center';
+      for (const [, lon, lat] of AIRPORTS) {
+        const [x, y] = project(lon, lat);
+        if (x < win[0] || x > win[2] || y < win[1] || y > win[3]) continue;
+        ctx.save(); ctx.translate(x, y); ctx.scale(px, px);
+        ctx.beginPath(); ctx.arc(7, 7, 5.5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(20, 32, 52, 0.85)'; ctx.fill();
+        ctx.fillStyle = 'rgba(235, 240, 250, 0.95)'; ctx.fillText('\u2708', 7, 10.2);
+        ctx.restore();
+      }
+    }
+
+    // Towns, after the major cities appear.
+    if (z >= 2.2) {
+      ctx.font = '8.5px Georgia, serif';
+      ctx.textAlign = 'left';
+      for (const t of this.towns()) {
+        if ((t.tier === 3 && z < 3.4) || t.x < win[0] || t.x > win[2] || t.y < win[1] || t.y > win[3]) continue;
+        ctx.save(); ctx.translate(t.x, t.y); ctx.scale(px, px);
+        ctx.beginPath(); ctx.arc(0, 0, t.tier === 2 ? 2.2 : 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 0.7; ctx.stroke();
+        if (z >= (t.tier === 2 ? 2.6 : 4.2)) {
+          ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.strokeText(t.n, 4.5, 3);
+          ctx.fillStyle = 'rgba(255,255,255,0.68)'; ctx.fillText(t.n, 4.5, 3);
+        }
+        ctx.restore();
+      }
+    }
+
+    // Cities (fixed screen size).
     const cities = (d.cities ?? []).filter(c => z >= 1.6 || (z >= 0.7 && c.cap));
     const names = z >= 1.1;
     for (const c of cities) {
@@ -577,6 +682,30 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
     for (const m of this.visibleMarkers()) {
       const s = this.unitScreen(m);
       drawUnit(ctx, s.x, s.y, UNIT_SCALE, m);
+    }
+    // Foreign military bases: a small shield in the owner's colour.
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    {
+      const w = this.host.nativeElement.clientWidth, h = this.host.nativeElement.clientHeight;
+      const zoom = this.view.k * this.fit().u;
+      for (const b of this.bases()) {
+        const s = this.toScreen(b.x, b.y);
+        if (s.x < -20 || s.y < -20 || s.x > w + 20 || s.y > h + 20) continue;
+        const r = zoom >= 1.5 ? 7 : 5.5;
+        ctx.save(); ctx.translate(s.x + 9, s.y - 8);
+        ctx.beginPath(); ctx.moveTo(-r, -r); ctx.lineTo(r, -r); ctx.lineTo(r, r * 0.2); ctx.quadraticCurveTo(r * 0.6, r * 1.05, 0, r * 1.35);
+        ctx.quadraticCurveTo(-r * 0.6, r * 1.05, -r, r * 0.2); ctx.closePath();
+        ctx.fillStyle = b.color; ctx.fill();
+        ctx.lineWidth = b.mine ? 2 : 1.2; ctx.strokeStyle = b.mine ? '#f4e7c5' : 'rgba(255,255,255,0.85)'; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.font = `700 ${r * 1.15}px system-ui, sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(b.kind === 'naval' ? '\u2693' : b.kind === 'air' ? '\u2708' : '\u2605', 0, r * 0.45);
+        if (zoom >= 1.5) {
+          ctx.font = '600 9.5px system-ui, sans-serif'; ctx.textAlign = 'left';
+          ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(b.label, r + 3, 3);
+          ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillText(b.label, r + 3, 3);
+        }
+        ctx.restore();
+      }
     }
   }
 

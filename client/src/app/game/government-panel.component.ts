@@ -13,7 +13,7 @@ const CIVIL = ['head_of_state', 'head_of_government', 'foreign', 'finance', 'def
     <div class="person" [class.open]="open()" (click)="open.set(!open())">
       <div class="badge" [style.background]="'hsl(' + c().hue + ', 35%, 32%)'">{{ initials() }}</div>
       <div class="info">
-        <div class="name">{{ c().name }} <span class="age">{{ c().age }}</span></div>
+        <div class="name">{{ c().name }} <span class="age">{{ c().age }}</span>@if (isYou()) { <span class="you">You</span> }</div>
         <div class="title">{{ c().title }}{{ armyName() ? ' \u00b7 ' + armyName() : '' }}</div>
         <div class="traits">@for (t of c().traits; track t) { <span>{{ t }}</span> }</div>
         <div class="bars">
@@ -40,6 +40,7 @@ const CIVIL = ['head_of_state', 'head_of_government', 'foreign', 'finance', 'def
     .person.open { border-color: #d9b45b; }
     .badge { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 700 14px Georgia, serif; color: #f4e7c5; border: 2px solid rgba(244,231,197,0.4); }
     .info { flex: 1; min-width: 0; }
+    .you { margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 8px; background: #d9b45b; color: #1a2236; font-weight: 700; }
     .name { font-weight: 600; font-size: 14px; } .age { color: #7d889e; font-weight: 400; font-size: 12px; }
     .title { font-size: 12px; color: #9aa6bd; }
     .traits { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
@@ -63,9 +64,10 @@ export class PersonComponent {
     const c = this.c(), g = this.store.game();
     if (!g || !c.alive || !c.active) return false;
     const me = this.store.player();
-    return !(c.nation === g.playerNation && (c.name === me?.leader || c.role === 'head_of_government'));
+    return !(c.nation === g.playerNation && (c.id === g.playerCharacterId || c.name === me?.leader));
   });
   readonly c = input.required<Character>();
+  readonly isYou = computed(() => !!this.store.game()?.playerCharacterId && this.store.game()?.playerCharacterId === this.c().id);
   readonly open = signal(false);
   readonly initials = computed(() => this.c().name.split(' ').map(p => p[0]).slice(0, 2).join(''));
   readonly memories = computed(() => [...this.c().memories].reverse());
@@ -83,7 +85,7 @@ export class PersonComponent {
         <wl-flag [svg]="n.flag" [alt]="n.name + ' flag'" style="--flag-w: 54px" />
         <div>
           <h2>{{ n.name }}</h2>
-          <p class="gov">{{ n.government }}</p>
+          <p class="gov">{{ (n.government || "").replaceAll("_", " ") }}</p>
             <button type="button" class="tiny" (click)="store.redesignFlag(n.code)" title="Ask the AI to design a new flag in the background">Redesign flag</button>
         </div>
       </div>
@@ -91,15 +93,57 @@ export class PersonComponent {
         <button type="button" class="tiny" (click)="store.selectedNation.set(store.game()!.playerNation)">Show my government</button>
       }
 
+      @if (k(); as k) {
+        <p class="inst">{{ k.parliament ? (k.legislature || 'Parliament') + ' sits' : k.legislature ? k.legislature + ' (no parties)' : 'No legislature' }} · {{ k.elections ? 'elections held' : 'no elections' }}</p>
+      }
+
       <h3>Government</h3>
       @for (c of civil(); track c.id) {
         <div class="row">
           <wl-person [c]="c" />
+          @if (officeOf(c.role); as o) { <p class="portfolio">{{ portfolioLabel(o.portfolio) }}: {{ portfolioEffect(o.portfolio) }}</p> }
           @if (mine() && c.role !== 'head_of_state' && c.role !== 'opposition') {
             <div class="acts">
               <button type="button" class="tiny" (click)="replace(c)" title="Dismiss and appoint a successor">Replace</button>
+              @if (officeOf(c.role); as o) { <button type="button" class="tiny" (click)="removeOffice(o.title)">Abolish office</button> }
             </div>
           }
+        </div>
+      }
+      @for (o of vacant(); track o.id) { <p class="muted small">{{ o.title }}: vacant, filled next month.</p> }
+
+      @if (mine()) {
+        <h3>Create a position</h3>
+        <div class="regime">
+          <input type="text" placeholder="Title, e.g. Minister of Propaganda" [value]="newTitle()" (input)="newTitle.set($any($event.target).value)" />
+          <select [value]="newPortfolio()" (change)="newPortfolio.set($any($event.target).value)" title="What the office does">
+            <option value="">Portfolio: guess from title</option>
+            @for (p of portfolios; track p.id) { <option [value]="p.id">{{ p.label }}</option> }
+          </select>
+        </div>
+        <p class="hint">{{ newPortfolio() ? portfolioEffect(newPortfolio()) : 'Picked from the title\'s words, or Special (the game master decides).' }} Each office costs a little each month, and more than four start to weigh on stability.</p>
+        <button type="button" class="tiny" [disabled]="!newTitle().trim() || createdCount() >= 8" (click)="createOffice()">Create office ({{ createdCount() }}/8)</button>
+      }
+
+      @if (mine() && k(); as k) {
+        <h3>Reshape the state</h3>
+        <div class="btns">
+          @if (k.parliament) { <button type="button" class="tiny" (click)="inst('parliament=off', 'Dissolve ' + (k.legislature || 'parliament') + '? Approval and stability will fall.')">Dissolve {{ k.legislature || 'parliament' }}</button> }
+          @else { <button type="button" class="tiny" (click)="inst('parliament=on')">Recall a parliament</button> }
+          @if (k.elections) { <button type="button" class="tiny" (click)="inst('elections=off', 'Suspend elections?')">Suspend elections</button> }
+          @else { <button type="button" class="tiny" (click)="inst('elections=on')">Restore elections</button> }
+          @for (o of offices; track o.id) {
+            @if (k.abolished.includes(o.id)) { <button type="button" class="tiny" (click)="inst('restore=' + o.id)">Restore {{ o.label }}</button> }
+            @else if (o.id !== 'opposition') { <button type="button" class="tiny" (click)="inst('abolish=' + o.id, 'Abolish the office of ' + o.label + '? Its holder leaves office.')">Abolish {{ o.label }}</button> }
+          }
+        </div>
+        <div class="regime">
+          <input type="text" placeholder="New form of government, e.g. Absolute monarchy" [value]="regime()" (input)="regime.set($any($event.target).value)" />
+          <button type="button" class="tiny" [disabled]="!regime().trim()" (click)="changeRegime()">Proclaim</button>
+        </div>
+        <div class="regime">
+          <input type="text" [placeholder]="'Your title (now ' + myTitle() + ')'" [value]="title()" (input)="title.set($any($event.target).value)" />
+          <button type="button" class="tiny" [disabled]="!title().trim()" (click)="retitle()">Take title</button>
         </div>
       }
 
@@ -131,6 +175,11 @@ export class PersonComponent {
     .tiny { font-size: 11px; padding: 3px 9px !important; }
     .promote { margin-bottom: 8px; }
     .fallen { font-size: 12px; color: #9aa6bd; padding-left: 16px; }
+    .inst { margin: 0 0 4px; font-size: 12px; color: #b8c0d0; }
+    .btns { display: flex; flex-wrap: wrap; gap: 5px; }
+    .regime { display: flex; gap: 6px; margin-top: 6px; } .regime input { flex: 1; min-width: 0; } .regime select { max-width: 45%; }
+    .portfolio { margin: -4px 0 2px 4px; font-size: 11px; color: #d9b45b; }
+    .hint { font-size: 11px; color: #7d889e; margin: 4px 0 6px; } .muted.small { font-size: 12px; color: #7d889e; margin: 2px 0; }
   `,
 })
 export class GovernmentPanelComponent {
@@ -143,8 +192,64 @@ export class GovernmentPanelComponent {
     return g && c ? g.nations[c] ?? null : null;
   });
   readonly mine = computed(() => this.nation()?.code === this.store.game()?.playerNation);
+  /** Modern institutions (1400 realms keep their courts). */
+  readonly k = computed(() => this.store.medieval() ? null : this.nation()?.constitution ?? null);
+  readonly offices = [
+    { id: 'head_of_government', label: 'head of government' }, { id: 'foreign', label: 'foreign minister' }, { id: 'finance', label: 'finance minister' },
+    { id: 'defence', label: 'defence minister' }, { id: 'intelligence', label: 'intelligence chief' }, { id: 'opposition', label: 'opposition' },
+  ];
+  readonly regime = signal('');
+  readonly newTitle = signal('');
+  readonly newPortfolio = signal('');
+  readonly portfolios = [
+    { id: 'economy', label: 'Economy', effect: 'raises productivity, so growth' },
+    { id: 'revenue', label: 'Revenue', effect: 'collects more tax each month' },
+    { id: 'security', label: 'Internal security', effect: 'suppresses unrest and plots, at some cost to approval' },
+    { id: 'propaganda', label: 'Propaganda', effect: 'raises approval and war support' },
+    { id: 'welfare', label: 'Welfare', effect: 'raises stability (costs double)' },
+    { id: 'military', label: 'Military', effect: 'trains troops: better quality and manpower' },
+    { id: 'science', label: 'Science', effect: 'speeds research' },
+    { id: 'diplomacy', label: 'Diplomacy', effect: 'improves relations abroad' },
+    { id: 'special', label: 'Special', effect: 'no fixed effect; the game master decides what it does' },
+  ];
+  private readonly created = computed(() => this.nation()?.constitution?.offices ?? []);
+  readonly createdCount = computed(() => this.created().length);
+  officeOf(role: string) { return this.created().find(o => o.id === role) ?? null; }
+  portfolioLabel(id: string) { return this.portfolios.find(p => p.id === id)?.label ?? id; }
+  portfolioEffect(id: string) { return this.portfolios.find(p => p.id === id)?.effect ?? ''; }
+  readonly vacant = computed(() => this.created().filter(o => !this.everyone().some(c => c.role === o.id)));
+  createOffice() {
+    const t = this.newTitle().trim().replaceAll(';', ' ').replaceAll(',', ' ');
+    if (!t) return;
+    void this.store.command({ type: 'set_institutions', text: `create=${t}${this.newPortfolio() ? ':' + this.newPortfolio() : ''}` });
+    this.newTitle.set(''); this.newPortfolio.set('');
+  }
+  removeOffice(title: string) {
+    if (!confirm(`Abolish the office of ${title}? Its holder leaves government.`)) return;
+    void this.store.command({ type: 'set_institutions', text: `remove=${title}` });
+  }
+  readonly title = signal('');
+  readonly myTitle = computed(() => this.everyone().find(c => c.id === this.store.game()?.playerCharacterId)?.title ?? 'leader');
+  inst(text: string, ask?: string) {
+    if (ask && !confirm(ask)) return;
+    void this.store.command({ type: 'set_institutions', text });
+  }
+  changeRegime() {
+    const v = this.regime().trim();
+    if (!v || !confirm(`Proclaim ${v}? Parliament, elections and offices will change to match.`)) return;
+    void this.store.command({ type: 'set_government', text: v });
+    this.regime.set('');
+  }
+  retitle() {
+    const g = this.store.game(), v = this.title().trim();
+    const role = this.everyone().find(c => c.id === g?.playerCharacterId)?.role ?? 'head_of_state';
+    if (!v) return;
+    void this.store.command({ type: 'set_institutions', text: `title:${role}=${v}` });
+    this.title.set('');
+  }
   private readonly everyone = computed(() => this.nation() ? this.store.cast(this.nation()!.code) : []);
-  readonly civil = computed(() => this.everyone().filter(c => CIVIL.includes(c.role)).sort((a, b) => CIVIL.indexOf(a.role) - CIVIL.indexOf(b.role)));
+  private rank(role: string) { const i = CIVIL.indexOf(role); return i >= 0 ? i : CIVIL.length - 1.5; }
+  readonly civil = computed(() => this.everyone().filter(c => CIVIL.includes(c.role) || c.role.startsWith('office_')).sort((a, b) => this.rank(a.role) - this.rank(b.role)));
   readonly command = computed(() => this.everyone().filter(c => c.role === 'chief_of_staff' || c.role === 'admiral'));
   readonly generals = computed(() => this.everyone().filter(c => c.role === 'general').sort((a, b) => b.skill - a.skill));
   readonly fallen = computed(() => (this.store.game()?.characters ?? []).filter(c => c.nation === this.nation()?.code && (!c.alive || !c.active)).slice(-8).reverse());

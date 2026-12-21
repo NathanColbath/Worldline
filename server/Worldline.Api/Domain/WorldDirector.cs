@@ -6,18 +6,36 @@ namespace Worldline.Api.Domain;
 /// (elections, protests, coups, secession), and random events strike (disasters, booms, breakthroughs).
 /// Every change goes through <see cref="ActionApplier"/> so it obeys the same rules as AI actions.
 /// </summary>
-public static class WorldDirector
+public static partial class WorldDirector
 {
     public static void Run(GameState g, TurnReport report, Random rng, bool aiActive)
     {
         var ctx = new Ctx(g, report, rng, aiActive ? 0.55 : 1.0);
+        Engine.Phase = "Deals.ServiceLoans"; Deals.ServiceLoans(g, report);
+        Engine.Phase = "Deals.RunModifiers"; Deals.RunModifiers(g, report);
+        Engine.Phase = "Warfare.Upkeep"; Warfare.Upkeep(g, report);
+        Engine.Phase = "Concessions.Run"; Concessions.Run(g, report);
         DriftOpinions(ctx);
         Diplomacy(ctx);
         Wars(ctx);
         Militaries(ctx);
         Economies(ctx);
+        Engine.Phase = "WorldDirector.Ambitions"; Ambitions(ctx);
+        Life(ctx);
+        Engine.Phase = "Markets.AiRespond"; Markets.AiRespond(g, report, rng);
+        Engine.Phase = "WorldDirector.Strife"; RunStrife(ctx);
+        Engine.Phase = "WorldDirector.PlayerStrife"; PlayerStrife(ctx); OfferRestoration(ctx);
+        Engine.Phase = "Institutions.RunOffices"; Institutions.RunOffices(g, rng);
+        Engine.Phase = "Sanctions.Run"; Sanctions.Run(g, report, rng);
+        Engine.Phase = "Currency.Run"; Currency.Run(g, report, rng);
+        if (g.IsMedieval())
+        {
+            MedievalPolitics(ctx);
+            RandomEvents(ctx, aiActive ? 3 : 5, MedievalTemplates);
+            return;
+        }
         Politics(ctx);
-        RandomEvents(ctx, aiActive ? 2 : 4);
+        RandomEvents(ctx, aiActive ? 2 : 4, Templates);
     }
 
     private sealed class Ctx(GameState g, TurnReport report, Random rng, double activity)
@@ -48,15 +66,15 @@ public static class WorldDirector
             });
     }
 
-    private static IEnumerable<Nation> AiNations(GameState g) => g.Nations.Values.Where(n => n.Alive && n.Code != g.PlayerNation);
+    private static List<Nation> AiNations(GameState g) => g.Nations.Values.Where(n => n.Alive && n.Code != g.PlayerNation).ToList();
     private static string Cap(GameState g, Nation n) => n.CapitalProvince ?? g.ProvincesOf(n.Code).FirstOrDefault()?.Id ?? "";
 
     private static HashSet<string> Neighbours(GameState g, string code) =>
         g.ProvincesOf(code).SelectMany(p => p.Neighbors.Concat(p.SeaNeighbors))
-            .Select(id => g.Provinces[id].Owner).Where(c => c != code).ToHashSet();
+            .Select(id => g.Provinces[id].Owner).Where(c => c != code && c != "").ToHashSet();
 
     private static HashSet<string> LandNeighbours(GameState g, string code) =>
-        g.ProvincesOf(code).SelectMany(p => p.Neighbors).Select(id => g.Provinces[id].Owner).Where(c => c != code).ToHashSet();
+        g.ProvincesOf(code).SelectMany(p => p.Neighbors).Select(id => g.Provinces[id].Owner).Where(c => c != code && c != "").ToHashSet();
 
     private static double Power(GameState g, string code) =>
         g.ArmyStrength(code) * (g.Nations.TryGetValue(code, out var n) ? n.MilitaryQuality : 1) + (n?.Gdp ?? 0) * 0.02;
@@ -91,7 +109,7 @@ public static class WorldDirector
         {
             var nb = Neighbours(g, n.Code).ToList();
             if (nb.Count == 0) continue;
-            g.AddOpinion(n.Code, c.Pick(nb), c.Rng.Next(-4, 4));
+            g.AddOpinion(n.Code, c.Pick(nb), g.IsMedieval() ? c.Rng.Next(-7, 4) : c.Rng.Next(-4, 4));
         }
     }
 
@@ -115,7 +133,9 @@ public static class WorldDirector
                 {
                     Characters.Remember(g, Characters.Holder(g, a.Code, "foreign"), $"Negotiated a trade pact with {b.Name}.");
                     Characters.Remember(g, Characters.Holder(g, b.Code, "foreign"), $"Negotiated a trade pact with {a.Name}.");
-                    c.Event("economic", $"{a.Name} and {b.Name} sign trade pact",
+                    if (g.IsMedieval())
+                        c.Event("economic", $"{a.Name} and {b.Name} grant trading privileges", $"Merchants of {a.Name} and {b.Name} won safe conduct, warehouses and lower tolls in each other's ports and markets.", Cap(g, a), a.Code, b.Code);
+                    else c.Event("economic", $"{a.Name} and {b.Name} sign trade pact",
                         $"Negotiators from {a.Name} and {b.Name} agreed to cut tariffs and expand market access.", Cap(g, a), a.Code, b.Code);
                     c.Busy.Add(a.Code);
                 }
@@ -124,8 +144,8 @@ public static class WorldDirector
             {
                 if (c.Do(new WorldAction { Type = "form_alliance", Actor = a.Code, Target = b.Code }))
                 {
-                    c.Event("diplomatic", $"{a.Name}–{b.Name} defence pact",
-                        $"Wary of {g.Nations[rival].Name}, {a.Name} and {b.Name} pledged to defend each other.", Cap(g, a), a.Code, b.Code, rival);
+                    c.Event("diplomatic", g.IsMedieval() ? $"Alliance of {a.Name} and {b.Name}" : $"{a.Name}–{b.Name} defence pact",
+                        g.IsMedieval() ? $"Fearing {g.Nations[rival].Name}, the rulers of {a.Name} and {b.Name} swore on relics to stand together, and sealed it with hostages." : $"Wary of {g.Nations[rival].Name}, {a.Name} and {b.Name} pledged to defend each other.", Cap(g, a), a.Code, b.Code, rival);
                     c.Busy.Add(a.Code); c.Busy.Add(b.Code);
                 }
             }
@@ -135,7 +155,7 @@ public static class WorldDirector
                     c.Event("diplomatic", $"{a.Name} walks away from {b.Name} alliance",
                         $"Years of friction ended in a formal break as {a.Name} withdrew from its alliance with {b.Name}.", Cap(g, a), a.Code, b.Code);
             }
-            else if (op < -55 && !atWar && a.Gdp > 250 && !g.Treaties.Any(t => t.Type == "sanctions" && t.A == a.Code && t.B == b.Code) && c.Chance(0.03))
+            else if (op < -55 && !atWar && a.Gdp > 250 && !g.IsMedieval() && !g.Treaties.Any(t => t.Type == "sanctions" && t.A == a.Code && t.B == b.Code) && c.Chance(0.03))
             {
                 if (c.Do(new WorldAction { Type = "sanction", Actor = a.Code, Target = b.Code }))
                     c.Event("economic", $"{a.Name} sanctions {b.Name}",
@@ -160,7 +180,9 @@ public static class WorldDirector
             {
                 var gain = c.Rng.Next(4, 12);
                 g.AddOpinion(host.Code, guest.Code, gain);
-                c.Event("diplomatic", $"{host.Name} hosts {guest.Name} for state visit",
+                if (g.IsMedieval())
+                    c.Event("diplomatic", $"Envoys of {guest.Name} at the court of {host.Name}", $"Ambassadors of {guest.Name} were received with feasts and gifts at the court of {host.Name}. Relations warmed (+{gain}).", Cap(g, host), host.Code, guest.Code);
+                else c.Event("diplomatic", $"{host.Name} hosts {guest.Name} for state visit",
                     $"Leaders of {host.Name} and {guest.Name} met to discuss trade, security and investment. Relations warmed (+{gain}).",
                     Cap(g, host), host.Code, guest.Code);
             }
@@ -185,6 +207,7 @@ public static class WorldDirector
             var a = g.Nations[w.Attackers[0]]; var d = g.Nations[w.Defenders[0]];
             var exhausted = a.WarSupport < 22 || d.WarSupport < 22;
             if (age < 4 || !(Math.Abs(w.WarScore) > 45 || exhausted) || !c.Chance(0.25)) continue;
+            if (g.IsMedieval()) { MedievalPeace(c, w); continue; }
 
             var winner = w.WarScore >= 0 ? a : d;
             var loser = winner == a ? d : a;
@@ -199,6 +222,7 @@ public static class WorldDirector
             Characters.RememberAll(g, loser.Code, $"Lost the {w.Name} to {winner.Name}{(gains.Count > 0 ? ", ceding " + string.Join(", ", gains.Select(p => p.Name)) : "")}.", "head_of_state", "head_of_government", "foreign", "chief_of_staff");
         }
 
+        if (g.IsMedieval()) { MedievalWars(c); return; }
         // New wars: deep hatred + a clear military edge + a shared border. Rare by design.
         foreach (var n in AiNations(g).OrderBy(_ => c.Rng.Next()))
         {
@@ -240,15 +264,17 @@ public static class WorldDirector
             // In peacetime nations only arm while the military budget stays affordable.
             var affordable = n.LastBudget.Military < n.LastBudget.Revenue * 0.3;
             var p = atWar ? 0.45 : threatened && affordable ? 0.04 : 0.0;
+            // A medieval crown at war still cannot pay a host twice its income for long.
+            if (g.IsMedieval() && atWar && n.LastBudget.Military > n.LastBudget.Revenue * 1.6) p = 0.05;
             if (p == 0 || n.Manpower < 5 || n.Treasury < n.Gdp * 0.002 || !c.Chance(p)) continue;
             var army = g.ArmyStrength(n.Code);
-            var amount = Math.Round(Math.Min(n.Manpower * 0.1, Math.Max(10, army * (atWar ? 0.12 : 0.05))), 1);
-            if (amount < 2) continue;
+            var amount = Math.Round(Math.Min(n.Manpower * 0.1, Math.Max(g.IsMedieval() ? 1 : 10, army * (atWar ? 0.12 : 0.05))), 1);
+            if (amount < (g.IsMedieval() ? 0.5 : 2)) continue;
             var where = atWar
                 ? g.ProvincesOf(n.Code).Where(pr => pr.Controller == n.Code && pr.Neighbors.Any(id => g.Enemies(n.Code).Contains(g.Provinces[id].Controller))).Select(pr => pr.Id).FirstOrDefault()
                 : null;
-            if (c.Do(new WorldAction { Type = "recruit", Actor = n.Code, Province = where ?? Cap(g, n), Amount = amount }) && amount >= 30)
-                c.Event("military", $"{n.Name} mobilises {amount:0}k troops",
+            if (c.Do(new WorldAction { Type = "recruit", Actor = n.Code, Province = where ?? Cap(g, n), Amount = amount, Text = g.IsMedieval() ? MedievalUnit(n, c.Rng) : "" }) && amount >= (g.IsMedieval() ? 8 : 30))
+                c.Event("military", g.IsMedieval() ? $"{n.Name} musters {amount:0}k men" : $"{n.Name} mobilises {amount:0}k troops",
                     atWar ? $"{n.Name} called up reserves to reinforce its front lines." : $"Citing threats on its borders, {n.Name} expanded its armed forces.",
                     where ?? Cap(g, n), n.Code);
         }
@@ -260,11 +286,28 @@ public static class WorldDirector
         foreach (var n in AiNations(g))
         {
             var b = n.LastBudget;
-            if (b.Net < -n.Gdp / 12 * 0.02 && n.TaxRate < 0.4 && c.Chance(0.2))
+            if (b.Net < -n.Gdp / 12 * 0.02 && n.TaxRate < (g.IsMedieval() ? 0.25 : 0.4) && c.Chance(0.2))
                 c.Do(new WorldAction { Type = "set_tax", Actor = n.Code, Amount = n.TaxRate + 0.01 });
-            else if (n.Stability < 35 && n.TaxRate > 0.12 && c.Chance(0.2))
+            else if (n.Stability < 35 && n.TaxRate > (g.IsMedieval() ? 0.05 : 0.12) && c.Chance(0.2))
                 c.Do(new WorldAction { Type = "set_tax", Actor = n.Code, Amount = n.TaxRate - 0.01 });
 
+            if (g.IsMedieval() && !g.Enemies(n.Code).Any() && b.Military > b.Revenue * 0.45 && c.Chance(0.3))
+            {
+                // Peace: pay off the companies and send the host home.
+                if (n.Realm.LeviesRaised) MedievalRules.DismissLevies(g, n);
+                else
+                {
+                    var big = g.Armies.Where(a => a.Owner == n.Code).OrderByDescending(a => a.Strength).FirstOrDefault();
+                    if (big != null && big.Strength > 2)
+                    {
+                        var cut = Math.Round(big.Strength * 0.25, 1);
+                        big.Strength = Math.Round(big.Strength - cut, 1);
+                        n.Manpower = Math.Min(n.ManpowerCap * 1.5, n.Manpower + cut * 0.8);
+                    }
+                }
+            }
+            if (g.IsMedieval() && b.Net < 0 && n.CivilSpending > 0.055 && c.Chance(0.2))
+                c.Do(new WorldAction { Type = "set_spending", Actor = n.Code, Amount = Math.Round(n.CivilSpending - 0.005, 3) });
             if (n.Treasury > n.Gdp * 0.03 && c.Chance(0.25))
             {
                 var target = g.ProvincesOf(n.Code).Where(p => p.Controller == n.Code).OrderBy(p => p.Development + c.Rng.NextDouble() * 3).FirstOrDefault();
@@ -277,28 +320,23 @@ public static class WorldDirector
 
     // ------------------------------------------------------------------ domestic politics
 
-    private static bool Democratic(Nation n) =>
-        n.Government.Contains("republic", StringComparison.OrdinalIgnoreCase) && !n.Government.Contains("Authoritarian", StringComparison.OrdinalIgnoreCase)
-        || n.Government.Contains("Constitutional", StringComparison.OrdinalIgnoreCase)
-        || n.Government.Contains("Parliamentary", StringComparison.OrdinalIgnoreCase);
-
     private static void Politics(Ctx c)
     {
         var g = c.G;
-        foreach (var n in g.Nations.Values.Where(n => n.Alive))
+        foreach (var n in g.Nations.Values.Where(n => n.Alive).ToList())
         {
             var mine = n.Code == g.PlayerNation;
             var cap = Cap(g, n);
 
             // Elections on a four-year cycle, staggered per nation (the player's nation included).
-            if (Democratic(n) && !(mine && n.Politics.Parties.Count > 0) && (g.Turn + Math.Abs(n.Code.GetHashCode())) % 48 == 0)
+            if (Institutions.HasElections(n) && !(mine && n.Politics.Parties.Count > 0) && (g.Turn + Math.Abs(n.Code.GetHashCode())) % 48 == 0)
             {
                 var incumbentOdds = 0.25 + n.Stability / 140 + Math.Clamp(n.AnnualGrowth, -3, 4) / 20;
                 var newsworthy = mine || n.Gdp > 400 || Neighbours(g, g.PlayerNation).Contains(n.Code);
                 var office = n.Government.Contains("presidential", StringComparison.OrdinalIgnoreCase) ? "head_of_state" : "head_of_government";
                 var incumbent = Characters.Holder(g, n.Code, office);
                 var challenger = Characters.Holder(g, n.Code, "opposition");
-                if (c.Rng.NextDouble() < incumbentOdds)
+                if (c.Rng.NextDouble() < incumbentOdds || Player.Is(g, incumbent))
                 {
                     c.Do(new WorldAction { Type = "adjust_stability", Actor = n.Code, Amount = 3 });
                     Characters.Remember(g, incumbent, $"Won re-election in {g.DateLabel}, defeating {challenger?.Name ?? "the opposition"}.");
@@ -325,7 +363,7 @@ public static class WorldDirector
                 c.Event("social", $"Mass protests in {n.Name}", $"Tens of thousands marched in {g.Provinces[cap].Name} over living costs and government failures.", cap, n.Code);
             }
 
-            if (!mine && !Democratic(n) && n.Stability < 22 && c.Chance(0.05))
+            if (!mine && !Institutions.HasElections(n) && n.Stability < 22 && c.Chance(0.05))
             {
                 var ousted = Characters.Holder(g, n.Code, "head_of_state");
                 var plotter = Characters.Holder(g, n.Code, "chief_of_staff");
@@ -375,13 +413,13 @@ public static class WorldDirector
         new("political", 1, c => GeneralSpeaksOut(c)),
     ];
 
-    private static void RandomEvents(Ctx c, int count)
+    private static void RandomEvents(Ctx c, int count, EventTemplate[] templates)
     {
-        var total = Templates.Sum(t => t.Weight);
+        var total = templates.Sum(t => t.Weight);
         for (int i = 0, tries = 0; i < count && tries < count * 4; tries++)
         {
             var r = c.Rng.NextDouble() * total;
-            var t = Templates.First(x => (r -= x.Weight) <= 0);
+            var t = templates.First(x => (r -= x.Weight) <= 0);
             if (t.Fire(c)) i++;
         }
     }

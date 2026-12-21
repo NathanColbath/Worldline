@@ -1,15 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService, errorText } from '../api.service';
 import { GameStore } from '../game.store';
 import { ProviderSettings, SettingsView } from '../models';
 
-type Provider = 'claude' | 'deepseek';
+type Provider = 'claude' | 'deepseek' | 'venice';
 
 @Component({
   selector: 'wl-settings-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [FormsModule, DecimalPipe],
   template: `
     <div class="backdrop" (click)="closed.emit()"></div>
     <section class="dialog" role="dialog" aria-label="Settings">
@@ -18,7 +19,7 @@ type Provider = 'claude' | 'deepseek';
         <button type="button" class="x" (click)="closed.emit()" aria-label="Close">✕</button>
       </header>
       <p class="intro">
-        API keys are sent only to your local Worldline server, encrypted on disk with Windows data protection,
+        API keys are sent only to your local Worldline server, encrypted on disk with ASP.NET data protection,
         and never shown in full again. Tests list models only and cost nothing.
       </p>
 
@@ -35,11 +36,23 @@ type Provider = 'claude' | 'deepseek';
               <input type="password" autocomplete="off" spellcheck="false" [placeholder]="cfg(v, p.id).configured ? 'Enter a new key to replace it' : p.placeholder"
                      [ngModel]="keys[p.id]()" (ngModelChange)="keys[p.id].set($event)" />
             </label>
-            <label>Model
-              <select [ngModel]="models[p.id]() || cfg(v, p.id).model" (ngModelChange)="models[p.id].set($event)">
-                @for (m of cfg(v, p.id).models; track m) { <option [value]="m">{{ m }}</option> }
-              </select>
-            </label>
+            @if (p.id === 'venice') {
+              <label>Model <span class="sub">(blank = Venice's default; Test connection loads the list)</span>
+                <input type="text" list="venice-models" autocomplete="off" spellcheck="false" placeholder="Venice default"
+                       [ngModel]="models.venice() ?? v.venice.model" (ngModelChange)="models.venice.set($event)" />
+                <datalist id="venice-models">
+                  @for (m of v.venice.modelDetails; track m.id) {
+                    <option [value]="m.id">{{ m.name }}{{ m.isDefault ? ' · default' : '' }}{{ m.contextTokens ? ' · ' + (m.contextTokens / 1000 | number: '1.0-0') + 'k ctx' : '' }}{{ m.supportsSchema ? ' · structured output' : '' }}</option>
+                  }
+                </datalist>
+              </label>
+            } @else {
+              <label>Model
+                <select [ngModel]="models[p.id]() || cfg(v, p.id).model" (ngModelChange)="models[p.id].set($event)">
+                  @for (m of cfg(v, p.id).models; track m) { <option [value]="m">{{ m }}</option> }
+                </select>
+              </label>
+            }
             <div class="row">
               <button type="button" class="primary" [disabled]="busy()" (click)="save(p.id)">Save</button>
               <button type="button" [disabled]="busy() || !cfg(v, p.id).configured" (click)="test(p.id)">Test connection</button>
@@ -75,6 +88,7 @@ type Provider = 'claude' | 'deepseek';
     .danger:hover { border-color: #a04048 !important; color: #ff8a8a; }
     .result { font-size: 13px; margin: 10px 0 0; color: #8fd18a; } .result.bad { color: #ff9a8a; }
     .help { font-size: 12px; color: #7d889e; margin: 10px 0 0; }
+    .sub { color: #6f7a90; }
   `,
 })
 export class SettingsDialogComponent {
@@ -87,20 +101,27 @@ export class SettingsDialogComponent {
       help: 'Create a key at platform.claude.com under API keys. Opus 5.5 gives the richest turns; Haiku is cheapest.' },
     { id: 'deepseek' as Provider, name: 'DeepSeek', placeholder: 'sk-…',
       help: 'Create a key at platform.deepseek.com under API keys. deepseek-chat is faster; deepseek-reasoner thinks longer.' },
+    { id: 'venice' as Provider, name: 'Venice', placeholder: 'Venice API key',
+      help: 'Create a key at venice.ai under Settings → API. Pick a model marked "structured output" for the most reliable turns; others work but are parsed leniently.' },
   ];
 
   readonly view = signal<SettingsView | null>(null);
   readonly error = signal<string | null>(null);
   readonly busy = signal(false);
-  readonly keys = { claude: signal(''), deepseek: signal('') };
-  readonly models = { claude: signal(''), deepseek: signal('') };
-  readonly results = { claude: signal<{ ok: boolean; message: string } | null>(null), deepseek: signal<{ ok: boolean; message: string } | null>(null) };
+  readonly keys = { claude: signal(''), deepseek: signal(''), venice: signal('') };
+  /** For Venice, null = untouched and '' = use Venice's default model. */
+  readonly models = { claude: signal(''), deepseek: signal(''), venice: signal<string | null>(null) };
+  readonly results = {
+    claude: signal<{ ok: boolean; message: string } | null>(null),
+    deepseek: signal<{ ok: boolean; message: string } | null>(null),
+    venice: signal<{ ok: boolean; message: string } | null>(null),
+  };
 
   constructor() {
     this.api.settings().then(v => this.view.set(v)).catch(e => this.error.set(errorText(e)));
   }
 
-  cfg(v: SettingsView, id: Provider): ProviderSettings { return id === 'claude' ? v.claude : v.deepSeek; }
+  cfg(v: SettingsView, id: Provider): ProviderSettings { return id === 'claude' ? v.claude : id === 'venice' ? v.venice : v.deepSeek; }
   sourceText(source: string) {
     return source === 'environment' ? ' (from environment variable)' : source === 'config' ? ' (from user-secrets)' : ' saved';
   }
@@ -108,20 +129,26 @@ export class SettingsDialogComponent {
   async save(id: Provider) {
     const key = this.keys[id]().trim();
     const model = this.models[id]();
-    await this.run(id, id === 'claude'
-      ? { claudeKey: key || null, claudeModel: model || null }
-      : { deepSeekKey: key || null, deepSeekModel: model || null }, key ? 'Saved. Testing…' : 'Saved.');
+    const body = id === 'claude' ? { claudeKey: key || null, claudeModel: model || null }
+      : id === 'venice' ? { veniceKey: key || null, veniceModel: model === null ? null : model.trim() }
+      : { deepSeekKey: key || null, deepSeekModel: model || null };
+    await this.run(id, body, key ? 'Saved. Testing…' : 'Saved.');
+    if (id === 'venice') this.models.venice.set(null);
     this.keys[id].set('');
     if (key) await this.test(id);
   }
 
   async remove(id: Provider) {
-    await this.run(id, id === 'claude' ? { claudeKey: '' } : { deepSeekKey: '' }, 'Key removed.');
+    await this.run(id, id === 'claude' ? { claudeKey: '' } : id === 'venice' ? { veniceKey: '' } : { deepSeekKey: '' }, 'Key removed.');
   }
 
   async test(id: Provider) {
     this.busy.set(true);
-    try { this.results[id].set(await this.api.testProvider(id)); }
+    try {
+      this.results[id].set(await this.api.testProvider(id));
+      // A Venice test loads its live model list; refresh so the model suggestions appear.
+      if (id === 'venice') this.view.set(await this.api.settings());
+    }
     catch (e) { this.results[id].set({ ok: false, message: errorText(e) }); }
     finally { this.busy.set(false); }
   }

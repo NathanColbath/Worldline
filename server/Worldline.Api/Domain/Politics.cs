@@ -20,6 +20,8 @@ public sealed class DomesticPolitics
     public int NextElection { get; set; }
     public int LastProtest { get; set; } = -99;
     public List<double> ApprovalHistory { get; set; } = [];
+    /// <summary>Parties of a dissolved parliament, restored if it sits again.</summary>
+    public List<Party> Dissolved { get; set; } = [];
 }
 
 public static class Politics
@@ -65,7 +67,14 @@ public static class Politics
         {
             n.Politics.Approval = Math.Round(Math.Clamp(n.Stability * 0.8 + rng.Next(-8, 8), 20, 75), 1);
             n.Politics.NextElection = g.Turn + 6 + Math.Abs(n.Code.GetHashCode()) % 42;
-            if (!Democratic(n)) continue;
+            if (!Institutions.HasParliament(n)) continue;
+            SeedParties(n, rng);
+        }
+    }
+
+    public static void SeedParties(Nation n, Random rng)
+    {
+        {
             var count = n.Gdp > 300 ? 5 : 4;
             var picks = Ideologies.OrderBy(_ => rng.Next()).Take(count).OrderBy(i => Array.IndexOf(Ideologies, i)).ToList();
             var weights = picks.Select(_ => 0.5 + rng.NextDouble()).ToList();
@@ -97,7 +106,7 @@ public static class Politics
     /// <summary>Share of parliament that would vote for a policy (100 outside democracies).</summary>
     public static double Support(Nation n, string policy)
     {
-        if (n.Politics.Parties.Count == 0) return 100;
+        if (n.Politics.Parties.Count == 0 || !Institutions.HasParliament(n)) return 100;
         double yes = 0;
         foreach (var p in n.Politics.Parties)
         {
@@ -136,7 +145,7 @@ public static class Politics
                     });
             }
 
-            if (n.Code == g.PlayerNation && dp.Parties.Count > 0 && g.Turn >= dp.NextElection) Election(g, n, report, rng);
+            if (n.Code == g.PlayerNation && dp.Parties.Count > 0 && Institutions.HasElections(n) && g.Turn >= dp.NextElection) Election(g, n, report, rng);
         }
     }
 
@@ -170,7 +179,10 @@ public static class Politics
         FormGovernment(n, winner);
         var office = n.Government.Contains("presidential", StringComparison.OrdinalIgnoreCase) ? "head_of_state" : "head_of_government";
         var challenger = Characters.Holder(g, n.Code, "opposition");
-        var newLeader = Characters.Appoint(g, n, office, challenger?.Id, rng, $"won the {g.DateLabel} election for the {winner.Name}");
+        // The player cannot be voted out of the game: a named player stays on, at the head of an awkward new coalition.
+        var newLeader = Player.Is(g, Characters.Holder(g, n.Code, office))
+            ? Characters.Holder(g, n.Code, office)!
+            : Characters.Appoint(g, n, office, challenger?.Id, rng, $"won the {g.DateLabel} election for the {winner.Name}");
         Characters.Appoint(g, n, "opposition", null, rng, "leads the new opposition");
         // The new majority repeals what it hates.
         var repealed = n.Policies.Where(pol => dp.Parties.Where(p => p.InGovernment).Average(p => Stance(pol, p.Ideology)) < -0.4).ToList();

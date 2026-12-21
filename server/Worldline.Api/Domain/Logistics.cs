@@ -26,7 +26,7 @@ public static class Logistics
     public static double Capacity(Province p) => (30 + 12 * p.Development) * TerrainCap.GetValueOrDefault(p.Terrain, 1) * (1 + p.Depot * 0.35);
 
     private static bool Friendly(GameState g, string nation, string controller) =>
-        controller == nation || g.Allied(nation, controller) || g.HasTreaty("military_access", nation, controller);
+        controller == nation || g.Allied(nation, controller) || g.HasTreaty("military_access", nation, controller) || g.HasBase(nation, controller);
 
     /// <summary>Supply level per province for one nation.</summary>
     public static Dictionary<string, double> SupplyMap(GameState g, string nation)
@@ -53,6 +53,7 @@ public static class Logistics
                 if (p.Depot > 0) v = Math.Max(v, 4 + 3 * p.Depot);
             }
             else if (p.Owner == p.Controller && Friendly(g, nation, p.Controller)) v = 3; // host-nation support
+            if (g.BaseAt(nation, p.Id) is { } b && p.Controller == b.Host) v = Math.Max(v, b.Kind == "land" ? 8 : 6); // a base is a supply hub
             if (v > 0) Offer(p.Id, v * quality);
         }
         while (queue.TryDequeue(out var id, out var pri))

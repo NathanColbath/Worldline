@@ -1,3 +1,4 @@
+import { ForcesPanelComponent, ProvinceHoldingsComponent } from './forces.component';
 import { TradePanelComponent } from './trade-panel.component';
 import { PolicyPanelComponent } from './policy-panel.component';
 import { NavyPanelComponent } from './navy-panel.component';
@@ -6,7 +7,10 @@ import { IntelPanelComponent } from './intel-panel.component';
 import { WorldBodiesComponent } from './world-bodies.component';
 import { AirPanelComponent } from './air-panel.component';
 import { AirForcePanelComponent } from './airforce-panel.component';
+import { RealmPanelComponent } from './realm-panel.component';
 import { CommandPanelComponent } from './command-panel.component';
+import { OrderOfBattleComponent } from './order-of-battle.component';
+import { PressurePanelComponent } from './pressure-panel.component';
 import { LineChartComponent } from '../shared/line-chart.component';
 import { GOODS } from '../models';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
@@ -21,10 +25,10 @@ import { FlagComponent } from '../shared/flag.component';
 @Component({
   selector: 'wl-side-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DecimalPipe, PercentPipe, AdvisorPanelComponent, GovernmentPanelComponent, FlagComponent, TradePanelComponent, PolicyPanelComponent, NavyPanelComponent, LineChartComponent, ResearchPanelComponent, IntelPanelComponent, WorldBodiesComponent, AirPanelComponent, AirForcePanelComponent, CommandPanelComponent],
+  imports: [ForcesPanelComponent, ProvinceHoldingsComponent, RealmPanelComponent, FormsModule, DecimalPipe, PercentPipe, AdvisorPanelComponent, GovernmentPanelComponent, FlagComponent, TradePanelComponent, PolicyPanelComponent, NavyPanelComponent, LineChartComponent, ResearchPanelComponent, IntelPanelComponent, WorldBodiesComponent, AirPanelComponent, AirForcePanelComponent, CommandPanelComponent, OrderOfBattleComponent, PressurePanelComponent],
   template: `
     <nav class="tabs">
-      @for (t of tabs; track t.id) {
+      @for (t of visibleTabs(); track t.id) {
         <button type="button" [class.on]="store.tab() === t.id" (click)="store.tab.set(t.id)">{{ t.label }}</button>
       }
     </nav>
@@ -39,23 +43,24 @@ import { FlagComponent } from '../shared/flag.component';
           @case ('nation') {
             @if (store.player(); as n) {
               <div class="head"><wl-flag [svg]="n.flag" style="--flag-w: 36px" /><h2>{{ n.name }}</h2></div>
-              <p class="muted">{{ n.government }}{{ n.leader ? ' · ' + n.leader : '' }}</p>
+              <p class="muted">{{ gov(n.government) }}{{ n.leader ? ' · ' + n.leader : '' }}</p>
               <div class="stats">
-                <div><span>GDP</span><strong>{{ money(n.gdp) }}</strong><em [class.neg]="n.annualGrowth < 0">{{ n.annualGrowth >= 0 ? '+' : '' }}{{ n.annualGrowth | number: '1.1-1' }}%/yr</em></div>
+                <div><span>{{ m() ? 'Wealth' : 'GDP' }}</span><strong>{{ money(n.gdp) }}</strong><em [class.neg]="n.annualGrowth < 0">{{ n.annualGrowth >= 0 ? '+' : '' }}{{ n.annualGrowth | number: '1.1-1' }}%/yr</em></div>
                 <div><span>Population</span><strong>{{ pop(n.population) }}</strong></div>
                 <div><span>Treasury</span><strong>{{ money(n.treasury) }}</strong></div>
-                <div><span>Debt</span><strong>{{ money(n.debt) }}</strong><em>{{ n.debt / n.gdp | percent }} of GDP</em></div>
-                <div><span>Armed forces</span><strong>{{ troops(armySize()) }}</strong><em>quality {{ n.militaryQuality | number: '1.2-2' }}</em></div>
+                <div><span>Debt</span><strong>{{ money(n.debt) }}</strong><em>{{ n.debt / n.gdp | percent }} of {{ m() ? 'wealth' : 'GDP' }}</em></div>
+                <div><span>{{ m() ? 'Men under arms' : 'Armed forces' }}</span><strong>{{ troops(armySize()) }}</strong><em>quality {{ n.militaryQuality | number: '1.2-2' }}</em></div>
                 <div><span>Manpower</span><strong>{{ troops(n.manpower) }}</strong><em>of {{ troops(n.manpowerCap) }}</em></div>
               </div>
               <div class="bar"><label>Stability <b>{{ n.stability | number: '1.0-0' }}</b></label><div><i [style.width.%]="n.stability" [style.background]="barColor(n.stability)"></i></div></div>
               <div class="bar"><label>War support <b>{{ n.warSupport | number: '1.0-0' }}</b></label><div><i [style.width.%]="n.warSupport" style="background:#b78b4a"></i></div></div>
+              @if (m()) { <wl-realm-panel /> }
 
               <h3>Monthly budget</h3>
               <table class="budget">
                 <tr><td>Tax revenue</td><td>{{ money(n.lastBudget.revenue) }}</td></tr>
                 <tr><td>Trade income</td><td>{{ money(n.lastBudget.trade) }}</td></tr>
-                <tr><td>Civil spending</td><td class="neg">{{ money(-n.lastBudget.civil) }}</td></tr>
+                <tr><td>{{ m() ? 'Court and administration' : 'Civil spending' }}</td><td class="neg">{{ money(-n.lastBudget.civil) }}</td></tr>
                 <tr><td>Military upkeep</td><td class="neg">{{ money(-n.lastBudget.military) }}</td></tr>
                 <tr><td>Debt interest</td><td class="neg">{{ money(-n.lastBudget.interest) }}</td></tr>
                 <tr><td>Investment</td><td class="neg">{{ money(-n.lastBudget.investment) }}</td></tr>
@@ -65,15 +70,89 @@ import { FlagComponent } from '../shared/flag.component';
               </table>
 
               <h3>Policy</h3>
-              <label class="slider">Taxes {{ tax() | percent: '1.0-0' }} of GDP
-                <input type="range" min="0.05" max="0.6" step="0.01" [ngModel]="tax()" (ngModelChange)="tax.set($event)" (change)="setTax()" />
+              <label class="slider">Taxes {{ tax() | percent: '1.0-0' }} of {{ m() ? 'wealth' : 'GDP' }}
+                <input type="range" min="0.03" [max]="m() ? 0.3 : 0.6" step="0.01" [ngModel]="tax()" (ngModelChange)="tax.set($event)" (change)="setTax()" />
               </label>
-              <label class="slider">Civil spending {{ spend() | percent: '1.0-0' }} of GDP
+              <label class="slider">{{ m() ? 'Court spending' : 'Civil spending' }} {{ spend() | percent: '1.0-0' }} of {{ m() ? 'wealth' : 'GDP' }}
                 <input type="range" min="0.05" max="0.5" step="0.01" [ngModel]="spend()" (ngModelChange)="spend.set($event)" (change)="setSpend()" />
               </label>
-              <p class="muted small">Higher taxes fill the treasury but cost stability and growth. Spending buys stability.</p>
+              <p class="muted small">{{ m() ? 'Heavy taxes fill the coffers but anger the nobles and towns. A lavish court buys loyalty.' : 'Higher taxes fill the treasury but cost stability and growth. Spending buys stability.' }}</p>
 
-              @if (n.goals) { <h3>National goals</h3><p class="goals">{{ n.goals }}</p> }
+              @if (n.goals) { <h3>{{ m() ? 'Ambitions' : 'National goals' }}</h3><p class="goals">{{ n.goals }}</p> }
+
+              @if (myLoans().length) {
+                <h3>Loans</h3>
+                @for (l of myLoans(); track l.id) {
+                  <div class="row-line"><span>{{ l.borrower === g.playerNation ? 'Owe ' + store.nationName(l.lender) : store.nationName(l.borrower) + ' owes you' }}</span>
+                    <b [class.neg]="l.borrower === g.playerNation">{{ l.borrower === g.playerNation ? '-' : '+' }}{{ money(l.instalment) }}/mo</b></div>
+                  <p class="muted small">{{ money(l.principal) }} at {{ l.rate | percent: '1.0-1' }} · {{ l.monthsLeft }} of {{ l.months }} months left</p>
+                }
+              }
+              @if (myEffects().length) {
+                <h3>Ongoing effects</h3>
+                @for (e of myEffects(); track $index) {
+                  <div class="row-line"><span>{{ e.reason || e.stat }}</span><b [class.neg]="e.sign < 0">{{ e.label }}</b></div>
+                  <p class="muted small">{{ e.monthsLeft }} months left</p>
+                }
+              }
+              @if (g.commitments?.length) {
+                <h3>Promises in force</h3>
+                @for (c of g.commitments; track c.turn + c.summary) {
+                  <p class="small"><b>{{ store.nationName(c.nation) }}:</b> {{ c.summary }} <span class="muted">({{ c.until - g.turn }} months left)</span></p>
+                }
+              }
+
+              <h3>Grand schemes</h3>
+              @for (s of mySchemes(); track s.id) {
+                <div class="scheme">
+                  <div class="scheme-head"><strong>{{ s.name }}</strong><em>{{ kindLabel(s.kind) }}</em>
+                    @if (s.status === 'building') { <button type="button" class="tiny-link" (click)="cancelScheme(s.name)">abandon</button> }
+                  </div>
+                  <div class="bar thin"><div><i [style.width.%]="100 * (s.months - s.monthsLeft) / s.months" style="background:#8a7bd6"></i></div></div>
+                  <p class="muted small">{{ s.status === 'building' ? s.monthsLeft + ' of ' + s.months + ' months left · ' + money(s.cost / s.months) + '/month' : s.status === 'done' ? 'Complete' : 'Abandoned' }}</p>
+                </div>
+              } @empty { <p class="muted small">{{ m() ? 'No great works under way. Dream big: a cathedral, a canal, an order of knights, an alchemists\' tower.' : 'No grand schemes under way. Dream big: a moon base, a wonder weapon, a mega-canal, a national AI.' }}</p> }
+              <div class="scheme-form">
+                <input type="text" [placeholder]="m() ? 'e.g. The Great Cathedral of Lisbon' : 'e.g. Operation Starfall moon base'" [ngModel]="schemeName()" (ngModelChange)="schemeName.set($event)" />
+                <div class="row">
+                  <select [ngModel]="schemeKind()" (ngModelChange)="schemeKind.set($event)" title="What it gives you when it is finished">
+                    @for (k of schemeKinds; track k.id) { <option [value]="k.id">{{ k.label }}</option> }
+                  </select>
+                  <select [ngModel]="schemeSize()" (ngModelChange)="schemeSize.set(+$event)" title="Total cost, billed monthly until complete">
+                    @for (z of schemeSizes; track z.share) { <option [value]="z.share">{{ z.label }} · {{ money(n.gdp * z.share) }}</option> }
+                  </select>
+                  <button type="button" [disabled]="!schemeName().trim()" (click)="startScheme(n.gdp)">Begin</button>
+                </div>
+                <p class="muted small">Bigger schemes take longer and pay off more. Any wilder details can go in your written orders.</p>
+              </div>
+
+              @if (home(); as h) {
+                <h3>{{ m() ? 'Your realm' : 'The home front' }}</h3>
+                <div class="aim strife home" [class.danger]="h.s.stage === 'crisis' || h.s.stage === 'civil_war'">
+                  <span><b>{{ h.s.stage === 'calm' ? (m() ? 'Quiet' : 'Calm') : stageLabel(h.s.stage) }}</b>{{ h.s.movement ? ' · ' + h.s.movement : '' }}{{ h.s.cause ? ' · over ' + h.s.cause : '' }}</span>
+                  <div class="bar thin"><div><i [style.width.%]="h.s.level" [style.background]="h.s.level >= 75 ? '#c0504d' : '#c0804d'"></i></div></div>
+                  <span class="muted small">Pressure {{ h.s.level | number: '1.0-0' }} / 100 · {{ m() ? 'loyalty of your captains' : 'loyalty of the military' }} {{ h.loyalty | number: '1.0-0' }}{{ h.loyalty < 45 ? ' (dangerously low)' : '' }}</span>
+                  <span class="muted small">{{ homeHint(h.s.stage) }}</span>
+                </div>
+              }
+              @if (worldAims().length) {
+                <h3>{{ m() ? 'Designs of other realms' : 'What the world is plotting' }}</h3>
+                @for (x of worldAims(); track x.code) {
+                  <div class="aim" [class.threat]="x.aim.target === g.playerNation" (click)="store.selectNation(x.code); store.tab.set('diplomacy')">
+                    <span><b>{{ x.name }}</b> · {{ x.aim.title }}</span>
+                    <div class="bar thin"><div><i [style.width.%]="x.aim.progress" [style.background]="x.aim.target === g.playerNation ? '#c0504d' : '#6f8fb8'"></i></div></div>
+                  </div>
+                }
+              }
+              @if (turmoil().length) {
+                <h3>{{ m() ? 'Realms in turmoil' : 'Countries in turmoil' }}</h3>
+                @for (x of turmoil(); track x.code) {
+                  <div class="aim strife" (click)="store.selectNation(x.code); store.tab.set('diplomacy')">
+                    <span><b>{{ x.name }}</b> · {{ stageLabel(x.s.stage) }}{{ x.s.movement ? ' (' + x.s.movement + ')' : '' }}</span>
+                    <div class="bar thin"><div><i [style.width.%]="x.s.level" style="background:#c0804d"></i></div></div>
+                  </div>
+                }
+              }
               @if (n.demography; as d) {
                 <p class="muted small">Migration last month: {{ d.netMigration >= 0 ? '+' : '' }}{{ d.netMigration * 1000 | number: '1.0-0' }}k
                   @if (d.refugees > 0.001) { \u00b7 hosting {{ d.refugees * 1000 | number: '1.0-0' }}k refugees }
@@ -87,6 +166,11 @@ import { FlagComponent } from '../shared/flag.component';
                   <option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option><option value="brutal">Brutal</option>
                 </select>
               </label>
+              <label class="slider">Realism
+                <select [value]="g.realism ?? 'cinematic'" (change)="store.setRealism($any($event.target).value)">
+                  <option value="grounded">Grounded</option><option value="cinematic">Cinematic</option><option value="unhinged">Anything goes</option>
+                </select>
+              </label>
 
               <h3>Construction</h3>
               @for (pr of myProjects(); track pr.id) {
@@ -95,12 +179,12 @@ import { FlagComponent } from '../shared/flag.component';
                   <div class="meter"><i [style.width.%]="(pr.progress / pr.months) * 100" [class.paused]="pr.paused"></i></div>
                   <b>{{ pr.paused ? 'paused' : (pr.months - pr.progress | number: '1.0-0') + ' mo' }}</b>
                 </div>
-              } @empty { <p class="muted small">Nothing under construction. Pick a province and build factories, mines, farms or infrastructure.</p> }
+              } @empty { <p class="muted small">{{ m() ? 'Nothing being built. Pick a province to raise castles, markets, workshops or a cathedral.' : 'Nothing under construction. Pick a province and build factories, mines, farms or infrastructure.' }}</p> }
 
               @if (charts().labels.length > 1) {
                 <h3>History</h3>
-                <wl-line-chart title="GDP ($bn a year)" [series]="charts().gdp" [labels]="charts().labels" [fmt]="moneyFmt" [zero]="false" />
-                <wl-line-chart title="Treasury and debt ($bn)" [series]="charts().money" [labels]="charts().labels" [fmt]="moneyFmt" [zero]="true" />
+                 <wl-line-chart [title]="m() ? 'Wealth (M ducats a year)' : 'GDP ($bn a year)'" [series]="charts().gdp" [labels]="charts().labels" [fmt]="moneyFmt" [zero]="false" />
+                 <wl-line-chart [title]="m() ? 'Treasury and debt (M ducats)' : 'Treasury and debt ($bn)'" [series]="charts().money" [labels]="charts().labels" [fmt]="moneyFmt" [zero]="true" />
                 <wl-line-chart title="Stability" [series]="charts().stability" [labels]="charts().labels" [fmt]="numFmt" />
               }
 
@@ -121,16 +205,19 @@ import { FlagComponent } from '../shared/flag.component';
           <!-- ================= PROVINCE ================= -->
           @case ('province') {
             @if (province(); as p) {
-              <div class="head"><span class="swatch" [style.background]="g.nations[p.owner].color"></span><h2>{{ p.name }}</h2></div>
+              <div class="head"><span class="swatch" [style.background]="g.nations[p.owner]?.color ?? '#5b5144'"></span><h2>{{ p.name }}</h2></div>
               <p class="muted">
-                {{ store.nationName(p.owner) }}{{ p.isCapital ? ' · capital' : '' }}
+                {{ p.owner ? store.nationName(p.owner) : 'Unclaimed native land' }}{{ p.isCapital ? ' · capital' : '' }}
+                @if (m() && p.religion) { · {{ p.religion }} }
+                @if (m() && p.region) { · {{ regionName(p.region) }} }
                 @if (p.controller !== p.owner) { · <span class="warn">occupied by {{ store.nationName(p.controller) }}</span> }
               </p>
               <div class="stats">
                 <div><span>Population</span><strong>{{ pop(p.population) }}</strong></div>
                 <div><span>Output</span><strong>{{ money(p.gdp) }}</strong><em>per year</em></div>
                 <div><span>Development</span><strong>{{ p.development | number: '1.1-1' }}</strong><em>/ 10</em></div>
-                <div><span>Industry</span><strong>{{ p.industry | number: '1.1-1' }}</strong><em>/ 10</em></div>
+                <div><span>{{ m() ? 'Crafts' : 'Industry' }}</span><strong>{{ p.industry | number: '1.1-1' }}</strong><em>/ 10</em></div>
+                @if (m() && (p.natives ?? 0) > 0.5) { <div><span>{{ p.nativePeople || 'Natives' }}</span><strong>{{ (p.natives ?? 0) | number: '1.0-0' }}k</strong><em>hostility {{ (p.nativeHostility ?? 0) | number: '1.0-0' }}</em></div> }
                 <div><span>Terrain</span><strong class="cap">{{ p.terrain }}</strong></div>
                 <div><span>Resource</span><strong class="cap">{{ p.resource.replace('_', ' ') }}</strong></div>
                 <div><span>Fortification</span><strong>{{ p.fort }}</strong><em>/ 5</em></div>
@@ -146,6 +233,7 @@ import { FlagComponent } from '../shared/flag.component';
               }
               <div class="bar"><label>Unrest <b>{{ p.unrest | number: '1.0-0' }}</b></label><div><i [style.width.%]="p.unrest" [style.background]="barColor(100 - p.unrest)"></i></div></div>
 
+              <wl-province-holdings [province]="p.id" />
               @if (projectsHere().length) {
                 <h3>Under construction</h3>
                 @for (pr of projectsHere(); track pr.id) {
@@ -161,7 +249,31 @@ import { FlagComponent } from '../shared/flag.component';
                 }
               }
 
-              @if (p.minority) {
+              @if (m() && colonyHere(); as c) {
+                <h3>Colony</h3>
+                <p class="muted small">{{ c.name }} of {{ store.nationName(c.owner) }}: {{ c.settlers | number: '1.1-1' }}k settlers, {{ c.progress | number: '1.0-0' }}% grown.</p>
+                @if (c.owner === g.playerNation) {
+                  <div class="btns">
+                    <button type="button" (click)="native(p.id, 'trade')">Trade with natives</button>
+                    <button type="button" (click)="native(p.id, 'gifts')">Send gifts</button>
+                    <button type="button" (click)="native(p.id, 'treaty')">Sign a treaty</button>
+                    <button type="button" (click)="native(p.id, 'convert')">Send missionaries</button>
+                    <button type="button" class="danger" (click)="native(p.id, 'drive_out')" title="Kill or drive out the natives: fast, bloody, and they will want revenge">Drive them out</button>
+                    <button type="button" (click)="provinceCmd('abandon_colony', p.id)">Abandon</button>
+                  </div>
+                }
+              } @else if (m() && !p.owner) {
+                <h3>Colonize</h3>
+                <div class="inline">
+                  <input type="number" min="0.5" max="5" step="0.5" [ngModel]="settlers()" (ngModelChange)="settlers.set($event)" /> <span class="muted">thousand settlers</span>
+                  <button type="button" (click)="colonize(p.id)">Found colony</button>
+                </div>
+                <p class="muted small">Needs a known region, ships for overseas land, and colonists ({{ store.player()?.realm?.colonists ?? 0 | number: '1.1-1' }}k ready).</p>
+              }
+              @if (m() && p.owner === g.playerNation && p.religion && p.religion !== store.player()?.realm?.religion) {
+                <div class="btns"><button type="button" (click)="provinceCmd('convert_province', p.id)">Send missionaries ({{ p.religion }} → {{ store.player()?.realm?.religion }})</button></div>
+              }
+              @if (p.minority && !m()) {
                 <h3>{{ p.minority }} movement</h3>
                 <div class="bar"><label>Separatism <b>{{ p.separatism ?? 0 | number: '1.0-0' }}</b>{{ p.autonomy ? ' \u00b7 autonomous' : '' }}</label><div><i [style.width.%]="p.separatism ?? 0" [style.background]="barColor(100 - (p.separatism ?? 0))"></i></div></div>
                 @if (p.owner === g.playerNation) {
@@ -172,7 +284,7 @@ import { FlagComponent } from '../shared/flag.component';
                   </div>
                 }
               }
-              @if (store.atWar(g.playerNation, p.controller)) {
+              @if (!m() && store.atWar(g.playerNation, p.controller)) {
                 <h3>Strike</h3>
                 <div class="btns">
                   @for (t of strikeTargets; track t.id) { <button type="button" (click)="strike(p.id, t.id, false)" [title]="'Air strike on ' + t.label">\u2708 {{ t.label }}</button> }
@@ -187,15 +299,16 @@ import { FlagComponent } from '../shared/flag.component';
               @if (p.owner === g.playerNation) {
                 <h3>Invest</h3>
                 <div class="inline">
-                  <input type="number" min="0.1" step="0.5" [ngModel]="investAmount()" (ngModelChange)="investAmount.set($event)" /> <span class="muted">USD bn</span>
+                  <input type="number" min="0.1" step="0.5" [ngModel]="investAmount()" (ngModelChange)="investAmount.set($event)" /> <span class="muted">{{ m() ? 'M ducats' : 'USD bn' }}</span>
                 </div>
                 <div class="btns">
                   <button type="button" (click)="invest(p.id, 'development')">Development</button>
-                  <button type="button" (click)="invest(p.id, 'industry')">Industry</button>
-                  <button type="button" (click)="invest(p.id, 'fort')">Fort ({{ money(1.5 * (p.fort + 1)) }})</button>
-                  @if ((p.depot ?? 0) < 3) { <button type="button" (click)="invest(p.id, 'depot')" title="Extends army supply range from here">Depot ({{ money(2 * ((p.depot ?? 0) + 1)) }})</button> }
-                  @if (p.coastal && (p.shipyard ?? 0) < 3) { <button type="button" (click)="invest(p.id, 'shipyard')">Shipyard ({{ money(4 * ((p.shipyard ?? 0) + 1)) }})</button> }
-                  @if ((p.airbase ?? 0) < 3) { <button type="button" (click)="invest(p.id, 'airbase')">Airbase ({{ money(3 * ((p.airbase ?? 0) + 1)) }})</button> }
+                  <button type="button" (click)="invest(p.id, 'industry')">{{ m() ? 'Workshops' : 'Industry' }}</button>
+                  <button type="button" (click)="invest(p.id, 'fort')">{{ m() ? 'Castle walls' : 'Fort' }} ({{ money(1.5 * scale() * (p.fort + 1)) }})</button>
+                  @if ((p.depot ?? 0) < 3) { <button type="button" (click)="invest(p.id, 'depot')" title="Extends army supply range from here">{{ m() ? 'Granary' : 'Depot' }} ({{ money(2 * scale() * ((p.depot ?? 0) + 1)) }})</button> }
+                  @if (p.coastal && (p.shipyard ?? 0) < 3) { <button type="button" (click)="invest(p.id, 'shipyard')">Shipyard ({{ money(4 * scale() * ((p.shipyard ?? 0) + 1)) }})</button> }
+                  @if (m()) { <button type="button" (click)="invest(p.id, 'cathedral')" title="The clergy and your prestige rise">Cathedral</button> }
+                  @if (!m() && (p.airbase ?? 0) < 3) { <button type="button" (click)="invest(p.id, 'airbase')">Airbase ({{ money(3 * ((p.airbase ?? 0) + 1)) }})</button> }
                 </div>
                 <div class="inline build">
                   <select [value]="buildKind()" (change)="buildKind.set($any($event.target).value)">
@@ -207,7 +320,12 @@ import { FlagComponent } from '../shared/flag.component';
                 @if (p.controller === p.owner) {
                   <h3>Recruit</h3>
                   <div class="inline">
-                    <input type="number" min="1" step="5" [ngModel]="recruitAmount()" (ngModelChange)="recruitAmount.set($event)" /> <span class="muted">thousand troops</span>
+                    <input type="number" min="1" step="5" [ngModel]="recruitAmount()" (ngModelChange)="recruitAmount.set($event)" /> <span class="muted">thousand</span>
+                    @if (m()) {
+                      <select [value]="unitType()" (change)="unitType.set($any($event.target).value)">
+                        @for (u of store.catalogue()?.units ?? []; track u) { <option [value]="u">{{ u.replace('_', ' ') }}</option> }
+                      </select>
+                    }
                     <button type="button" (click)="recruit(p.id)">Raise</button>
                   </div>
                 }
@@ -220,7 +338,7 @@ import { FlagComponent } from '../shared/flag.component';
                 <h3>Orders</h3>
                 <div class="btns">
                   <button type="button" (click)="store.selectNation(p.owner); store.tab.set('diplomacy')">Diplomacy with {{ store.nationName(p.owner) }}</button>
-                  <button type="button" (click)="store.addOrder('Covertly support stability operations in ' + p.name + ' (' + store.nationName(p.owner) + ').')">Covert operation</button>
+                  @if (p.owner) { <button type="button" (click)="store.addOrder('Covertly support stability operations in ' + p.name + ' (' + store.nationName(p.owner) + ').')">{{ m() ? 'Bribe the local lords' : 'Covert operation' }}</button> }
                 </div>
               }
             } @else {
@@ -233,10 +351,10 @@ import { FlagComponent } from '../shared/flag.component';
             @if (focusNation(); as f) {
               <div class="head"><wl-flag [svg]="f.flag" style="--flag-w: 36px" /><h2>{{ f.name }}</h2></div>
               <button type="button" class="tiny-link" (click)="store.tab.set('government')">See {{ f.name }}'s leaders ›</button>
-              <p class="muted">{{ f.government }}{{ f.leader ? ' · ' + f.leader : '' }}</p>
+              <p class="muted">{{ gov(f.government) }}{{ f.leader ? ' · ' + f.leader : '' }}</p>
               @if (f.code !== g.playerNation) {
                 <div class="stats">
-                  <div><span>GDP</span><strong>{{ money(f.gdp) }}</strong></div>
+                  <div><span>{{ m() ? 'Wealth' : 'GDP' }}</span><strong>{{ money(f.gdp) }}</strong></div>
                   <div><span>Stability</span><strong>{{ f.stability | number: '1.0-0' }}</strong></div>
                   <div><span>Forces</span><strong>{{ troops(strengthOf(f.code)) }}</strong></div>
                   <div><span>Opinion of you</span><strong [class.neg]="store.opinion(g.playerNation, f.code) < 0">{{ store.opinion(g.playerNation, f.code) }}</strong></div>
@@ -246,20 +364,38 @@ import { FlagComponent } from '../shared/flag.component';
                   @for (t of store.treatiesBetween(g.playerNation, f.code); track t.type + t.a) { <span class="chip">{{ t.type.replace('_', ' ') }}</span> }
                 </p>
                 @if (f.goals) { <p class="goals">{{ f.goals }}</p> }
+                @if (f.ambition; as a) {
+                  <div class="aim" [class.threat]="a.target === g.playerNation">
+                    <span><b>{{ a.status === 'active' ? 'Current aim' : a.status === 'achieved' ? 'Achieved' : 'Failed' }}:</b> {{ a.title }}</span>
+                    @if (a.status === 'active') { <div class="bar thin"><div><i [style.width.%]="a.progress" [style.background]="a.target === g.playerNation ? '#c0504d' : '#6f8fb8'"></i></div></div> }
+                    @if (a.note) { <p class="muted small">{{ a.note }}</p> }
+                    @if (f.agenda?.length) { <p class="muted small">Then: {{ agendaText(f.agenda!) }}</p> }
+                  </div>
+                }
+                @if (f.strife && f.strife.stage !== 'calm') {
+                  <div class="aim strife">
+                    <span><b>{{ stageLabel(f.strife.stage) }}</b>{{ f.strife.movement ? ' · ' + f.strife.movement : '' }}{{ f.strife.cause ? ' · over ' + f.strife.cause : '' }}</span>
+                    <div class="bar thin"><div><i [style.width.%]="f.strife.level" style="background:#c0804d"></i></div></div>
+                  </div>
+                }
+                @if (m() && f.realm; as fr) {
+                  <p class="muted small">{{ fr.religion }} · house {{ fr.dynasty || '—' }} · legitimacy {{ fr.legitimacy | number: '1.0-0' }}{{ fr.liege ? ' · vassal of ' + store.nationName(fr.liege) + ' (fealty ' + (fr.fealty | number: '1.0-0') + ')' : '' }}{{ fr.regency ? ' · regency' : '' }}{{ fr.excommunicated ? ' · excommunicated' : '' }}</p>
+                }
                 @if ((store.player()?.air?.warheads ?? 0) > 0) {
                   <button type="button" class="danger tiny-btn" (click)="threaten(f.code)" title="Nuclear coercion: may force concessions; always costs goodwill">\u2622 Nuclear threat</button>
                 }
                 <button type="button" class="talk-btn" (click)="store.talkTo({ nation: f.code })">&#128172; Open talks with {{ f.name }}</button>
                 <h3>Propose</h3>
                 <div class="btns">
-                  @for (o of offers; track o.label) {
+                  @for (o of m() ? medievalOffers : offers; track o.label) {
                     <button type="button" (click)="store.addOrder(o.text(f.name))">{{ o.label }}</button>
                   }
                 </div>
                 <p class="muted small">Proposals are added to your written orders. The AI decides how {{ f.name }} responds.</p>
               }
+              @if (!m()) { <wl-pressure-panel [code]="f.code" /> }
             }
-            <wl-world-bodies />
+            @if (!m()) { <wl-world-bodies /> }
             <h3>Nations</h3>
             <input class="search" type="search" placeholder="Filter…" [ngModel]="filter()" (ngModelChange)="filter.set($event)" />
             <ul class="nations">
@@ -278,9 +414,10 @@ import { FlagComponent } from '../shared/flag.component';
           <!-- ================= MILITARY ================= -->
           @case ('military') {
             <nav class="subnav">
-              @for (s of militarySubs; track s.id) { <button type="button" [class.on]="store.militarySub() === s.id" (click)="store.militarySub.set(s.id)">{{ s.label }}</button> }
+              @for (s of m() ? militarySubs.slice(0, 3) : militarySubs; track s.id) { <button type="button" [class.on]="store.militarySub() === s.id" (click)="store.militarySub.set(s.id)">{{ s.label }}</button> }
             </nav>
             @switch (store.militarySub()) {
+              @case ('command') { <wl-order-of-battle /> }
               @case ('navy') { <wl-navy-panel /> }
               @case ('air') { <wl-airforce-panel /> }
               @case ('nuclear') { <wl-air-panel /> }
@@ -310,6 +447,7 @@ import { FlagComponent } from '../shared/flag.component';
             } @empty {
               <p class="muted">You have no armies. Recruit from a province you control.</p>
             }
+            <wl-forces-panel />
             @if (g.wars.length) {
               <h3>World conflicts</h3>
               @for (w of g.wars; track w.id) {
@@ -385,6 +523,20 @@ import { FlagComponent } from '../shared/flag.component';
     .slider { display: flex; flex-direction: column; font-size: 13px; gap: 4px; margin-bottom: 10px; }
     .slider input { width: 100%; }
     .goals { font-style: italic; color: #cfd6e4; font-size: 14px; margin: 0; }
+    .scheme { margin: 6px 0; }
+    .row-line { display: flex; justify-content: space-between; font-size: 13px; margin-top: 4px; }
+    .scheme-head { display: flex; gap: 8px; align-items: baseline; }
+    .scheme-head em { color: #9aa6bb; font-size: 12px; font-style: normal; }
+    .scheme-head .tiny-link { margin-left: auto; }
+    .scheme-form { display: grid; gap: 6px; margin-top: 6px; }
+    .scheme-form .row { display: flex; gap: 6px; }
+    .scheme-form .row select { flex: 1; min-width: 0; }
+    .bar.thin > div { height: 5px; }
+    .aim { padding: 5px 6px; margin: 4px 0; border-left: 3px solid #6f8fb8; background: rgba(255,255,255,0.03); cursor: pointer; font-size: 13px; }
+    .aim.threat { border-left-color: #c0504d; }
+    .aim.strife { border-left-color: #c0804d; }
+    .aim.home { cursor: default; display: flex; flex-direction: column; gap: 3px; } .aim.home.danger { border-left-color: #c0504d; background: rgba(192,80,77,0.08); }
+    .aim p { margin: 2px 0 0; }
     .war { background: #241a24; border: 1px solid #5a2e38; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
     .score { position: relative; height: 6px; background: linear-gradient(90deg, #c8453b, #555 50%, #3fa66b); border-radius: 3px; margin: 4px 0; }
     .score i { position: absolute; top: -3px; width: 4px; height: 12px; background: #fff; border-radius: 2px; transform: translateX(-2px); }
@@ -417,11 +569,39 @@ import { FlagComponent } from '../shared/flag.component';
   `,
 })
 export class SidePanelComponent {
+  /** feudal_monarchy → Feudal monarchy */
+  gov(s: string | null | undefined): string { const t = (s ?? '').replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
   readonly store = inject(GameStore);
   private readonly _cat = this.store.loadCatalogue();
   readonly tabs: { id: Tab; label: string }[] = [
     { id: 'advisor', label: 'Advisor' }, { id: 'nation', label: 'Nation' }, { id: 'government', label: 'People' }, { id: 'province', label: 'Province' }, { id: 'diplomacy', label: 'Diplomacy' },
     { id: 'trade', label: 'Trade' }, { id: 'policy', label: 'Policy' }, { id: 'research', label: 'Research' }, { id: 'command', label: 'High Command' }, { id: 'military', label: 'Military' }, { id: 'intel', label: 'Intel' }, { id: 'chronicle', label: 'Chronicle' },
+  ];
+  readonly m = this.store.medieval;
+  readonly visibleTabs = computed(() => this.m() ? this.tabs.filter(t => t.id !== 'command').map(t => t.id === 'nation' ? { ...t, label: 'Realm' } : t.id === 'government' ? { ...t, label: 'Court' } : t) : this.tabs);
+  readonly scale = computed(() => (this.m() ? 0.02 : 1));
+  readonly settlers = signal(1);
+  readonly unitType = signal('levy');
+  readonly colonyHere = computed(() => {
+    const g = this.store.game(), id = this.store.selectedProvince();
+    return g && id ? (g.colonies ?? []).find(c => c.province === id) ?? null : null;
+  });
+  regionName(id: string) { return this.store.catalogue()?.regions?.find(r => r.id === id)?.name ?? id; }
+  native(province: string, text: string) {
+    if (text === 'drive_out' && !confirm('Send soldiers to drive out the natives? Thousands will die and the survivors will seek revenge.')) return;
+    void this.store.command({ type: 'native_relations', province, text });
+  }
+  colonize(province: string) { void this.store.command({ type: 'found_colony', province, amount: this.settlers() }); }
+  readonly medievalOffers = [
+    { label: 'Alliance', text: (n: string) => `Propose an alliance with ${n}.` },
+    { label: 'Royal marriage', text: (n: string) => `Arrange a royal marriage between our house and the ruling house of ${n}.` },
+    { label: 'Trade privileges', text: (n: string) => `Negotiate trade privileges for our merchants in ${n}.` },
+    { label: 'Demand fealty', text: (n: string) => `Demand that ${n} swear fealty to our crown as a vassal.` },
+    { label: 'Demand tribute', text: (n: string) => `Demand yearly tribute from ${n}.` },
+    { label: 'Press claim', text: (n: string) => `Press our dynasty's claim to the throne of ${n}.` },
+    { label: 'Send envoys', text: (n: string) => `Send envoys with gifts to improve relations with ${n}.` },
+    { label: 'Peace', text: (n: string) => `Seek peace with ${n}.` },
+    { label: 'Declare war', text: (n: string) => `Declare war on ${n}. Casus belli: ` },
   ];
   readonly offers = [
     { label: 'Alliance', text: (n: string) => `Propose a defensive alliance with ${n}.` },
@@ -434,10 +614,89 @@ export class SidePanelComponent {
     { label: 'Declare war', text: (n: string) => `Declare war on ${n}. War goal: ` },
   ];
 
+  readonly schemeName = signal('');
+  readonly schemeKind = signal('prestige');
+  readonly schemeSize = signal(0.08);
+  readonly schemeKinds = [
+    { id: 'prestige', label: 'Prestige: the world admires you' }, { id: 'economy', label: 'Economy: lasting growth' },
+    { id: 'stability', label: 'Stability: unrest fades' }, { id: 'research', label: 'Research: a leap ahead' },
+    { id: 'military', label: 'Military: stronger forces' }, { id: 'dread', label: 'Dread: the world fears you' },
+  ];
+  readonly schemeSizes = [{ share: 0.04, label: 'Modest' }, { share: 0.08, label: 'Grand' }, { share: 0.2, label: 'Colossal' }, { share: 0.5, label: 'Insane' }];
+  kindLabel(k: string) { return this.schemeKinds.find(x => x.id === k)?.label.split(':')[0] ?? k; }
+  readonly myLoans = computed(() => {
+    const g = this.store.game();
+    return (g?.loans ?? []).filter(l => l.lender === g?.playerNation || l.borrower === g?.playerNation);
+  });
+  readonly myEffects = computed(() => {
+    const g = this.store.game();
+    if (!g) return [];
+    const me = g.playerNation;
+    return (g.modifiers ?? []).filter(x => x.nation === me || (x.from === me && x.stat === 'treasury')).map(x => {
+      const pays = x.from === me && x.nation !== me;
+      const amt = pays ? -x.amount : x.amount;
+      const label = x.stat === 'treasury' ? `${amt >= 0 ? '+' : '-'}${fmtMoney(Math.abs(amt))}/mo`
+        : x.stat === 'debt' ? `debt ${amt >= 0 ? '+' : '-'}${fmtMoney(Math.abs(amt))}/mo`
+        : `${x.stat.replace('_', ' ')} ${amt >= 0 ? '+' : ''}${+amt.toFixed(2)}${['economy', 'population'].includes(x.stat) ? '%' : ''}/mo`;
+      const good = ['debt', 'unrest', 'devastation', 'tariff'].includes(x.stat) ? -amt : amt;
+      return { reason: pays ? `${x.reason} (you pay)` : x.reason, stat: x.stat, monthsLeft: x.monthsLeft, label, sign: Math.sign(good) };
+    });
+  });
+  readonly mySchemes = computed(() => {
+    const g = this.store.game();
+    return (g?.schemes ?? []).filter(s => s.owner === g?.playerNation && (s.status === 'building' || g.turn - s.endTurn <= 3));
+  });
+  readonly home = computed(() => {
+    const g = this.store.game();
+    const n = g?.nations[g.playerNation];
+    if (!g || !n?.strife) return null;
+    const brass = (g.characters ?? []).filter(c => c.nation === n.code && c.alive && c.active && ['chief_of_staff', 'defence', 'general', 'intelligence', 'admiral'].includes(c.role));
+    const loyalty = brass.length ? brass.reduce((a, c) => a + c.loyalty, 0) / brass.length : 60;
+    return { s: n.strife, loyalty };
+  });
+  homeHint(stage: string) {
+    const m = this.m();
+    return ({
+      calm: m ? 'The realm is at peace with its ruler.' : 'No organised opposition. Recessions, war and repression raise the pressure.',
+      unrest: m ? 'Grumbling. Good harvests and victories will quiet it.' : 'Grumbling. Past 55 an organised movement forms.',
+      movement: m ? 'Sworn leagues gather. Past 75 the realm turns against you.' : 'An organised opposition. Past 75 the country is in crisis, and the generals start to talk.',
+      crisis: m ? 'Every month risks a plot or a rising. Pay, reform or crush.' : 'Every month risks a coup or civil war. Concede, purge, or ride it out.',
+      civil_war: m ? 'Rebels hold part of your realm. Win the war.' : 'Rebels hold part of the country. Win the war.',
+    } as Record<string, string>)[stage] ?? '';
+  }
+  readonly turmoil = computed(() => {
+    const g = this.store.game();
+    if (!g) return [];
+    return Object.values(g.nations).filter(n => n.alive && n.code !== g.playerNation && n.strife && n.strife.stage !== 'calm' && n.strife.stage !== 'unrest')
+      .map(n => ({ code: n.code, name: n.name, s: n.strife! })).sort((a, b) => b.s.level - a.s.level).slice(0, 8);
+  });
+  stageLabel(s: string) {
+    return ({ unrest: 'Discontent', movement: 'Opposition movement', crisis: 'Crisis', civil_war: 'Civil war' } as Record<string, string>)[s] ?? s;
+  }
+  agendaText(a: string[]) {
+    const words: Record<string, string> = { conquer: 'conquest', alliance: 'allies', prosperity: 'prosperity', arms: 'rearmament', wonder: 'a great work', subvert: 'subversion' };
+    return a.map(k => words[k] ?? k).join(', then ');
+  }
+  readonly worldAims = computed(() => {
+    const g = this.store.game();
+    if (!g) return [];
+    const all = Object.values(g.nations).filter(n => n.alive && n.code !== g.playerNation && n.ambition?.status === 'active')
+      .map(n => ({ code: n.code, name: n.name, gdp: n.gdp, aim: n.ambition! }));
+    const mine = all.filter(x => x.aim.target === g.playerNation);
+    const big = all.filter(x => x.aim.target !== g.playerNation).sort((a, b) => b.gdp - a.gdp).slice(0, 8);
+    return [...mine, ...big];
+  });
+  startScheme(gdp: number) {
+    const name = this.schemeName().trim();
+    if (!name) return;
+    void this.store.command({ type: 'start_scheme', text: name, target: this.schemeKind(), amount: +(gdp * this.schemeSize()).toFixed(6), province: '' });
+    this.schemeName.set('');
+  }
+  cancelScheme(name: string) { void this.store.command({ type: 'cancel_scheme', text: name }); }
   readonly tax = signal(0.25);
   readonly spend = signal(0.2);
   readonly investAmount = signal(5);
-  readonly militarySubs: { id: 'army' | 'navy' | 'air' | 'nuclear'; label: string }[] = [{ id: 'army', label: 'Army' }, { id: 'navy', label: 'Navy' }, { id: 'air', label: 'Air force' }, { id: 'nuclear', label: 'Missiles & nuclear' }];
+  readonly militarySubs: { id: 'army' | 'command' | 'navy' | 'air' | 'nuclear'; label: string }[] = [{ id: 'army', label: 'Army' }, { id: 'command', label: 'Command tree' }, { id: 'navy', label: 'Navy' }, { id: 'air', label: 'Air force' }, { id: 'nuclear', label: 'Missiles & nuclear' }];
   readonly strikeTargets = [{ id: 'industry', label: 'Industry' }, { id: 'army', label: 'Army' }, { id: 'depot', label: 'Depots' }, { id: 'infrastructure', label: 'Infrastructure' }];
   provinceCmd(type: string, province: string) { void this.store.command({ type, province }); }
   referendum(province: string) { if (confirm('Hold an independence referendum? The region may vote to leave.')) this.provinceCmd('referendum', province); }
@@ -521,7 +780,7 @@ export class SidePanelComponent {
   setTax() { void this.store.command({ type: 'set_tax', amount: +this.tax() }); }
   setSpend() { void this.store.command({ type: 'set_spending', amount: +this.spend() }); }
   invest(province: string, kind: string) { void this.store.command({ type: 'invest', province, amount: +this.investAmount(), text: kind }); }
-  recruit(province: string) { void this.store.command({ type: 'recruit', province, amount: +this.recruitAmount() }); }
+  recruit(province: string) { void this.store.command({ type: 'recruit', province, amount: +this.recruitAmount(), ...(this.m() ? { text: this.unitType() } : {}) }); }
   disband(army: string, name: string) {
     if (confirm(`Disband the ${name}? Its troops return to the manpower pool.`)) void this.store.command({ type: 'disband', army });
   }

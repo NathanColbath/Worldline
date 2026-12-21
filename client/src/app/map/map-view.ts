@@ -21,10 +21,15 @@ export function computeFills(g: GameState, mode: MapMode, opinion: (a: string, b
   const fills: Record<string, string> = {};
   const patterns = new Map<string, StripePattern>();
   const me = g.playerNation;
+  const medieval = g.era === 'medieval';
+  const known = medieval ? new Set(g.nations[me]?.realm?.known ?? []) : null;
+  const colonies = new Map((g.colonies ?? []).map(c => [c.province, c]));
 
   for (const p of Object.values(g.provinces)) {
     const owner = g.nations[p.owner];
-    let fill = owner?.color ?? '#555';
+    let fill = owner?.color ?? (medieval ? '#5b5144' : '#555');
+    // Terra incognita: lands this realm has never heard of stay dark.
+    if (known && p.region && !known.has(p.region)) { fills[p.id] = '#1b2130'; continue; }
     switch (mode) {
       case 'diplomacy': {
         const r = relation(p.owner);
@@ -70,7 +75,14 @@ export function computeFills(g: GameState, mode: MapMode, opinion: (a: string, b
         break;
       }
     }
-    if (p.controller !== p.owner && mode !== 'terrain') {
+    const colony = colonies.get(p.id);
+    if (colony && mode !== 'terrain') {
+      const id = `col-${colony.owner}-${mode}`.replace(/[^A-Za-z0-9-]/g, '');
+      if (!patterns.has(id)) patterns.set(id, { id, base: fill, stripe: g.nations[colony.owner]?.color ?? '#000' });
+      fills[p.id] = `url(#${id})`;
+      continue;
+    }
+    if (p.owner && p.controller !== p.owner && mode !== 'terrain') {
       const occ = g.nations[p.controller]?.color ?? '#000';
       const id = `occ-${p.owner}-${p.controller}-${mode}`.replace(/[^A-Za-z0-9-]/g, '');
       if (!patterns.has(id)) patterns.set(id, { id, base: fill, stripe: occ });

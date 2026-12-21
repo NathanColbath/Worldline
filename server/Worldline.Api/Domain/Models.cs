@@ -11,6 +11,12 @@ public sealed class ScenarioFile
     public int StartMonth { get; set; }
     /// <summary>Bumped when province geometry changes; saves on another version cannot load.</summary>
     public int MapVersion { get; set; } = 1;
+    /// <summary>modern | medieval: which systems and catalogues the game uses.</summary>
+    public string Era { get; set; } = Domain.Era.Modern;
+    /// <summary>Map geometry the client loads, under /map/.</summary>
+    public string MapFile { get; set; } = "world.json";
+    /// <summary>Realm code of the Holy Roman Emperor (medieval), if any.</summary>
+    public string Emperor { get; set; } = "";
     public List<ScenarioNation> Nations { get; set; } = [];
     public List<ScenarioProvince> Provinces { get; set; } = [];
 }
@@ -26,6 +32,30 @@ public sealed class ScenarioNation
     public double Quality { get; set; }
     public string Color { get; set; } = "";
     public string? CapitalProvince { get; set; }
+    // Medieval realms
+    public string Short { get; set; } = "";
+    public string Religion { get; set; } = "";
+    public string Culture { get; set; } = "";
+    public string TechGroup { get; set; } = "";
+    public string Overlord { get; set; } = "";
+    public bool Hre { get; set; }
+    public string Dynasty { get; set; } = "";
+    public ScenarioPerson? Ruler { get; set; }
+    public ScenarioPerson? Heir { get; set; }
+    public int Navy { get; set; }
+    public int Rank { get; set; } = 3;
+    public string Goals { get; set; } = "";
+    public string Description { get; set; } = "";
+}
+
+public sealed class ScenarioPerson
+{
+    public string Name { get; set; } = "";
+    public int Born { get; set; }
+    public bool Female { get; set; }
+    public string Title { get; set; } = "";
+    public string Relation { get; set; } = "";
+    public bool Legendary { get; set; }
 }
 
 public sealed class ScenarioProvince
@@ -45,6 +75,13 @@ public sealed class ScenarioProvince
     public int Industry { get; set; }
     public List<string> Neighbors { get; set; } = [];
     public List<string> SeaNeighbors { get; set; } = [];
+    // Medieval
+    public string Religion { get; set; } = "";
+    public string Culture { get; set; } = "";
+    public string NativePeople { get; set; } = "";
+    /// <summary>Native population in thousands (unowned land).</summary>
+    public double Natives { get; set; }
+    public string Region { get; set; } = "";
 }
 
 // ---------- Live game state ----------
@@ -54,7 +91,20 @@ public sealed class GameState
     public string Id { get; set; } = "";
     public string ScenarioId { get; set; } = "";
     public int MapVersion { get; set; } = 1;
+    public string Era { get; set; } = Domain.Era.Modern;
+    public string MapFile { get; set; } = "world.json";
+    /// <summary>Medieval: the Holy Roman Emperor's realm, the Pope's seat, and world discoveries.</summary>
+    public Christendom Church { get; set; } = new();
+    public List<Colony> Colonies { get; set; } = [];
+    public List<Expedition> Expeditions { get; set; } = [];
+    public int NextExpeditionId { get; set; } = 1;
     public string PlayerNation { get; set; } = "";
+    /// <summary>The name the human player plays as, and their character (the head of their nation).</summary>
+    public string PlayerName { get; set; } = "";
+    public string PlayerCharacterId { get; set; } = "";
+    /// <summary>The player's former leader after a coup, while loyalists may still restore them.</summary>
+    public string Deposed { get; set; } = "";
+    public string DeposedGovernment { get; set; } = "";
     public string Provider { get; set; } = "claude";
     public int Turn { get; set; } = 1;
     public int Year { get; set; }
@@ -70,6 +120,27 @@ public sealed class GameState
     public Market? Market { get; set; }
     /// <summary>easy | normal | hard | brutal</summary>
     public string Difficulty { get; set; } = "normal";
+    /// <summary>grounded | cinematic | unhinged: how far-fetched orders and events may be.</summary>
+    public string Realism { get; set; } = Domain.Realism.Cinematic;
+    public List<Scheme> Schemes { get; set; } = [];
+    public List<Loan> Loans { get; set; } = [];
+    public WorldEconomy Economy { get; set; } = new();
+    public List<Base> Bases { get; set; } = [];
+    public int NextBaseId { get; set; } = 1;
+    public List<Operation> Operations { get; set; } = [];
+    public List<ArmyGroup> ArmyGroups { get; set; } = [];
+    public List<Ultimatum> Ultimatums { get; set; } = [];
+    /// <summary>How seriously each nation's threats are taken, 0-100 (default 60).</summary>
+    public Dictionary<string, double> Credibility { get; set; } = [];
+    public int NextOperationId { get; set; } = 1;
+    public List<Concession> Concessions { get; set; } = [];
+    public int NextConcessionId { get; set; } = 1;
+    public int NextLoanId { get; set; } = 1;
+    public List<Commitment> Commitments { get; set; } = [];
+    public List<Modifier> Modifiers { get; set; } = [];
+    /// <summary>Game-master events last month that no action backed up: shown to it again so it can give them consequences.</summary>
+    public List<string> Unbacked { get; set; } = [];
+    public int NextSchemeId { get; set; } = 1;
     public List<Choice> Choices { get; set; } = [];
     public List<SpyOp> SpyOps { get; set; } = [];
     public List<TerrorGroup> TerrorGroups { get; set; } = [];
@@ -107,12 +178,24 @@ public sealed class GameState
 
 public sealed class Nation
 {
+    /// <summary>Copied from the game on load; decides which catalogues apply.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public string Era { get; set; } = Domain.Era.Modern;
     public string Code { get; set; } = "";
     public string Name { get; set; } = "";
     public string Color { get; set; } = "";
     public string Government { get; set; } = "";
     public string Leader { get; set; } = "";
     public string Goals { get; set; } = "";
+    /// <summary>Parliament, elections and which offices exist (modern era).</summary>
+    public Constitution Constitution { get; set; } = new();
+    /// <summary>What the nation is working toward right now (computer-run nations).</summary>
+    public Ambition? Ambition { get; set; }
+    /// <summary>The aims a computer-run nation means to pursue after its current one.</summary>
+    public List<string> Agenda { get; set; } = [];
+    /// <summary>Internal strife building toward protests, coups and civil war (computer-run nations).</summary>
+    public Strife Strife { get; set; } = new();
+    public NationFinance Finance { get; set; } = new();
+    public CurrencyState Currency { get; set; } = new();
     public string? CapitalProvince { get; set; }
     public bool Alive { get; set; } = true;
     /// <summary>Flag as a small SVG; FlagSource is real | generated | ai.</summary>
@@ -152,6 +235,8 @@ public sealed class Nation
     public CommandState Command { get; set; } = new();
     /// <summary>Counter-terrorism capability 0-100.</summary>
     public double CounterTerror { get; set; }
+    /// <summary>Medieval realm state: faith, dynasty, liege, estates, discoveries.</summary>
+    public RealmState Realm { get; set; } = new();
 }
 
 /// <summary>One month of the player's vital signs.</summary>
@@ -196,6 +281,8 @@ public sealed class Province
     public double Lat { get; set; }
     public string Terrain { get; set; } = "plains";
     public string Resource { get; set; } = "none";
+    /// <summary>Resource extraction level (RGO), 0-5.</summary>
+    public int Rgo { get; set; }
     public bool Coastal { get; set; }
     public bool IsCapital { get; set; }
     public double Population { get; set; }
@@ -218,6 +305,17 @@ public sealed class Province
     public string Minority { get; set; } = "";
     public double Separatism { get; set; }
     public bool Autonomy { get; set; }
+    // Medieval
+    public string Religion { get; set; } = "";
+    public string Culture { get; set; } = "";
+    /// <summary>Native people living here (unowned or newly colonised land).</summary>
+    public string NativePeople { get; set; } = "";
+    /// <summary>Native population in thousands; falls as colonists arrive.</summary>
+    public double Natives { get; set; }
+    /// <summary>How hostile the natives are to newcomers, 0-100.</summary>
+    public double NativeHostility { get; set; }
+    /// <summary>World region (for exploration and knowledge).</summary>
+    public string Region { get; set; } = "";
     /// <summary>Monthly output capacity per good (units ≈ $bn at starting prices); set when the market is created.</summary>
     public Dictionary<string, double>? Capacity { get; set; }
     public List<string> Neighbors { get; set; } = [];
@@ -247,6 +345,13 @@ public sealed class Army
     public double Attrition { get; set; }
     /// <summary>Naval cover for a landing this month (set during movement, not saved meaningfully).</summary>
     public double LandingSupport { get; set; }
+    /// <summary>"" free | hold | defend | raid (see Warfare.Stances).</summary>
+    public string Stance { get; set; } = "";
+    /// <summary>The nation that lent this army and still pays for it; Owner commands it.</summary>
+    public string? LentBy { get; set; }
+    public string? OperationId { get; set; }
+    /// <summary>The army group (front) this army serves in, if any.</summary>
+    public string? GroupId { get; set; }
 }
 
 public sealed class Treaty
@@ -257,6 +362,52 @@ public sealed class Treaty
     public string B { get; set; } = "";
     public int StartTurn { get; set; }
     public double Value { get; set; }
+    /// <summary>Trade treaties: two-way trade between the parties last month, and in the first month after signing.</summary>
+    public double Flow { get; set; }
+    public double FlowAtStart { get; set; } = -1;
+    /// <summary>Sanctions: the measures in force (trade, finance, arms, travel); empty means all.</summary>
+    public List<string> Measures { get; set; } = [];
+}
+
+/// <summary>Money lent between nations, repaid in equal monthly instalments with interest.</summary>
+public sealed class Loan
+{
+    public string Id { get; set; } = "";
+    public string Lender { get; set; } = "";
+    public string Borrower { get; set; } = "";
+    public double Principal { get; set; }
+    /// <summary>Yearly interest rate.</summary>
+    public double Rate { get; set; }
+    public int Months { get; set; }
+    public int MonthsLeft { get; set; }
+    public double Instalment { get; set; }
+    public int StartTurn { get; set; }
+    /// <summary>Credit lines: months still to draw the money down; repayment starts afterwards.</summary>
+    public int DrawMonths { get; set; }
+    public string Terms { get; set; } = "";
+}
+
+/// <summary>A game-master effect that repeats every month for a while (subsidies, aid, boycotts, tributes, blessings, curses).</summary>
+public sealed class Modifier
+{
+    public string Nation { get; set; } = "";
+    public string Province { get; set; } = "";
+    public string Stat { get; set; } = "";
+    public double Amount { get; set; }
+    /// <summary>Nation that pays or receives the other side of a money flow, if any.</summary>
+    public string From { get; set; } = "";
+    public string Reason { get; set; } = "";
+    public int MonthsLeft { get; set; }
+    public int StartTurn { get; set; }
+}
+
+/// <summary>A promise signed in talks that the game master must honour or punish the breach of.</summary>
+public sealed class Commitment
+{
+    public string Nation { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public int Turn { get; set; }
+    public int Until { get; set; }
 }
 
 public sealed class War

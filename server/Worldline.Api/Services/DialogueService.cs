@@ -60,8 +60,16 @@ public sealed class DialogueService(TurnService turns, ILogger<DialogueService> 
           deal if your character genuinely agrees to it now. giver is the side that gives or grants ("them" = your
           nation, "player"); for mutual treaties use "them". Types:
             trade_deal (amount 0.1-2 = size), form_alliance, non_aggression, military_access (giver grants passage),
-            transfer_money (amount = USD bn, giver pays), lift_sanctions (giver lifts its sanctions), make_peace (only if at war),
-            promise (any other commitment: put it in summary; use this for land, votes, recognition, secret pledges).
+            transfer_money (amount = USD bn, giver pays, never repaid), loan (giver lends amount USD bn; summary = terms such
+            as "36 months at 6%"), invest_abroad (giver invests amount USD bn in the other's economy), share_tech (giver hands
+            over amount = months of research; summary = the field), arms_sale (giver sells weapons worth amount USD bn, the
+            other side pays; summary = what), grant_base (giver lets the other open a military base on its soil; summary =
+            land, naval or air), send_troops (giver sends amount thousand troops to fight under the other's command),
+            grant_concession (giver lets the other develop a mine, oilfield or plantation; amount = levels 1-5, the other
+            pays), lift_sanctions (giver lifts its sanctions), make_peace (only if at war),
+            promise (any other commitment: put it in summary; use this for land, votes, recognition, secret pledges; the
+            game master enforces signed promises in later months).
+          In the 1400 era amounts are millions of ducats, not USD bn. Prefer a concrete type over promise whenever one fits.
           Only heads of state, heads of government and foreign ministers may offer binding treaties; everyone else may only
           make promises. The player's own ministers and generals never sign treaties with their own country.
         """;
@@ -128,7 +136,11 @@ public sealed class DialogueService(TurnService turns, ILogger<DialogueService> 
         - deals: concrete agreements a delegate offers or accepts with the PLAYER right now, for the player to sign.
           nation = the delegate's nation code. giver "them" = that nation gives or grants; "player" = the player does;
           mutual treaties use "them". Types: trade_deal (amount 0.1-2), form_alliance, non_aggression, military_access,
-          transfer_money (amount USD bn), lift_sanctions, make_peace (only if at war), promise (anything else: summary).
+          transfer_money (amount USD bn, never repaid), loan (giver lends amount; summary = terms), invest_abroad (amount),
+          share_tech (amount = months of research), arms_sale (giver sells weapons worth amount; the other side pays),
+          grant_base (giver hosts the other's base), send_troops (giver sends amount thousand troops), grant_concession
+          (giver grants a resource concession, amount = levels), lift_sanctions, make_peace (only if at war), promise (anything else: summary; enforced later by the game master).
+          In the 1400 era amounts are millions of ducats. Prefer a concrete type over promise whenever one fits.
           A joint agreement with several nations is one deal per nation. Only heads of state, heads of government and
           foreign ministers bind their nation; others may only make promises.
         """;
@@ -197,8 +209,8 @@ public sealed class DialogueService(TurnService turns, ILogger<DialogueService> 
         var sb = new StringBuilder();
         sb.AppendLine(Adviser.Context(g));
         sb.AppendLine(Staff.Context(g));
-        sb.AppendLine("Policies available: " + string.Join(", ", Policies.All.Select(p => p.Id)));
-        sb.AppendLine("Technologies available: " + string.Join(", ", Tech.All.Where(t => Tech.Available(g.Nations[g.PlayerNation], t)).Select(t => t.Id)));
+        sb.AppendLine("Policies available: " + string.Join(", ", Policies.For(g.Era).Select(p => p.Id)));
+        sb.AppendLine("Technologies available: " + string.Join(", ", Tech.For(g.Era).Where(t => Tech.Available(g.Nations[g.PlayerNation], t)).Select(t => t.Id)));
         sb.AppendLine("## Conversation so far");
         foreach (var l in g.Adviser.Lines.TakeLast(16)) sb.AppendLine($"{(l.Role == "player" ? "LEADER" : "YOU")}: {l.Text}");
         sb.AppendLine($"LEADER: {message}");
@@ -375,7 +387,7 @@ public sealed class DialogueService(TurnService turns, ILogger<DialogueService> 
     /// <summary>Applies an answer: lines, mood, memory and any deals on the table.</summary>
     public static void Apply(GameState g, Conversation conv, string message, Diplomacy.Exchange ex)
     {
-        if (!string.IsNullOrWhiteSpace(message)) Diplomacy.Say(g, conv, "player", g.Nations[g.PlayerNation].Name, message);
+        if (!string.IsNullOrWhiteSpace(message)) Diplomacy.Say(g, conv, "player", g.PlayerName != "" ? g.PlayerName : g.Nations[g.PlayerNation].Name, message);
         var people = Diplomacy.People(g, conv);
         if (ex.Speeches.Count == 0) Diplomacy.Say(g, conv, "note", "", "Nobody answers.");
         foreach (var sp in ex.Speeches)
@@ -403,6 +415,9 @@ public sealed class DialogueService(TurnService turns, ILogger<DialogueService> 
         conv.Unread = false;
     }
 
+    private static string Who(GameState g) =>
+        Characters.Find(g, g.PlayerCharacterId) is { } p ? $"{p.Title} {p.Name}" : g.PlayerName;
+
     private static string BuildPrompt(GameState g, Conversation conv, Character c, string message)
     {
         var me = g.Nations[g.PlayerNation];
@@ -426,10 +441,11 @@ public sealed class DialogueService(TurnService turns, ILogger<DialogueService> 
         sb.AppendLine($"Colleagues: {string.Join(", ", colleagues)}");
         sb.AppendLine();
         if (own)
-            sb.AppendLine($"## The player is your own government ({me.Name}, led by {me.Leader}). You serve them; how loyally depends on your loyalty score.");
+            sb.AppendLine($"## The player is your own government ({me.Name}, led by {me.Leader}). You serve them; how loyally depends on your loyalty score."
+                + (g.PlayerName != "" ? $" The player is {Who(g)} in person; address them accordingly." : ""));
         else
         {
-            sb.AppendLine($"## The player: {Line(g, me)}");
+            sb.AppendLine($"## The player: {Line(g, me)}" + (g.PlayerName != "" ? $". You are speaking with {Who(g)} in person." : ""));
             sb.AppendLine($"Opinion between {them.Name} and {me.Name}: {g.Opinion(me.Code, them.Code)} (-100..100).");
             var ties = g.Treaties.Where(t => (t.A == me.Code && t.B == them.Code) || (t.A == them.Code && t.B == me.Code))
                 .Select(t => t.Type == "sanctions" ? $"{g.Nations[t.A].Name} sanctions {g.Nations[t.B].Name}" : t.Type.Replace('_', ' '));
@@ -468,7 +484,7 @@ public sealed class DialogueService(TurnService turns, ILogger<DialogueService> 
         var sb = new StringBuilder();
         sb.AppendLine($"Date: {g.DateLabel}. Summit subject: {conv.Subject}");
         sb.AppendLine();
-        sb.AppendLine($"## The player: {Line(g, me)}");
+        sb.AppendLine($"## The player: {Line(g, me)}" + (g.PlayerName != "" ? $". The player is {Who(g)} in person." : ""));
         sb.AppendLine();
         sb.AppendLine("## Delegates");
         foreach (var c in people)
@@ -509,6 +525,6 @@ public sealed class DialogueService(TurnService turns, ILogger<DialogueService> 
     }
 
     private static string Line(GameState g, Nation n) =>
-        $"{n.Name} ({n.Government}, leader {n.Leader}). GDP ${n.Gdp.ToString("0", Inv)}bn, growth {n.AnnualGrowth.ToString("0.0", Inv)}%, stability {n.Stability:0}, " +
-        $"treasury ${n.Treasury.ToString("0.#", Inv)}bn, debt ${n.Debt.ToString("0", Inv)}bn, troops {g.ArmyStrength(n.Code):0}k.";
+        $"{n.Name} ({n.Government}, leader {n.Leader}). {(g.IsMedieval() ? "wealth" : "GDP")} {Era.Money(g.Era, n.Gdp)}, growth {n.AnnualGrowth.ToString("0.0", Inv)}%, stability {n.Stability:0}, " +
+        $"treasury {Era.Money(g.Era, n.Treasury)}, debt {Era.Money(g.Era, n.Debt)}, troops {g.ArmyStrength(n.Code):0}k.";
 }

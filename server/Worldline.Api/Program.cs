@@ -22,10 +22,15 @@ builder.Services.AddHostedService<JobWorker>();
 builder.Services.AddSingleton<IWorldAi>(sp => sp.GetRequiredService<ClaudeWorldAi>());
 builder.Services.AddHttpClient<DeepSeekWorldAi>();
 builder.Services.AddSingleton<IWorldAi>(sp => sp.GetRequiredService<DeepSeekWorldAi>());
+builder.Services.AddHttpClient(nameof(VeniceWorldAi));
+builder.Services.AddSingleton<VeniceWorldAi>(sp => ActivatorUtilities.CreateInstance<VeniceWorldAi>(sp,
+    sp.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(VeniceWorldAi))));
+builder.Services.AddSingleton<IWorldAi>(sp => sp.GetRequiredService<VeniceWorldAi>());
 builder.Services.AddSingleton<IWorldAi, OfflineWorldAi>();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+if (args.Contains("--playtest")) { await Playtest.RunAsync(app.Services, args); return; }
 app.UseCors();
 
 var api = app.MapGroup("/api");
@@ -33,25 +38,33 @@ var api = app.MapGroup("/api");
 api.MapGet("/scenarios", (ScenarioService s) => s.All.Select(x => new
 {
     x.Id, x.Name, x.Description, x.StartYear, x.StartMonth,
-    x.MapVersion,
-    Nations = x.Nations.Select(n => new { n.Code, n.Name, n.Color, n.Gdp, n.Population, n.Government, n.Military, n.CapitalProvince }),
+    x.MapVersion, x.Era, x.MapFile,
+    Nations = x.Nations.Select(n => new { n.Code, n.Name, n.Color, n.Gdp, n.Population, n.Government, n.Military, n.CapitalProvince,
+        n.Short, n.Religion, n.Culture, n.TechGroup, n.Rank, n.Overlord, n.Dynasty, Ruler = n.Ruler?.Name, RulerTitle = n.Ruler?.Title, n.Description }),
 }));
 
-object SettingsView(SettingsService s) => new
+object SettingsView(SettingsService s, VeniceWorldAi venice) => new
 {
     Claude = new { Configured = s.Claude.IsSet, s.Claude.Source, s.Claude.Hint, Model = s.ClaudeModel, Models = SettingsService.ClaudeModels },
     DeepSeek = new { Configured = s.DeepSeek.IsSet, s.DeepSeek.Source, s.DeepSeek.Hint, Model = s.DeepSeekModel, Models = SettingsService.DeepSeekModels },
+    // Venice's list is live: filled once a key is tested. "" = Venice's own default model.
+    Venice = new
+    {
+        Configured = s.Venice.IsSet, s.Venice.Source, s.Venice.Hint, Model = s.VeniceModel,
+        Models = venice.KnownModels.Select(m => m.Id).ToArray(),
+        ModelDetails = venice.KnownModels,
+    },
 };
 
-api.MapGet("/settings", (SettingsService s) => SettingsView(s));
+api.MapGet("/settings", (SettingsService s, VeniceWorldAi v) => SettingsView(s, v));
 
-api.MapPut("/settings", (SettingsUpdate u, SettingsService s) =>
+api.MapPut("/settings", (SettingsUpdate u, SettingsService s, VeniceWorldAi v) =>
 {
     s.Update(u);
-    return SettingsView(s);
+    return SettingsView(s, v);
 });
 
-api.MapPost("/settings/test/{provider}", async (string provider, ClaudeWorldAi claude, DeepSeekWorldAi deepseek, CancellationToken ct) =>
+api.MapPost("/settings/test/{provider}", async (string provider, ClaudeWorldAi claude, DeepSeekWorldAi deepseek, VeniceWorldAi venice, CancellationToken ct) =>
 {
     try
     {
@@ -59,6 +72,7 @@ api.MapPost("/settings/test/{provider}", async (string provider, ClaudeWorldAi c
         {
             "claude" => await claude.TestAsync(ct),
             "deepseek" => await deepseek.TestAsync(ct),
+            "venice" => await venice.TestAsync(ct),
             _ => throw new AiProviderException("Unknown provider."),
         };
         return Results.Ok(new { ok = true, message });
@@ -77,6 +91,8 @@ api.MapPost("/games", async (NewGameRequest req, ScenarioService scenarios, Game
     if (!s.Nations.Any(n => n.Code == req.Nation)) return Results.BadRequest(new { error = "Unknown nation." });
     var g = scenarios.NewGame(s, req.Nation, req.Provider ?? "claude");
     if (req.Difficulty != null && Difficulty.Levels.Contains(req.Difficulty)) g.Difficulty = req.Difficulty;
+    if (req.Realism != null && Realism.Levels.Contains(req.Realism)) g.Realism = req.Realism;
+    if (!string.IsNullOrWhiteSpace(req.PlayerName)) Player.Claim(g, req.PlayerName);
     await store.SaveAsync(g);
     return Results.Ok(g);
 });
@@ -89,7 +105,7 @@ api.MapGet("/games/{id}", async (string id, GameStore store, ScenarioService sce
     if (g.MapVersion != current)
         return Results.Json(new { error = "This save was made on an older version of the map and can't be loaded. Start a new game to play on the new provinces." }, statusCode: 409);
     if (Adviser.Repair(g)) await store.SaveAsync(g);
-    if (g.Market is not { Ready: true } || g.Designs.Count == 0 || g.Bodies.Blocs.Count == 0 || g.AircraftDesigns.Count == 0 || g.TerrorGroups.Count == 0)
+    if (g.Market is not { Ready: true } || g.Designs.Count == 0 || !g.IsMedieval() && (g.Bodies.Blocs.Count == 0 || g.AircraftDesigns.Count == 0 || g.TerrorGroups.Count == 0))
     {
         Engine.EnsureSystems(g);
         Trade.Prepare(g);
@@ -225,6 +241,12 @@ api.MapPut("/games/{id}/options", async (string id, OptionsRequest req, GameStor
             if (!Difficulty.Levels.Contains(req.Difficulty)) return Results.BadRequest(new { error = "Unknown difficulty." });
             g.Difficulty = req.Difficulty;
         }
+        if (!string.IsNullOrWhiteSpace(req.PlayerName)) Player.Claim(g, req.PlayerName);
+        if (req.Realism != null)
+        {
+            if (!Realism.Levels.Contains(req.Realism)) return Results.BadRequest(new { error = "Unknown realism level." });
+            g.Realism = req.Realism;
+        }
         await store.SaveAsync(g);
         return Results.Ok(new { state = g });
     }
@@ -320,8 +342,13 @@ api.MapDelete("/games/{id}/advisor", async (string id, GameStore store) =>
     finally { gate.Release(); }
 });
 
-api.MapGet("/navy/catalogue", () => new { hulls = Navy.Hulls, modules = Navy.Modules, zones = Navy.Zones, policies = Policies.All, construction = Construction.Kinds,
-    techs = Tech.All, spyOps = Espionage.Ops, airKinds = Strategic.Kinds, permanent = Assembly.Permanent, frames = AirUnits.Frames, systems = AirUnits.Systems });
+api.MapGet("/navy/catalogue", (string? era) => era == Era.Medieval
+    ? (object)new { hulls = Array.Empty<object>(), modules = Array.Empty<object>(), zones = Navy.Zones, policies = Policies.For(Era.Medieval), construction = Construction.For(Era.Medieval),
+        techs = Tech.For(Era.Medieval), spyOps = Espionage.Ops, airKinds = Array.Empty<object>(), permanent = Array.Empty<string>(), frames = Array.Empty<object>(), systems = Array.Empty<object>(),
+        ships = Navy.MedievalDesigns.Select(m => new { m.Design.Id, m.Design.Name, m.Design.Cost, m.Design.Months, m.Design.Yard, m.Unlock, m.Help }),
+        units = Military.MedievalTypes, regions = Geography.Regions, faiths = MedievalRules.Faiths }
+    : new { hulls = Navy.Hulls, modules = Navy.Modules, zones = Navy.Zones, policies = Policies.For(Era.Modern), construction = Construction.For(Era.Modern),
+        techs = Tech.For(Era.Modern), spyOps = Espionage.Ops, airKinds = Strategic.Kinds, permanent = Assembly.Permanent, frames = AirUnits.Frames, systems = AirUnits.Systems });
 
 api.MapPost("/games/{id}/aircraft/preview", (DesignRequest req) =>
 {
@@ -559,11 +586,11 @@ static (Conversation? Conv, Character? Who, string? Error) ResolveTalk(GameState
     return (conv, who, null);
 }
 
-public sealed record NewGameRequest(string ScenarioId, string Nation, string? Provider, string? Difficulty = null);
+public sealed record NewGameRequest(string ScenarioId, string Nation, string? Provider, string? Difficulty = null, string? Realism = null, string? PlayerName = null);
 public sealed record TurnRequest(string? Orders, List<string>? OrderList, string? Provider);
 public sealed record TalkRequest(string? ConversationId, string? CharacterId, string? Nation, string? Message, string? Provider, string? Speaker);
 public sealed record AdviserRequest(string? Message, string? Provider);
-public sealed record OptionsRequest(string? Difficulty);
+public sealed record OptionsRequest(string? Difficulty, string? Realism = null, string? PlayerName = null);
 public sealed record DesignRequest(string? Name, string? Hull, List<string>? Modules);
 public sealed record SummitRequest(List<string>? Nations, List<string>? CharacterIds, string? Subject);
 public sealed record ParticipantRequest(string? Add, string? Remove);
