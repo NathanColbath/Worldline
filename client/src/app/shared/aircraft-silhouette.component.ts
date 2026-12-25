@@ -9,8 +9,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       <g transform="translate(60 40)">
         <path [attr.d]="body()" class="body" [class.stealth]="stealthy()" />
         @for (h of pylons(); track $index) { <rect [attr.x]="h.x - 1.5" [attr.y]="h.y" width="3" height="7" rx="1" [attr.fill]="h.color" /> }
-        @if (modules().includes('radar')) { <circle cx="0" [attr.cy]="nose() + 4" r="2.2" fill="#d9b45b" /> }
-        @if (frame() === 'awacs') { <ellipse cx="0" cy="2" rx="13" ry="4" fill="#c8cdd6" stroke="#2a3242" /> }
+        @if (modules().includes('radar')) { <circle cx="0" [attr.cy]="nose() + 4" r="2.2" fill="#c9a35b" /> }
+        @if (frame() === 'awacs') { <ellipse cx="0" cy="2" rx="13" ry="4" fill="#d6ccb6" stroke="#2a3242" /> }
       </g>
     </svg>
   `,
@@ -41,14 +41,14 @@ export class AircraftSilhouetteComponent {
   readonly pylons = computed(() => {
     const colors: Record<string, string> = {
       aam_short: '#e8e8e8', aam_long: '#ffffff', bombs: '#5a5a5a', guided_bombs: '#8a8a3a', cruise_missile: '#e8963a', anti_ship: '#d9534a',
-      ecm: '#338ced', fuel_tanks: '#9aa6bd', recon_pod: '#00a888', cannon: '#c8cdd6', engines: '#e24d8b', radar: '#d9b45b', stealth_coat: '#3a4252',
+      ecm: '#338ced', fuel_tanks: '#a89f8a', recon_pod: '#00a888', cannon: '#d6ccb6', engines: '#e24d8b', radar: '#c9a35b', stealth_coat: '#3a4252',
     };
     const span = this.frame() === 'bomber' ? 44 : this.frame() === 'drone' ? 32 : 22;
     const mods = this.modules().filter(m => !['radar', 'stealth_coat', 'engines'].includes(m));
     return mods.map((m, i) => {
       const side = i % 2 === 0 ? 1 : -1;
       const step = Math.floor(i / 2) + 1;
-      return { x: side * (span * step) / (Math.ceil(mods.length / 2) + 1), y: 6, color: colors[m] ?? '#c8cdd6' };
+      return { x: side * (span * step) / (Math.ceil(mods.length / 2) + 1), y: 6, color: colors[m] ?? '#d6ccb6' };
     });
   });
 }

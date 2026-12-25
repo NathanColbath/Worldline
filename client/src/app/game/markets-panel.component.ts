@@ -18,7 +18,7 @@ const MED_PHASE: Record<string, string> = { boom: 'Fat years', expansion: 'Good 
         <div class="card"><span>World</span><b [style.color]="phaseColor(e.phase)">{{ phaseName(e.phase) }}</b><em>{{ m() ? 'confidence' : 'index' }} {{ e.index.toFixed(0) }}</em></div>
         <div class="card"><span>{{ m() ? 'Lending rate' : 'Base rate' }}</span><b>{{ e.rate.toFixed(1) }}%</b><em>{{ e.bubble > 0.4 ? (m() ? 'speculation running hot' : 'bubble warning') : ' ' }}</em></div>
         @if (fin(); as f) {
-          <div class="card"><span>Your economy</span><b [style.color]="f.recession ? '#d0703d' : f.confidence > 0.2 ? '#4caf7a' : '#e0e1dd'">{{ f.recession ? (m() ? 'Hard times' : 'Recession') : f.confidence > 0.3 ? (m() ? 'Thriving' : 'Booming') : f.confidence < -0.15 ? 'Weak' : 'Steady' }}</b>
+          <div class="card"><span>Your economy</span><b [style.color]="f.recession ? '#d0703d' : f.confidence > 0.2 ? '#4caf7a' : '#ece3cf'">{{ f.recession ? (m() ? 'Hard times' : 'Recession') : f.confidence > 0.3 ? (m() ? 'Thriving' : 'Booming') : f.confidence < -0.15 ? 'Weak' : 'Steady' }}</b>
             <em>{{ f.growthEffect >= 0 ? '+' : '' }}{{ f.growthEffect.toFixed(1) }} pts growth</em></div>
           <div class="card"><span>Credit</span><b [class.bad]="['B','CCC','D'].includes(f.rating)">{{ f.rating }}</b><em>borrowing at {{ (rate() * 100).toFixed(1) }}%</em></div>
           @if (!m()) { <div class="card"><span>Unemployment</span><b>{{ f.unemployment.toFixed(1) }}%</b><em>{{ f.recession ? f.recessionMonths + ' months of recession' : ' ' }}</em></div> }
@@ -45,10 +45,10 @@ const MED_PHASE: Record<string, string> = { boom: 'Fat years', expansion: 'Good 
     }
   `,
   styles: `
-    h3 { margin: 0 0 8px; } h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #9aa6bd; margin: 12px 0 4px; }
+    h3 { margin: 0 0 8px; } h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #a89f8a; margin: 12px 0 4px; }
     .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
-    .card { background: #1b263b; border-radius: 6px; padding: 5px 8px; display: flex; flex-direction: column; font-size: 11px; color: #9aa6bd; }
-    .card b { color: #e0e1dd; font-size: 15px; text-transform: capitalize; } .card b.bad { color: #ef8a7a; } .card em { font-style: normal; font-size: 10px; }
+    .card { background: #19212e; border-radius: 6px; padding: 5px 8px; display: flex; flex-direction: column; font-size: 11px; color: #a89f8a; }
+    .card b { color: #ece3cf; font-size: 15px; text-transform: capitalize; } .card b.bad { color: #ef8a7a; } .card em { font-style: normal; font-size: 10px; }
     .crisis { margin: 2px 0; font-size: 12px; border-left: 3px solid #c0504d; padding-left: 6px; }
     .row { display: flex; gap: 6px; } .row input { width: 90px; }
     .small { font-size: 12px; } .muted { color: #8b96ab; }
@@ -75,7 +75,7 @@ export class MarketsPanelComponent {
   readonly series = computed(() => {
     const e = this.econ(), f = this.fin();
     const out = [{ name: 'World', color: '#6f8fb8', values: (e?.history ?? []).slice(-60) }];
-    if (f) out.push({ name: this.me()!.name, color: '#d9b45b', values: f.history.slice(-60) });
+    if (f) out.push({ name: this.me()!.name, color: '#c9a35b', values: f.history.slice(-60) });
     return out;
   });
   readonly labels = computed(() => {
@@ -84,7 +84,7 @@ export class MarketsPanelComponent {
   });
   readonly idx = (v: number) => (v == null ? '—' : v.toFixed(0));
   phaseName(p: string) { return this.m() ? MED_PHASE[p] ?? p : p; }
-  phaseColor(p: string) { return PHASE_COLOR[p] ?? '#e0e1dd'; }
+  phaseColor(p: string) { return PHASE_COLOR[p] ?? '#ece3cf'; }
   change(h: number[]) {
     if (h.length < 13) return ' ';
     const c = (h[h.length - 1] / h[h.length - 13] - 1) * 100;

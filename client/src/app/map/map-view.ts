@@ -293,7 +293,7 @@ function echelon(strengthK: number) {
   return strengthK < 20 ? 'XX' : strengthK < 60 ? 'XXX' : strengthK < 250 ? 'XXXX' : 'XXXXX';
 }
 
-export function computeArmies(g: GameState, map: MapData, selectedArmy: string | null, focusNation: string | null = null): { markers: MapMarker[]; routes: MapRoute[] } {
+export function computeArmies(g: GameState, map: MapData, selectedArmy: string | null, focusNation: string | null = null, detailArmy: string | null = null): { markers: MapMarker[]; routes: MapRoute[] } {
   const me = g.playerNation;
   const pairs = (a: string) => g.treaties.some(t => t.type === 'alliance' && ((t.a === me && t.b === a) || (t.b === me && t.a === a)));
   const enemies = new Set(g.wars.flatMap(w => (w.attackers.includes(me) ? w.defenders : w.defenders.includes(me) ? w.attackers : [])));
@@ -309,13 +309,26 @@ export function computeArmies(g: GameState, map: MapData, selectedArmy: string |
     stacks.set(a.province, stack + 1);
     const mine = a.owner === me;
     const affiliation = mine || pairs(a.owner) ? 'friend' : enemies.has(a.owner) ? 'hostile' : 'neutral';
+    // Which way the army faces: towards neighbouring land held by its enemies.
+    const foes = mine || pairs(a.owner) ? enemies : new Set(g.wars.flatMap(w => (w.attackers.includes(a.owner) ? w.defenders : w.defenders.includes(a.owner) ? w.attackers : [])));
+    let fx = 0, fy = 0;
+    for (const nb of g.provinces[a.province]?.neighbors ?? []) {
+      const q = g.provinces[nb], qp = pos.get(nb);
+      if (!q || !qp) continue;
+      const holder = q.controller || q.owner;
+      if (foes.has(holder)) { const d = Math.hypot(qp.x - p.x, qp.y - p.y) || 1; fx += (qp.x - p.x) / d; fy += (qp.y - p.y) / d; }
+    }
+    const fl = Math.hypot(fx, fy);
+    const facing: [number, number] | null = fl > 0.01 ? [fx / fl, fy / fl] : null;
+    const units = (a.formations ?? []).map(f => ({ name: f.name, type: f.type, strength: a.strength * f.share }));
     markers.push({
       id: a.id, x: p.x, y: p.y, stack, mine, selected: a.id === selectedArmy, affiliation,
       important: mine || enemies.has(a.owner) || a.owner === focusNation || (inWar.has(a.owner) && g.provinces[a.province]?.owner !== a.owner),
       color: g.nations[a.owner]?.color ?? '#555',
       echelon: echelon(a.strength),
       mechanized: (g.nations[a.owner]?.militaryQuality ?? 0) >= 1.15,
-      label: a.strength >= 1000 ? `${(a.strength / 1000).toFixed(1)}M` : `${Math.round(a.strength)}K`,
+      units: a.id === detailArmy ? units : undefined, facing, known: !a.formations?.some(f => f.type === 'unknown'), strength: a.strength,
+      label: `${a.estimated ? '~' : ''}${a.strength >= 1000 ? `${(a.strength / 1000).toFixed(1)}M` : `${Math.round(a.strength)}K`}`,
       title: `${g.nations[a.owner]?.name ?? a.owner} ${a.name}: ${Math.round(a.strength)}k troops, morale ${Math.round(a.morale * 100)}%`,
     });
     if (a.target && mine) {

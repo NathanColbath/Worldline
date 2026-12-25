@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { GameStore } from '../game.store';
 import { Character } from '../models';
 import { FlagComponent } from '../shared/flag.component';
+import { PortraitComponent } from '../shared/portrait.component';
+import { InstitutionsComponent } from './institutions.component';
+import { FactionsComponent } from './opinion-panel.component';
 
 const CIVIL = ['head_of_state', 'head_of_government', 'foreign', 'finance', 'defence', 'intelligence', 'opposition'];
 
@@ -9,9 +12,10 @@ const CIVIL = ['head_of_state', 'head_of_government', 'foreign', 'finance', 'def
 @Component({
   selector: 'wl-person',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PortraitComponent],
   template: `
     <div class="person" [class.open]="open()" (click)="open.set(!open())">
-      <div class="badge" [style.background]="'hsl(' + c().hue + ', 35%, 32%)'">{{ initials() }}</div>
+      <wl-portrait class="badge-p" [c]="c()" [size]="46" />
       <div class="info">
         <div class="name">{{ c().name }} <span class="age">{{ c().age }}</span>@if (isYou()) { <span class="you">You</span> }</div>
         <div class="title">{{ c().title }}{{ armyName() ? ' \u00b7 ' + armyName() : '' }}</div>
@@ -36,25 +40,26 @@ const CIVIL = ['head_of_state', 'head_of_government', 'foreign', 'finance', 'def
     </div>
   `,
   styles: `
-    .person { display: flex; gap: 10px; padding: 8px; border-radius: 8px; background: #16213a; border: 1px solid #243250; cursor: pointer; }
-    .person.open { border-color: #d9b45b; }
+    .person { display: flex; gap: 10px; padding: 8px; border-radius: 8px; background: #151d2a; border: 1px solid #29313f; cursor: pointer; }
+    .person.open { border-color: #c9a35b; }
+    .badge-p { flex: none; margin-top: -2px; }
     .badge { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 700 14px Georgia, serif; color: #f4e7c5; border: 2px solid rgba(244,231,197,0.4); }
     .info { flex: 1; min-width: 0; }
-    .you { margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 8px; background: #d9b45b; color: #1a2236; font-weight: 700; }
-    .name { font-weight: 600; font-size: 14px; } .age { color: #7d889e; font-weight: 400; font-size: 12px; }
-    .title { font-size: 12px; color: #9aa6bd; }
+    .you { margin-left: 6px; font-size: 10px; padding: 1px 6px; border-radius: 8px; background: #c9a35b; color: #1a2236; font-weight: 700; }
+    .name { font-weight: 600; font-size: 14px; } .age { color: #847c6a; font-weight: 400; font-size: 12px; }
+    .title { font-size: 12px; color: #a89f8a; }
     .traits { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
-    .traits span { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: #26344f; color: #cfd6e4; }
+    .traits span { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: #2a3342; color: #ddd3bd; }
     .bars { display: flex; gap: 10px; }
-    .bars label { flex: 1; font-size: 10px; color: #7d889e; display: flex; flex-direction: column; gap: 2px; }
-    .bars i { height: 4px; background: #1d2a44; border-radius: 2px; overflow: hidden; display: block; }
-    .bars b { display: block; height: 100%; background: #d9b45b; } .bars b.loy { background: #3fa66b; } .bars b.low { background: #c8453b; }
+    .bars label { flex: 1; font-size: 10px; color: #847c6a; display: flex; flex-direction: column; gap: 2px; }
+    .bars i { height: 4px; background: #1c2533; border-radius: 2px; overflow: hidden; display: block; }
+    .bars b { display: block; height: 100%; background: #c9a35b; } .bars b.loy { background: #3fa66b; } .bars b.low { background: #c8453b; }
     .info { position: relative; }
     .talk { position: absolute; top: 0; right: 0; font-size: 11px; padding: 2px 8px !important; }
-    .record { font-size: 11px; color: #cfd6e4; margin-top: 3px; }
-    .last { font-size: 12px; color: #b8c0d0; font-style: italic; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .memories { list-style: none; padding: 0; margin: 6px 0 0; font-size: 12px; color: #cfd6e4; display: flex; flex-direction: column; gap: 3px; }
-    .memories span { color: #d9b45b; font-size: 11px; margin-right: 4px; } .none { color: #7d889e; }
+    .record { font-size: 11px; color: #ddd3bd; margin-top: 3px; }
+    .last { font-size: 12px; color: #c4baa4; font-style: italic; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .memories { list-style: none; padding: 0; margin: 6px 0 0; font-size: 12px; color: #ddd3bd; display: flex; flex-direction: column; gap: 3px; }
+    .memories span { color: #c9a35b; font-size: 11px; margin-right: 4px; } .none { color: #847c6a; }
   `,
 })
 export class PersonComponent {
@@ -78,7 +83,7 @@ export class PersonComponent {
 @Component({
   selector: 'wl-government-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PersonComponent, FlagComponent],
+  imports: [PersonComponent, FlagComponent, InstitutionsComponent, FactionsComponent],
   template: `
     @if (nation(); as n) {
       <div class="head">
@@ -112,6 +117,15 @@ export class PersonComponent {
       }
       @for (o of vacant(); track o.id) { <p class="muted small">{{ o.title }}: vacant, filled next month.</p> }
 
+      @if (k() && mine()) {
+        <h3>Factions</h3>
+        <wl-factions />
+      }
+      @if (k()) {
+        <h3>Institutions</h3>
+        <wl-institutions [code]="n.code" [mine]="mine()" />
+      }
+
       @if (mine()) {
         <h3>Create a position</h3>
         <div class="regime">
@@ -121,7 +135,7 @@ export class PersonComponent {
             @for (p of portfolios; track p.id) { <option [value]="p.id">{{ p.label }}</option> }
           </select>
         </div>
-        <p class="hint">{{ newPortfolio() ? portfolioEffect(newPortfolio()) : 'Picked from the title\'s words, or Special (the game master decides).' }} Each office costs a little each month, and more than four start to weigh on stability.</p>
+        <p class="hint">{{ newPortfolio() ? portfolioEffect(newPortfolio()) : 'Picked from the title’s words, or Special (the game master decides).' }} Each office costs a little each month, and more than four start to weigh on stability.</p>
         <button type="button" class="tiny" [disabled]="!newTitle().trim() || createdCount() >= 8" (click)="createOffice()">Create office ({{ createdCount() }}/8)</button>
       }
 
@@ -167,19 +181,19 @@ export class PersonComponent {
   styles: `
     .head { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
     h2 { margin: 0; font-family: Georgia, serif; font-size: 21px; }
-    .gov { margin: 2px 0 4px; color: #9aa6bd; font-size: 13px; }
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 16px 0 8px; }
+    .gov { margin: 2px 0 4px; color: #a89f8a; font-size: 13px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 16px 0 8px; }
     .row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
     wl-person { display: block; margin-bottom: 6px; }
     .acts { display: flex; justify-content: flex-end; margin-top: -4px; }
     .tiny { font-size: 11px; padding: 3px 9px !important; }
     .promote { margin-bottom: 8px; }
-    .fallen { font-size: 12px; color: #9aa6bd; padding-left: 16px; }
-    .inst { margin: 0 0 4px; font-size: 12px; color: #b8c0d0; }
+    .fallen { font-size: 12px; color: #a89f8a; padding-left: 16px; }
+    .inst { margin: 0 0 4px; font-size: 12px; color: #c4baa4; }
     .btns { display: flex; flex-wrap: wrap; gap: 5px; }
     .regime { display: flex; gap: 6px; margin-top: 6px; } .regime input { flex: 1; min-width: 0; } .regime select { max-width: 45%; }
-    .portfolio { margin: -4px 0 2px 4px; font-size: 11px; color: #d9b45b; }
-    .hint { font-size: 11px; color: #7d889e; margin: 4px 0 6px; } .muted.small { font-size: 12px; color: #7d889e; margin: 2px 0; }
+    .portfolio { margin: -4px 0 2px 4px; font-size: 11px; color: #c9a35b; }
+    .hint { font-size: 11px; color: #847c6a; margin: 4px 0 6px; } .muted.small { font-size: 12px; color: #847c6a; margin: 2px 0; }
   `,
 })
 export class GovernmentPanelComponent {

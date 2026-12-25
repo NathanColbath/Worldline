@@ -74,21 +74,21 @@ type Provider = 'claude' | 'deepseek' | 'venice';
   styles: `
     .backdrop { position: fixed; inset: 0; background: rgba(5, 8, 14, 0.7); z-index: 30; }
     .dialog { position: fixed; z-index: 31; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, 94vw);
-      max-height: 90vh; overflow-y: auto; background: #111a2b; border: 1px solid #2b3a58; border-radius: 12px; padding: 20px 22px; }
+      max-height: 90vh; overflow-y: auto; background: #10161f; border: 1px solid #2b3a58; border-radius: 12px; padding: 20px 22px; }
     header { display: flex; justify-content: space-between; align-items: center; }
     h2 { margin: 0; font-family: Georgia, serif; font-size: 24px; color: #f4e7c5; }
-    .x { background: none !important; border: none !important; font-size: 18px; color: #9aa6bd !important; }
-    .intro { color: #9aa6bd; font-size: 13px; margin: 8px 0 14px; }
-    .provider { background: #16213a; border: 1px solid #26344f; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .x { background: none !important; border: none !important; font-size: 18px; color: #a89f8a !important; }
+    .intro { color: #a89f8a; font-size: 13px; margin: 8px 0 14px; }
+    .provider { background: #151d2a; border: 1px solid #2a3342; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
     .title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
     h3 { margin: 0; font-size: 16px; }
     .status { font-size: 12px; color: #c9a2a2; } .status.ok { color: #8fd18a; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #9aa6bd; margin-bottom: 10px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #a89f8a; margin-bottom: 10px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     .danger:hover { border-color: #a04048 !important; color: #ff8a8a; }
     .result { font-size: 13px; margin: 10px 0 0; color: #8fd18a; } .result.bad { color: #ff9a8a; }
-    .help { font-size: 12px; color: #7d889e; margin: 10px 0 0; }
-    .sub { color: #6f7a90; }
+    .help { font-size: 12px; color: #847c6a; margin: 10px 0 0; }
+    .sub { color: #766f5f; }
   `,
 })
 export class SettingsDialogComponent {

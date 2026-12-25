@@ -19,32 +19,59 @@ import { ActionsPanelComponent } from './actions-panel.component';
 import { ArmyCardComponent } from './army-card.component';
 import { TalksPanelComponent } from './talks-panel.component';
 import { FlagComponent } from '../shared/flag.component';
+import { IconComponent } from '../shared/icon.component';
+import { PortraitComponent } from '../shared/portrait.component';
+import { AudioService } from '../shared/audio.service';
+import { EpilogueComponent, ExilePanelComponent } from './fate.component';
+import { CoachComponent } from './coach.component';
+import { DeploymentComponent } from './deployment.component';
+import { MapFx } from '../map/frontline';
 
 @Component({
   selector: 'wl-game-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [WorldMapComponent, SidePanelComponent, ReportModalComponent, PlanPanelComponent, BattleMapComponent,
-    DateControlComponent, EventCardComponent, ActionsPanelComponent, ArmyCardComponent, TalksPanelComponent, ShipDesignerComponent, ChoiceCardComponent, YearReviewComponent, AircraftDesignerComponent, FlagComponent, FormsModule],
+    DateControlComponent, EventCardComponent, ActionsPanelComponent, ArmyCardComponent, TalksPanelComponent, ShipDesignerComponent, ChoiceCardComponent, YearReviewComponent, AircraftDesignerComponent, FlagComponent, FormsModule,
+    IconComponent, PortraitComponent, EpilogueComponent, ExilePanelComponent, CoachComponent, DeploymentComponent],
   template: `
     @if (store.game(); as g) {
       <header class="top">
-        <button type="button" class="ghost" (click)="store.leave()" title="Back to menu">&#9776;</button>
-        <wl-flag [svg]="store.player()?.flag" [alt]="(store.player()?.name ?? '') + ' flag'" style="--flag-w: 30px" />
-        <strong class="nation">{{ store.player()?.name }}</strong>
-        <span class="pill">{{ store.medieval() ? 'Wealth' : 'GDP' }} {{ money(store.player()?.gdp ?? 0) }}</span>
-        <span class="pill">Treasury {{ money(store.player()?.treasury ?? 0) }}</span>
-        <span class="pill" [class.bad]="(store.player()?.stability ?? 0) < 35">Stability {{ (store.player()?.stability ?? 0).toFixed(0) }}</span>
-        <span class="spacer"></span>
-        <div class="modes">
-          @for (m of modes; track m.id) {
-            <button type="button" [class.on]="store.mapMode() === m.id" (click)="store.mapMode.set(m.id)">{{ m.label }}</button>
+        <button type="button" class="ghost ic" (click)="store.leave()" title="Back to the menu"><wl-icon name="menu" /></button>
+        <div class="crest"><wl-flag [svg]="store.player()?.flag" [alt]="(store.player()?.name ?? '') + ' flag'" style="--flag-w: 34px" /></div>
+        <div class="who">
+          <strong class="nation">{{ store.player()?.name }}</strong>
+          <span class="ruler">
+            @if (g.fate?.status === 'exile') { <b class="exiled">In exile</b> }
+            @else if (g.fate?.status === 'fallen') { <b class="exiled">Fallen from power</b> }
+            @else if (g.fate?.status === 'ended') { <b class="exiled">The end</b> }
+            @else { {{ me()?.title }} {{ me()?.name }} }
+          </span>
+        </div>
+        @if (me(); as c) { <wl-portrait class="mini" [c]="c" [size]="30" /> }
+        <div class="gauges">
+          @for (k of gauges(); track k.key) {
+            <div class="gauge" [class.bad]="k.bad" [title]="k.hint">
+              <wl-icon [name]="k.icon" [size]="15" />
+              <div><span class="gl">{{ k.label }}</span><span class="gv">{{ k.value }}
+                @if (k.delta) { <i [class.up]="k.good" [class.down]="!k.good">{{ k.delta }}</i> }</span></div>
+            </div>
           }
         </div>
-        <button type="button" class="ghost talks-btn" title="Talks: speak to leaders, envoys and your own people" (click)="toggleTalks()">
-          &#128172; Talks @if (store.unreadTalks() + store.pendingDeals()) { <b>{{ store.unreadTalks() + store.pendingDeals() }}</b> }
+        <span class="spacer"></span>
+        <label class="modesel" title="What the map shows">
+          <wl-icon name="map" [size]="15" />
+          <select [value]="store.mapMode()" (change)="store.mapMode.set($any($event.target).value)">
+            @for (m of modes; track m.id) { <option [value]="m.id" [selected]="store.mapMode() === m.id">{{ m.label }} map</option> }
+          </select>
+        </label>
+        <button type="button" class="ghost ic talks-btn" title="Talks: speak to leaders, envoys and your own people" (click)="toggleTalks()">
+          <wl-icon name="talks" /> @if (store.unreadTalks() + store.pendingDeals()) { <b>{{ store.unreadTalks() + store.pendingDeals() }}</b> }
         </button>
-        <button type="button" class="ghost" title="Month in review (the Gazette)" (click)="store.openGazette()" [disabled]="!g.history.length">&#128240;</button>
-        <button type="button" class="ghost" title="Settings: API keys and models" (click)="store.settingsOpen.set(true)">&#9881;</button>
+        <button type="button" class="ghost ic" title="Month in review (the Gazette)" (click)="store.openGazette()" [disabled]="!g.history.length"><wl-icon name="gazette" /></button>
+        <button type="button" class="ghost ic" [title]="audio.music() ? 'Music on (click to mute)' : 'Music off (click to play)'" (click)="audio.setMusic(!audio.music()); audio.setSfx(audio.music())">
+          <wl-icon [name]="audio.music() ? 'sound' : 'mute'" /></button>
+        <button type="button" class="ghost ic" title="How to play" (click)="coach.set(0)"><wl-icon name="help" /></button>
+        <button type="button" class="ghost ic" title="Settings: API keys and models" (click)="store.settingsOpen.set(true)"><wl-icon name="settings" /></button>
       </header>
 
       <main [style.--side-w.px]="store.sideWidth()">
@@ -53,7 +80,7 @@ import { FlagComponent } from '../shared/flag.component';
           @if (store.map(); as map) {
             <wl-world-map #worldMap [data]="map" [fills]="view().fills" [patterns]="view().patterns" [labels]="labels()"
                           [markers]="armies().markers" [routes]="routes()" [pins]="pins()" (pinClick)="openPin($event)"
-                          [battles]="battles()" (battleClick)="openBattle($event)" [fronts]="fronts()" [attacks]="attacks()" [flows]="flows()" [chokes]="chokes()" [ships]="ships()" [sites]="sites()" [icons]="icons()" [hubs]="hubs()" [bases]="bases()" [towns]="towns()" [roads]="roads()" [movers]="movers()" (fleetClick)="onFleet($event)"
+                          [battles]="battles()" (battleClick)="openBattle($event)" [fronts]="fronts()" [attacks]="attacks()" [flows]="flows()" [chokes]="chokes()" [ships]="ships()" [sites]="sites()" [icons]="icons()" [hubs]="hubs()" [bases]="bases()" [towns]="towns()" [roads]="roads()" [movers]="movers()" [effects]="effects()" (fleetClick)="onFleet($event)"
                           [selectedProvince]="store.selectedProvince()" [highlightNation]="store.selectedNation()"
                           [targeting]="!!store.selectedArmy() || store.planning()"
                           (provinceClick)="store.selectProvince($event)" (markerClick)="onArmy($event)" (hover)="hovered.set($event)" />
@@ -72,6 +99,7 @@ import { FlagComponent } from '../shared/flag.component';
           <wl-date-control class="clock" />
           @if (store.planning()) { <wl-plan-panel class="planner" /> }
           @else if (store.inspectedArmy()) { <wl-army-card class="planner" /> }
+          @else if (g.fate?.status === 'exile') { <wl-exile-panel class="planner" /> }
           @if (store.mapMode() === 'war') {
             <div class="legend"><span><i style="background:#3f74c9"></i>Your side</span><span><i style="background:#c4473c"></i>Enemies</span>
               <span><i style="background:#ff4a3a; height:3px"></i>Your fronts</span><span><i style="background:#f0a040; height:3px"></i>Other fronts</span></div>
@@ -105,6 +133,9 @@ import { FlagComponent } from '../shared/flag.component';
         <wl-side-panel class="side" />
       </main>
 
+      <wl-epilogue />
+      @if (store.focusArmy()) { <wl-deployment /> }
+      @if (coach() !== null) { <wl-coach [step]="coach()!" (stepChange)="coach.set($event)" /> }
       @if (store.gazette(); as r) { <wl-report-modal [report]="r" /> }
       @if (store.designerOpen()) { <wl-ship-designer /> }
       @if (store.aircraftDesignerOpen()) { <wl-aircraft-designer /> }
@@ -113,18 +144,39 @@ import { FlagComponent } from '../shared/flag.component';
     }
   `,
   styles: `
-    :host { display: grid; grid-template-rows: auto 1fr; height: 100vh; }
-    .top { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: #0b111d; border-bottom: 1px solid #1f2b44; }
-    .nation { font-family: Georgia, serif; font-size: 18px; }
+    :host { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); height: 100vh; overflow: hidden; }
+    @media (max-width: 1400px) { .gl { display: none; } .gauge { padding: 4px 7px; } }
+    @media (max-width: 1250px) { .ruler, .mini { display: none !important; } .gv i { display: none; } }
+    @media (max-width: 1100px) { .gauge:nth-child(n+3) { display: none; } .modesel wl-icon { display: none; } }
+    .top { display: flex; align-items: center; gap: 10px; padding: 6px 12px; position: relative; z-index: 10; min-width: 0; overflow: hidden;
+      background: var(--grain), linear-gradient(180deg, #1a212d, #0e131b); border-bottom: 1px solid var(--brass-lo);
+      box-shadow: 0 1px 0 rgba(201,163,91,0.25), 0 6px 18px rgba(0,0,0,0.5); }
+    .crest { padding: 3px; border-radius: 4px; border: 1px solid var(--brass-lo); background: #0d121a; line-height: 0; box-shadow: inset 0 0 0 1px rgba(201,163,91,0.3); }
+    .who { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+    .nation { font-family: var(--serif); font-size: 19px; color: var(--parchment); letter-spacing: 0.02em; }
+    .ruler { font: italic 12px var(--serif); color: var(--muted); white-space: nowrap; }
+    .exiled { font: 700 10px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: #ef8a7a; font-style: normal; }
+    .mini { margin-left: -2px; }
+    .gauges { display: flex; gap: 4px; margin-left: 6px; }
+    .gauge { display: flex; align-items: center; gap: 6px; padding: 3px 9px 3px 7px; border-radius: 4px; background: rgba(0,0,0,0.25); border: 1px solid var(--line); color: var(--brass); }
+    .gauge.bad { border-color: #6b2a22; color: #ef8a7a; }
+    .gauge div { display: flex; flex-direction: column; line-height: 1.1; }
+    .gl { font: 600 9px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+    .gv { font: 600 13px var(--sans); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .gv i { font-style: normal; font-size: 10.5px; margin-left: 3px; }
+    .modesel { display: flex; align-items: center; gap: 6px; color: var(--brass); }
+    .modesel select { font-size: 12.5px; padding: 4px 8px; background: #0d121a; }
+    .ic { display: grid !important; place-items: center; width: 34px; height: 34px; padding: 0 !important; color: var(--brass-hi) !important; position: relative; }
+    .ic:hover { background: rgba(201,163,91,0.1) !important; }
     .swatch { width: 16px; height: 16px; border-radius: 4px; }
-    .pill { font-size: 12px; padding: 3px 9px; border-radius: 12px; background: #1b263b; font-variant-numeric: tabular-nums; }
+    .pill { font-size: 12px; padding: 3px 9px; border-radius: 12px; background: #19212e; font-variant-numeric: tabular-nums; }
     .pill.bad { background: #5a2027; }
     .spacer { flex: 1; }
-    .modes { display: flex; gap: 2px; background: #1b263b; border-radius: 8px; padding: 2px; }
-    .modes button { background: none !important; border: none !important; color: #9aa6bd !important; padding: 5px 10px !important; border-radius: 6px !important; font-size: 12px; }
-    .modes button.on { background: #2c3d5e !important; color: #fff !important; }
-    .talks-btn b { background: #d9b45b; color: #12100b; border-radius: 10px; padding: 0 6px; font-size: 11px; margin-left: 4px; }
-    .ghost { background: none; border: 1px solid #26344f; color: #e0e1dd; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+    .modes { display: flex; gap: 2px; background: #19212e; border-radius: 8px; padding: 2px; }
+    .modes button { background: none !important; border: none !important; color: #a89f8a !important; padding: 5px 10px !important; border-radius: 6px !important; font-size: 12px; }
+    .modes button.on { background: #39404f !important; color: #fff !important; }
+    .talks-btn b { position: absolute; top: -3px; right: -4px; background: var(--wax); color: #fbe3d6; border-radius: 9px; padding: 0 5px; font-size: 10px; line-height: 16px; }
+    .ghost { background: none; border: 1px solid transparent; color: var(--text); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
     main { display: grid; grid-template-columns: 1fr var(--side-w, 380px); min-height: 0; position: relative; }
     .resizer { position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; z-index: 9; touch-action: none; }
     .resizer:hover, .resizer:active { background: rgba(217, 180, 91, 0.45); }
@@ -133,32 +185,97 @@ import { FlagComponent } from '../shared/flag.component';
     .side { min-height: 0; }
     .actions { position: absolute; left: 12px; top: 12px; bottom: 12px; z-index: 4; }
     .actions-tab { position: absolute; left: 12px; bottom: 12px; z-index: 4; display: flex; gap: 8px; align-items: center; }
-    .actions-tab b { background: #d9b45b; color: #12100b; border-radius: 10px; padding: 0 7px; font-size: 12px; }
+    .actions-tab b { background: #c9a35b; color: #12100b; border-radius: 10px; padding: 0 7px; font-size: 12px; }
     .clock { position: absolute; right: 12px; top: 12px; z-index: 5; }
     .planner { position: absolute; right: 12px; top: 104px; z-index: 5; }
     .decision { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; }
     .card { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 6; }
-    .banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #3b2f12; border: 1px solid #d9b45b; padding: 6px 14px; border-radius: 8px; font-size: 13px; z-index: 5; }
+    .banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #3b2f12; border: 1px solid #c9a35b; padding: 6px 14px; border-radius: 8px; font-size: 13px; z-index: 5; }
     .hover { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(15, 23, 38, 0.9); padding: 5px 10px; border-radius: 6px; font-size: 13px; pointer-events: none; }
     .toast { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); background: #1f3b2c; border: 1px solid #3fa66b; padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 7; }
     .error { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); background: #3a1a1f; border: 1px solid #a04048; color: #ffd0d0; padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 7; max-width: 70%; }
-    .link { background: none; border: none; color: #8fb6ff; cursor: pointer; padding: 0; text-decoration: underline; }
+    .link { background: none; border: none; color: #e0c27a; cursor: pointer; padding: 0; text-decoration: underline; }
     .legend { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 12px; background: rgba(13,20,34,0.9);
       padding: 6px 12px; border-radius: 10px; font-size: 12px; z-index: 3; }
-    .legend span { display: flex; align-items: center; gap: 5px; } .legend .muted { color: #8994a9; }
+    .legend span { display: flex; align-items: center; gap: 5px; } .legend .muted { color: #968e7b; }
     .legend { flex-wrap: wrap; max-width: 70%; justify-content: center; }
     .legend.right { left: auto; right: 60px; transform: none; max-width: 52%; } .legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
     @media (max-width: 1100px) { .actions { width: 300px; } }
     @media (max-width: 900px) {
       .resizer { display: none; }
       main { grid-template-columns: 1fr; grid-template-rows: 60vh auto; overflow-y: auto; }
-      .modes, .pill { display: none; }
+      .modes, .pill, .gauges, .who .ruler, .mini { display: none; }
       .actions { top: auto; height: 50%; }
     }
   `,
 })
 export class GameScreenComponent {
   readonly store = inject(GameStore);
+  readonly audio = inject(AudioService);
+  /** The guided tour: a step index, or null when closed. Opens by itself on the first game. */
+  readonly coach = signal<number | null>(localStorage.getItem('wl.coached') ? null : 0);
+  readonly me = computed(() => { const g = this.store.game(); return g?.characters.find(c => c.id === (g.fate?.status === 'exile' ? g.fate.fallen : g.playerCharacterId)) ?? null; });
+  /** Key numbers in the command bar, with last month's change. */
+  readonly gauges = computed(() => {
+    const g = this.store.game(), n = this.store.player();
+    if (!g || !n) return [];
+    const ch = g.history[g.history.length - 1]?.changes ?? [];
+    const d = (key: string, unit: 'money' | 'pts') => {
+      const c = ch.find(x => x.key === key);
+      if (!c) return { delta: '', good: true };
+      const v = c.after - c.before;
+      return { delta: (v > 0 ? '\u25B2' : '\u25BC') + (unit === 'money' ? fmtMoney(Math.abs(v)) : Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0)), good: (v > 0) === c.upIsGood };
+    };
+    const out = [
+      { key: 'gdp', icon: 'gdp', label: this.store.medieval() ? 'Wealth' : 'GDP', value: fmtMoney(n.gdp), bad: n.annualGrowth < 0, hint: `Growing ${n.annualGrowth.toFixed(1)}% a year`, ...d('gdp', 'money') },
+      { key: 'treasury', icon: 'treasury', label: 'Treasury', value: fmtMoney(n.treasury), bad: n.lastBudget.net < 0, hint: `Last month's balance ${fmtMoney(n.lastBudget.net)}`, ...d('treasury', 'money') },
+      { key: 'stability', icon: 'stability', label: 'Stability', value: n.stability.toFixed(0), bad: n.stability < 35, hint: 'Below 35 the country starts to come apart', ...d('stability', 'pts') },
+    ];
+    if (!this.store.medieval() && n.politics) out.push({ key: 'approval', icon: 'approval', label: 'Approval', value: `${n.politics.approval.toFixed(0)}%`, bad: n.politics.approval < 30, hint: 'Under 30%, parliament may move to impeach you', ...d('approval', 'pts') });
+    if (g.fate?.status === 'exile') out.push({ key: 'exile_support', icon: 'exile', label: 'Return', value: `${g.fate.support.toFixed(0)}%`, bad: g.fate.support < 30, hint: 'Support at home for your return', ...d('exile_support', 'pts') });
+    return out;
+  });
+  /** End-of-month animations: battles flash, captures ripple, coups pulse. */
+  readonly effects = signal<MapFx[]>([]);
+  private seenTurns = -1;
+  private readonly onNewMonth = effect(() => {
+    const g = this.store.game(), map = this.store.map();
+    if (!g || !map) return;
+    const n = g.history.length;
+    untracked(() => {
+      if (this.seenTurns < 0 || n <= this.seenTurns) { this.seenTurns = n; return; }
+      this.seenTurns = n;
+      const r = g.history[n - 1];
+      const pos = new Map(map.provinces.map(p => [p.id, p]));
+      const fx: MapFx[] = [];
+      let delay = 0;
+      for (const b of r.battleRecords ?? []) {
+        const p = pos.get(b.province); if (!p) continue;
+        fx.push({ x: p.x, y: p.y, kind: b.attackerWon ? 'capture' : 'battle', color: g.nations[b.attacker]?.color, delay: delay });
+        delay += 250;
+      }
+      for (const e of r.events ?? []) {
+        if (!/coup|seized power|overthrown|junta|toppl/i.test(e.title)) continue;
+        const p = e.province ? pos.get(e.province) : null; if (p) fx.push({ x: p.x, y: p.y, kind: 'coup', delay: 400 });
+      }
+      this.effects.set(fx.slice(0, 40));
+      // Sound: the stamp of a new month, then what it brought.
+      const mine = (r.battleRecords ?? []).some(b => b.attacker === g.playerNation || b.defenders.includes(g.playerNation));
+      this.audio.play('stamp');
+      setTimeout(() => this.audio.play(mine ? 'battle' : 'news'), 450);
+      if (g.fate?.status === 'fallen') setTimeout(() => this.audio.play('alarm'), 1300);
+      else if ((g.choices ?? []).some(c => !c.resolved)) setTimeout(() => this.audio.play('chime'), 1300);
+    });
+  });
+  /** The score follows the player's situation. */
+  private readonly moodWatch = effect(() => {
+    const g = this.store.game();
+    if (!g) { this.audio.setMood('silent'); return; }
+    const n = g.nations[g.playerNation];
+    const crisis = g.fate?.status === 'exile' || g.fate?.status === 'fallen' || n?.strife?.stage === 'crisis' || n?.strife?.stage === 'civil_war';
+    const war = g.wars.some(w => w.attackers.includes(g.playerNation) || w.defenders.includes(g.playerNation));
+    this.audio.setMood(g.fate?.status === 'ended' ? 'peace' : crisis ? 'crisis' : war ? 'war' : 'peace');
+  });
   readonly hovered = signal<string | null>(null);
   private readonly worldMap = viewChild<WorldMapComponent>('worldMap');
   readonly modes: { id: MapMode; label: string }[] = [

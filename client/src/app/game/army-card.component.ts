@@ -25,6 +25,7 @@ const TYPE_LABEL: Record<string, string> = {
           <div><h3>{{ a.name }}</h3><span class="sub">{{ store.nationName(a.owner) }} \u00b7 {{ store.provinceName(a.province) }}{{ a.target ? ' \u2192 ' + store.provinceName(a.target) : '' }}</span></div>
           <button type="button" class="x" (click)="store.inspectedArmy.set(null)">\u2715</button>
         </header>
+        <button type="button" class="detail" (click)="store.focusArmy.set(a.id)" title="Open a detailed view of its divisions, battalions and the enemy facing it">⌖ Detailed view</button>
         <div class="stats">
           <div><span>Troops</span><b>{{ troops(a.strength) }}</b></div>
           <div><span>Morale</span><b>{{ a.morale | percent }}</b></div>
@@ -111,31 +112,32 @@ const TYPE_LABEL: Record<string, string> = {
     }
   `,
   styles: `
+    .detail { width: 100%; margin: 6px 0 2px; font-size: 12px; padding: 5px 9px !important; color: var(--brass-hi) !important; }
     .supply { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 6px 0; }
-    .supply span { color: #7d889e; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
-    .supply .meter { flex: 1; height: 6px; background: #1d2a44; border-radius: 3px; overflow: hidden; }
+    .supply span { color: #847c6a; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .supply .meter { flex: 1; height: 6px; background: #1c2533; border-radius: 3px; overflow: hidden; }
     .supply .meter i { display: block; height: 100%; background: #3fa66b; }
     .supply.s-strained .meter i { background: #c8a24b; } .supply.s-low .meter i, .supply.s-cut-off .meter i { background: #c8453b; }
     .supply.s-low b, .supply.s-cut-off b { color: #ff8a7a; } .supply em { color: #ef8a7a; font-style: normal; }
-    .card { width: 340px; max-height: calc(100vh - 160px); overflow-y: auto; background: rgba(15, 22, 38, 0.97); border: 1px solid #33415c; border-radius: 12px; padding: 12px 14px; box-shadow: 0 12px 36px rgba(0,0,0,0.5); }
+    .card { width: 340px; max-height: calc(100vh - 160px); overflow-y: auto; background: rgba(15, 22, 38, 0.97); border: 1px solid #3a4252; border-radius: 12px; padding: 12px 14px; box-shadow: 0 12px 36px rgba(0,0,0,0.5); }
     header { display: flex; gap: 10px; align-items: center; }
-    h3 { margin: 0; font-family: Georgia, serif; font-size: 18px; } .sub { font-size: 12px; color: #9aa6bd; }
-    .x { margin-left: auto; background: none !important; border: none !important; color: #9aa6bd !important; }
+    h3 { margin: 0; font-family: Georgia, serif; font-size: 18px; } .sub { font-size: 12px; color: #a89f8a; }
+    .x { margin-left: auto; background: none !important; border: none !important; color: #a89f8a !important; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
-    .stats div { background: #1b263b; border-radius: 6px; padding: 5px 8px; display: flex; flex-direction: column; font-size: 11px; color: #9aa6bd; }
-    .stats b { color: #e0e1dd; font-size: 15px; }
+    .stats div { background: #19212e; border-radius: 6px; padding: 5px 8px; display: flex; flex-direction: column; font-size: 11px; color: #a89f8a; }
+    .stats b { color: #ece3cf; font-size: 15px; }
     .mix { display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin-bottom: 8px; } .mix i { display: block; height: 100%; }
     .formations { list-style: none; padding: 0; margin: 0 0 6px; font-size: 12px; }
-    .formations li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid #1f2b44; }
+    .formations li { display: flex; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px solid #232b38; }
     .fn { flex: 1; } .dot { width: 9px; height: 9px; border-radius: 2px; flex: none; }
-    h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 12px 0 6px; }
-    .chk { margin: 0; accent-color: #d9b45b; } .split { flex-wrap: wrap; }
+    h4 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 12px 0 6px; }
+    .chk { margin: 0; accent-color: #c9a35b; } .split { flex-wrap: wrap; }
     .row { display: flex; gap: 6px; margin-top: 6px; } .row select { flex: 1; min-width: 0; } .row input { width: 70px; }
     .acts { margin-top: 12px; } .acts button { flex: 1; }
-    .hint, .muted { font-size: 11px; color: #7d889e; margin: 4px 0 0; }
-    .lent, .op { font-size: 12px; margin: 4px 0; padding: 5px 8px; border-radius: 6px; background: #1b263b; color: #cfd6e4; }
-    .lent { border-left: 3px solid #d9b45b; } .op { border-left: 3px solid #6b9aa8; }
-    .stances { flex-wrap: wrap; } .stances button.on { background: #d9b45b; color: #1a2236; border-color: #d9b45b; }
+    .hint, .muted { font-size: 11px; color: #847c6a; margin: 4px 0 0; }
+    .lent, .op { font-size: 12px; margin: 4px 0; padding: 5px 8px; border-radius: 6px; background: #19212e; color: #ddd3bd; }
+    .lent { border-left: 3px solid #c9a35b; } .op { border-left: 3px solid #6b9aa8; }
+    .stances { flex-wrap: wrap; } .stances button.on { background: #c9a35b; color: #1a2236; border-color: #c9a35b; }
   `,
 })
 export class ArmyCardComponent {

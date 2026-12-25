@@ -1,3 +1,4 @@
+import { ChangesComponent } from './rivals-panel.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { GameStore, fmtTroops } from '../game.store';
 import { TurnReport, WorldEvent } from '../models';
@@ -14,7 +15,7 @@ const SECTIONS: { kind: string; title: string }[] = [
 @Component({
   selector: 'wl-report-modal',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MapSnippetComponent],
+  imports: [MapSnippetComponent, ChangesComponent],
   template: `
     <div class="backdrop" (click)="store.gazette.set(null)"></div>
     <article class="paper" role="dialog" aria-label="Monthly newspaper">
@@ -46,6 +47,10 @@ const SECTIONS: { kind: string; title: string }[] = [
                 <div class="av">🎖</div>
                 <div><b>From your Chief of Staff</b><p>{{ report().advisorNote }}</p></div>
               </div>
+            }
+            @if (report().changes?.length) { <wl-changes class="chg" [changes]="report().changes" [light]="true" /> }
+            @if (report().cliffhangers?.length) {
+              <div class="next"><b>Next month</b>@for (t of report().cliffhangers; track $index) { <p>{{ t }}</p> }</div>
             }
           </aside>
         </section>
@@ -122,6 +127,9 @@ const SECTIONS: { kind: string; title: string }[] = [
     </article>
   `,
   styles: `
+    .chg { display: block; margin-top: 10px; }
+    .next { margin-top: 10px; padding: 8px 10px; border: 1px dashed #8a6a2f; border-radius: 3px; }
+    .next b { font-variant: small-caps; letter-spacing: 0.1em; color: #7a2a1a; } .next p { margin: 3px 0 0; font-style: italic; font-size: 13px; }
     .backdrop { position: fixed; inset: 0; background: rgba(5, 8, 14, 0.75); z-index: 20; }
     .paper { position: fixed; z-index: 21; inset: 3vh 5vw; background: #f1e9d6; color: #1f1a14; border-radius: 4px; display: flex; flex-direction: column;
       box-shadow: 0 24px 70px rgba(0,0,0,0.65); overflow: hidden;

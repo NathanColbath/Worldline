@@ -164,7 +164,13 @@ public static class Choices
         }
         void Pay(double bn) { me.Treasury -= bn; if (me.Treasury < 0) { me.Debt -= me.Treasury; me.Treasury = 0; } }
         string result;
-        if (WorldDirector.ApplyStrifeChoice(g, c, option, rng) is { } strife) result = strife;
+        if (Fate.ApplyChoice(g, c, option, rng) is { } fate) result = fate;
+        else if (Banking.ApplyChoice(g, c, option, rng) is { } bank) result = bank;
+        else if (Corporations.ApplyChoice(g, c, option, rng) is { } corp) result = corp;
+        else if (Factions.ApplyChoice(g, c, option, rng) is { } fac) result = fac;
+        else if (WarAftermath.ApplyChoice(g, c, option, rng) is { } war) result = war;
+        else if (Arcs.ApplyChoice(g, c, option, rng) is { } arc) result = arc;
+        else if (WorldDirector.ApplyStrifeChoice(g, c, option, rng) is { } strife) result = strife;
         else if (Sanctions.ApplyChoice(g, c, option, rng) is { } sanc) result = sanc;
         else if (MedievalChoices.Apply(g, c, option, rng) is { } medieval) result = medieval;
         else switch (c.Template + ":" + option)

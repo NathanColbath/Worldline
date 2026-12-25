@@ -60,19 +60,19 @@ import { FlagComponent } from '../shared/flag.component';
     }
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 16px 0 8px; }
-    .res { background: #16213a; border-radius: 8px; padding: 7px 9px; margin-bottom: 5px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 16px 0 8px; }
+    .res { background: #151d2a; border-radius: 8px; padding: 7px 9px; margin-bottom: 5px; }
     .txt { font-size: 12.5px; display: flex; gap: 6px; align-items: flex-start; }
     .vote { display: flex; gap: 4px; align-items: center; margin-top: 5px; }
-    .vote button { font-size: 11px; padding: 1px 9px !important; } .vote .sel { background: #2c3d5e !important; border-color: #d9b45b !important; color: #fff !important; }
+    .vote button { font-size: 11px; padding: 1px 9px !important; } .vote .sel { background: #39404f !important; border-color: #c9a35b !important; color: #fff !important; }
     .propose { display: flex; gap: 4px; margin: 6px 0; } .propose select { flex: 1; min-width: 0; font-size: 12px; }
     .past { list-style: none; padding: 0; margin: 4px 0; font-size: 11.5px; } .past li { padding: 2px 0; }
-    .past .passed b { color: #8fdca8; } .past .failed b { color: #9aa6bd; } .past .vetoed b { color: #ef8a7a; }
-    .bloc { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; align-items: center; padding: 4px 0; border-top: 1px solid #1d2840; }
-    .bloc strong { font-size: 12.5px; } .flags { grid-column: 1; display: flex; flex-wrap: wrap; gap: 2px; font-size: 11px; color: #8994a9; align-items: center; }
+    .past .passed b { color: #8fdca8; } .past .failed b { color: #a89f8a; } .past .vetoed b { color: #ef8a7a; }
+    .bloc { display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; align-items: center; padding: 4px 0; border-top: 1px solid #1b2431; }
+    .bloc strong { font-size: 12.5px; } .flags { grid-column: 1; display: flex; flex-wrap: wrap; gap: 2px; font-size: 11px; color: #968e7b; align-items: center; }
     .bloc .tiny { grid-row: 1 / 3; grid-column: 2; }
     .tiny { font-size: 11px; padding: 2px 9px !important; }
-    .muted { color: #8994a9; } .small { font-size: 11.5px; }
+    .muted { color: #968e7b; } .small { font-size: 11.5px; }
   `,
 })
 export class WorldBodiesComponent {

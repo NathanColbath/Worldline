@@ -48,15 +48,15 @@ import { GameStore, fmtMoney } from '../game.store';
     }
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 12px 0 8px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 12px 0 8px; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .stats div, .nuke div { background: #16213a; border-radius: 8px; padding: 5px 8px; display: flex; flex-direction: column; }
-    .stats span, .nuke span { font-size: 10px; color: #7d889e; text-transform: uppercase; letter-spacing: 0.05em; }
-    .stats b, .nuke b { font-size: 15px; } .stats em { font-size: 10px; color: #7d889e; font-style: normal; }
+    .stats div, .nuke div { background: #151d2a; border-radius: 8px; padding: 5px 8px; display: flex; flex-direction: column; }
+    .stats span, .nuke span { font-size: 10px; color: #847c6a; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stats b, .nuke b { font-size: 15px; } .stats em { font-size: 10px; color: #847c6a; font-style: normal; }
     .good { color: #8fdca8; } .bad { color: #ef8a7a; }
     .buy { display: flex; gap: 5px; margin: 8px 0 4px; } .buy select { flex: 1; min-width: 0; } .buy input { width: 50px; }
     .nuke { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .muted { color: #8994a9; } .small { font-size: 11.5px; }
+    .muted { color: #968e7b; } .small { font-size: 11.5px; }
   `,
 })
 export class AirPanelComponent {

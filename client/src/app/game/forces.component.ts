@@ -76,9 +76,9 @@ const OP_KIND: Record<string, string> = { offensive: 'Offensive', siege: 'Siege'
     <p class="muted small">A detachment from your largest free army sails to their capital and fights under their command; you keep paying for it and can recall it.</p>
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #9aa6bd; margin: 16px 0 6px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #a89f8a; margin: 16px 0 6px; }
     .item { background: #172238; border: 1px solid #243251; border-radius: 8px; padding: 7px 9px; margin-bottom: 6px; font-size: 13px; }
-    .item.done { opacity: 0.65; } .item.foreign { border-left: 3px solid #6b9aa8; } .item.ask { border-left: 3px solid #d9b45b; }
+    .item.done { opacity: 0.65; } .item.foreign { border-left: 3px solid #6b9aa8; } .item.ask { border-left: 3px solid #c9a35b; }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
     .btns { display: flex; gap: 6px; margin-top: 5px; }
     .small { font-size: 12px; } .muted { color: #8b96ab; }
@@ -169,9 +169,9 @@ export class ForcesPanelComponent {
     }
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #9aa6bd; margin: 14px 0 6px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #a89f8a; margin: 14px 0 6px; }
     .small { font-size: 12px; margin: 3px 0; } .muted { color: #8b96ab; }
-    .con { background: #172238; border-left: 3px solid #d9b45b; padding: 4px 8px; border-radius: 6px; }
+    .con { background: #172238; border-left: 3px solid #c9a35b; padding: 4px 8px; border-radius: 6px; }
     .btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   `,
 })
@@ -232,9 +232,9 @@ export class ProvinceHoldingsComponent {
     }
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #9aa6bd; margin: 16px 0 6px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #a89f8a; margin: 16px 0 6px; }
     .item { background: #172238; border: 1px solid #243251; border-radius: 8px; padding: 7px 9px; margin-bottom: 6px; font-size: 13px; }
-    .item.foreign { border-left: 3px solid #6b9aa8; } .item.ask { border-left: 3px solid #d9b45b; }
+    .item.foreign { border-left: 3px solid #6b9aa8; } .item.ask { border-left: 3px solid #c9a35b; }
     .row { display: flex; justify-content: space-between; gap: 8px; } .btns { display: flex; gap: 6px; margin-top: 5px; }
     .small { font-size: 12px; } .muted { color: #8b96ab; }
   `,

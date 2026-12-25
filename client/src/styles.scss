@@ -1,22 +1,123 @@
+/* =============================================================================================
+   WORLDLINE: THE WAR ROOM
+   A command table at night: deep ink, brass fittings, parchment dossiers, engraved titles.
+   ============================================================================================= */
+
+:root {
+  --ink: #0a0f17;          /* the table at night */
+  --ink-2: #10161f;
+  --panel: #151d2a;
+  --panel-2: #19212e;
+  --line: #2a3342;
+  --line-2: #3a4252;
+  --text: #ece3cf;          /* lamplit paper */
+  --text-2: #ddd3bd;
+  --muted: #a89f8a;
+  --faint: #847c6a;
+  --brass: #c9a35b;
+  --brass-hi: #e6c779;
+  --brass-lo: #8a7340;
+  --parchment: #efe3c4;
+  --parchment-2: #e2d2ab;
+  --sepia: #2a2116;
+  --wax: #8e2a22;
+  --good: #3fa66b;
+  --bad: #c8453b;
+  --serif: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Fine grain laid over dark surfaces: an inline SVG turbulence, no downloads. */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.8  0 0 0 0 0.7  0 0 0 0 0.5  0 0 0 0.07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  /* Paper fibres for dossiers. */
+  --paper: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.33  0 0 0 0 0.18  0 0 0 0.13 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+  /* A small engraved flourish used beside section titles. */
+  --flourish: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='10' viewBox='0 0 46 10'><path d='M1 5h17M28 5h17' stroke='%23c9a35b' stroke-width='0.9' opacity='0.75'/><path d='M23 1.2 26.8 5 23 8.8 19.2 5Z' fill='none' stroke='%23c9a35b' stroke-width='0.9'/><circle cx='23' cy='5' r='1.1' fill='%23c9a35b'/></svg>");
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  background: #0b1320;
-  color: #e0e1dd;
-  font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background:
+    var(--grain),
+    radial-gradient(ellipse at 50% -10%, rgba(201, 163, 91, 0.08), transparent 55%),
+    radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.6), transparent 60%),
+    var(--ink);
+  color: var(--text);
+  font: 14px/1.45 var(--sans);
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
+h1, h2, h4 { font-family: var(--serif); font-weight: 600; letter-spacing: 0.01em; }
 button { font: inherit; }
-button:not(.link):not(.ghost):not(.del):not(.save) {
-  background: #1b263b; color: #e0e1dd; border: 1px solid #33415c; border-radius: 7px; padding: 7px 12px; cursor: pointer;
+
+/* ---- Buttons: dark lacquer with a brass edge; primary is polished brass. */
+button:not(.link):not(.ghost):not(.del):not(.save):not(.x) {
+  background: linear-gradient(180deg, #1f2836, #161d29);
+  color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 7px 12px; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.06), 0 1px 0 rgba(0, 0, 0, 0.4);
+  transition: border-color 0.15s, background 0.15s, transform 0.08s;
 }
-button:not(:disabled):hover { border-color: #4b6a9b; }
-button:disabled { opacity: 0.55; cursor: default; }
-button.primary { background: #b88a2f !important; border-color: #d9b45b !important; color: #12100b !important; font-weight: 700; }
-button.primary:not(:disabled):hover { background: #cc9c3a !important; }
+button:not(:disabled):hover { border-color: var(--brass-lo); }
+button:not(:disabled):active { transform: translateY(1px); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary {
+  background: linear-gradient(180deg, #e3c37a, #b88a2f 55%, #9c7226) !important; border-color: #f0d590 !important; color: #1a1206 !important;
+  font-weight: 700; letter-spacing: 0.02em; text-shadow: 0 1px 0 rgba(255, 240, 200, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 230, 0.6), 0 2px 6px rgba(0, 0, 0, 0.45) !important;
+}
+button.primary:not(:disabled):hover { filter: brightness(1.07); }
+
 input, select, textarea {
-  font: inherit; background: #0d1626; color: #e0e1dd; border: 1px solid #33415c; border-radius: 7px; padding: 7px 10px;
+  font: inherit; background: #0d131c; color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; padding: 7px 10px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
 }
-input[type='range'] { padding: 0; accent-color: #d9b45b; }
-textarea:focus, input:focus, select:focus { outline: 2px solid #4b6a9b; outline-offset: -1px; }
-::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: #26344f; border-radius: 5px; }
+input::placeholder, textarea::placeholder { color: #6f6858; }
+input[type='range'] { padding: 0; accent-color: var(--brass); box-shadow: none; }
+textarea:focus, input:focus, select:focus { outline: 1px solid var(--brass); outline-offset: 0; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #3b3324, #2a2418); border-radius: 5px; border: 2px solid var(--ink); }
+::-webkit-scrollbar-thumb:hover { background: var(--brass-lo); }
+::selection { background: rgba(201, 163, 91, 0.35); }
+
+/* ---- Section titles inside panels: engraved small caps with a flourish (additive to each panel's own h3). */
+wl-side-panel h3, wl-advisor-panel h3, wl-government-panel h3 {
+  font-family: var(--serif) !important; font-variant: small-caps; text-transform: none !important; letter-spacing: 0.12em !important;
+  color: var(--brass) !important; font-size: 13.5px !important; display: flex; align-items: center; gap: 8px;
+}
+wl-side-panel h3::after, wl-advisor-panel h3::after, wl-government-panel h3::after {
+  content: ''; flex: 1; height: 10px; background: var(--flourish) left center / 46px 10px no-repeat,
+    linear-gradient(90deg, rgba(201, 163, 91, 0.35), transparent) 52px center / 100% 1px no-repeat;
+}
+
+/* ---- Reusable war-room pieces. */
+.dossier {
+  position: relative; color: var(--sepia);
+  background: var(--paper), linear-gradient(170deg, var(--parchment), var(--parchment-2));
+  border-radius: 3px; padding: 14px 16px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(120, 85, 30, 0.22);
+}
+.dossier h1, .dossier h2, .dossier h3, .dossier h4 { color: #2a1d0d; }
+.engraved {
+  position: relative; background: var(--grain), linear-gradient(180deg, #172030, #10161f);
+  border: 1px solid var(--brass-lo); border-radius: 4px;
+  box-shadow: inset 0 0 0 3px #0d131c, inset 0 0 0 4px rgba(201, 163, 91, 0.35), 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.engraved::before, .engraved::after {
+  content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid var(--brass); pointer-events: none;
+}
+.engraved::before { left: -1px; top: -1px; border-right: none; border-bottom: none; }
+.engraved::after { right: -1px; bottom: -1px; border-left: none; border-top: none; }
+.stamp {
+  display: inline-block; font: 700 11px/1 var(--sans); letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 4px 8px; border: 2px solid currentColor; border-radius: 3px; transform: rotate(-3deg); opacity: 0.85;
+}
+.seal {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c24a3c, var(--wax) 60%, #5a1712); color: #f6d9c9;
+  font: 700 13px var(--serif); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+}
+.wr-label { font: 600 10.5px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.up { color: #7fcf97; } .down { color: #ef8a7a; }
+@keyframes wr-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes wr-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(201, 163, 91, 0.0); } 50% { box-shadow: 0 0 0 4px rgba(201, 163, 91, 0.22); } }

@@ -117,17 +117,17 @@ import { Region } from '../models';
     }
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #9aa6bd; margin: 18px 0 8px; }
-    h4 { font-size: 12px; color: #c8cfdc; margin: 10px 0 6px; font-weight: 600; }
-    .muted { color: #9aa6bd; } .small { font-size: 12px; } p { margin: 4px 0; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #a89f8a; margin: 18px 0 8px; }
+    h4 { font-size: 12px; color: #d6ccb6; margin: 10px 0 6px; font-weight: 600; }
+    .muted { color: #a89f8a; } .small { font-size: 12px; } p { margin: 4px 0; }
     .warn { color: #e0a45a; } .neg { color: #ff8a8a; }
     .people { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .people div { background: #16213a; border: 1px solid #26344f; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
-    .people span { font-size: 11px; color: #9aa6bd; text-transform: uppercase; letter-spacing: 0.08em; }
+    .people div { background: #151d2a; border: 1px solid #2a3342; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .people span { font-size: 11px; color: #a89f8a; text-transform: uppercase; letter-spacing: 0.08em; }
     .people strong { font-family: Georgia, serif; font-size: 15px; }
-    .people em { font-size: 12px; color: #9aa6bd; font-style: normal; }
-    .bar { margin: 6px 0; } .bar label { font-size: 12px; color: #c8cfdc; display: block; margin-bottom: 3px; }
-    .bar > div { height: 6px; background: #1b263b; border-radius: 3px; overflow: hidden; } .bar i { display: block; height: 100%; }
+    .people em { font-size: 12px; color: #a89f8a; font-style: normal; }
+    .bar { margin: 6px 0; } .bar label { font-size: 12px; color: #d6ccb6; display: block; margin-bottom: 3px; }
+    .bar > div { height: 6px; background: #19212e; border-radius: 3px; overflow: hidden; } .bar i { display: block; height: 100%; }
     .btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     .small-btns button { font-size: 11px; padding: 3px 8px; }
     .estate { margin-bottom: 6px; }
@@ -136,15 +136,15 @@ import { Region } from '../models';
     .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
     .regions { display: flex; flex-wrap: wrap; gap: 4px; }
     .reg { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #121a2a; color: #556079; border: 1px dashed #2a3650; }
-    .reg.known { background: #1d2a44; color: #c8cfdc; border: 1px solid #34486d; }
+    .reg.known { background: #1c2533; color: #d6ccb6; border: 1px solid #34486d; }
     .reg.known.new { background: #2c2414; border-color: #8a6d35; color: #f0d79c; }
     .inline { display: flex; gap: 6px; align-items: center; } .inline select { flex: 1; min-width: 0; } .inline input { width: 70px; }
-    .exp { background: #16213a; border: 1px solid #26344f; border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; }
-    .exp span { color: #9aa6bd; font-size: 12px; margin-left: auto; } .exp p { flex-basis: 100%; color: #c8cfdc; }
+    .exp { background: #151d2a; border: 1px solid #2a3342; border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .exp span { color: #a89f8a; font-size: 12px; margin-left: auto; } .exp p { flex-basis: 100%; color: #d6ccb6; }
     .exp.lost { border-color: #6b2c31; }
     .proj { display: grid; grid-template-columns: 1fr 80px 40px; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; margin: 4px 0; }
-    .proj em { color: #9aa6bd; font-style: normal; font-size: 12px; }
-    .meter { height: 6px; background: #1b263b; border-radius: 3px; overflow: hidden; } .meter i { display: block; height: 100%; background: #c9a45c; }
+    .proj em { color: #a89f8a; font-style: normal; font-size: 12px; }
+    .meter { height: 6px; background: #19212e; border-radius: 3px; overflow: hidden; } .meter i { display: block; height: 100%; background: #c9a45c; }
   `,
 })
 export class RealmPanelComponent {
@@ -185,7 +185,7 @@ export class RealmPanelComponent {
   regionName(id: string) { return this.regions().find(r => r.id === id)?.name ?? id; }
   estateName(id: string) { return id === 'nobility' ? 'Nobility' : id === 'clergy' ? 'Clergy' : 'Burghers'; }
   words(s: string) { return (s ?? '').replace(/_/g, ' '); }
-  color(v: number) { return v > 60 ? '#3fa66b' : v > 30 ? '#d9b45b' : '#c8453b'; }
+  color(v: number) { return v > 60 ? '#3fa66b' : v > 30 ? '#c9a35b' : '#c8453b'; }
   cmd(a: { type: string; target?: string; text?: string; amount?: number; province?: string }) { void this.store.command(a); }
 
   heirPrompt() {

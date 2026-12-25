@@ -34,7 +34,7 @@ public static class Era
     [
         "buy_air", "air_strike", "missile_strike", "nuclear_alert", "nuclear_threat", "nuclear_strike", "build_squadron", "rebase_squadron",
         "squadron_mission", "disband_squadron", "counter_terror", "raid_group", "join_bloc", "leave_bloc", "propose_resolution",
-        "vote_resolution", "referendum", "fund_terror",
+        "vote_resolution", "referendum", "fund_terror", "set_rate", "central_bank", "fund_deposit", "fund_withdraw", "request_bailout", "nationalize_corp", "break_up_corp", "court_corp", "occupation_policy", "prisoner_policy", "exchange_prisoners", "install_puppet", "peace_conference", "build_production", "build_rail", "cyber_invest", "cyber_attack", "buy_drones", "drone_strike", "launch_satellites", "build_asat", "asat_strike", "hire_pmc", "proxy_war", "end_proxy", "create_institution", "change_institution", "institution_act", "dissolve_institution", "direct_institution",
     ];
     private static readonly HashSet<string> MedievalActions =
     [

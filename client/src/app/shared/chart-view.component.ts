@@ -84,23 +84,23 @@ export const SERIES_COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d
   styles: `
     .chart { margin: 6px 0 10px; }
     figcaption { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 4px; flex-wrap: wrap; }
-    .title { color: #e0e1dd; font-weight: 600; } .title em { color: #8994a9; font-style: normal; font-weight: 400; }
-    .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; color: #b8c0d0; font-size: 11px; } .legend span { display: flex; align-items: center; gap: 4px; }
+    .title { color: #ece3cf; font-weight: 600; } .title em { color: #968e7b; font-style: normal; font-weight: 400; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; color: #c4baa4; font-size: 11px; } .legend span { display: flex; align-items: center; gap: 4px; }
     .legend i, .pie li i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-    .tbl { margin-left: auto; font-size: 10px; padding: 1px 7px !important; background: none !important; border: 1px solid #2a3a5a !important; color: #9aa6bd !important; }
+    .tbl { margin-left: auto; font-size: 10px; padding: 1px 7px !important; background: none !important; border: 1px solid #333c4b !important; color: #a89f8a !important; }
     .bars { width: 100%; height: auto; display: block; }
-    .bar { stroke: #111a2b; stroke-width: 1; } .bar:hover { opacity: 0.85; }
+    .bar { stroke: #10161f; stroke-width: 1; } .bar:hover { opacity: 0.85; }
     .axis-line { stroke: #4a5a7a; stroke-width: 1; }
-    .lab { fill: #b8c0d0; font-size: 9.5px; } .lab.c { font-size: 8.5px; } .val { fill: #e0e1dd; font-size: 8.5px; font-variant-numeric: tabular-nums; }
-    .tipline { font-size: 11.5px; color: #cfd6e4; margin-top: 2px; }
+    .lab { fill: #c4baa4; font-size: 9.5px; } .lab.c { font-size: 8.5px; } .val { fill: #ece3cf; font-size: 8.5px; font-variant-numeric: tabular-nums; }
+    .tipline { font-size: 11.5px; color: #ddd3bd; margin-top: 2px; }
     .pie { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: center; }
-    .pie svg { width: 130px; height: 130px; } .slice { stroke: #111a2b; stroke-width: 2; cursor: default; }
-    .ctr { fill: #f4e7c5; font: 700 13px system-ui, sans-serif; } .ctr2 { fill: #9aa6bd; font-size: 7.5px; }
+    .pie svg { width: 130px; height: 130px; } .slice { stroke: #10161f; stroke-width: 2; cursor: default; }
+    .ctr { fill: #f4e7c5; font: 700 13px system-ui, sans-serif; } .ctr2 { fill: #a89f8a; font-size: 7.5px; }
     .pie ul { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
-    .pie li { display: grid; grid-template-columns: 14px 1fr auto 40px; gap: 4px; align-items: center; padding: 1px 0; color: #cfd6e4; }
-    .pie li.on { color: #fff; } .pie li b { font-variant-numeric: tabular-nums; font-weight: 500; } .pie li em { text-align: right; color: #8994a9; font-style: normal; }
-    table { width: 100%; font-size: 11px; border-collapse: collapse; } th, td { padding: 2px 4px; text-align: right; border-top: 1px solid #1d2840; } th:first-child, td:first-child { text-align: left; }
-    .note { font-size: 11px; color: #8994a9; margin: 2px 0 0; }
+    .pie li { display: grid; grid-template-columns: 14px 1fr auto 40px; gap: 4px; align-items: center; padding: 1px 0; color: #ddd3bd; }
+    .pie li.on { color: #fff; } .pie li b { font-variant-numeric: tabular-nums; font-weight: 500; } .pie li em { text-align: right; color: #968e7b; font-style: normal; }
+    table { width: 100%; font-size: 11px; border-collapse: collapse; } th, td { padding: 2px 4px; text-align: right; border-top: 1px solid #1b2431; } th:first-child, td:first-child { text-align: left; }
+    .note { font-size: 11px; color: #968e7b; margin: 2px 0 0; }
   `,
 })
 export class ChartViewComponent {

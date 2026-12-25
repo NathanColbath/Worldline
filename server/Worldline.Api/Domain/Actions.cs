@@ -126,6 +126,38 @@ public static class ActionTypes
         ("devastate", "province suffers amount (0-60) devastation: disasters, bombing, sabotage."),
         ("set_leader", "actor's head of government becomes text."),
         ("set_government", "actor's form of government becomes text (e.g. absolute monarchy, military junta, one-party state, parliamentary republic). Parliament, elections and offices follow it automatically."),
+        ("set_rate", "actor's central bank sets its policy rate to amount (% a year). Only works if the government controls the bank."),
+        ("central_bank", "actor's central bank: text = control (the government takes over rate setting) or independent."),
+        ("fund_deposit", "actor moves amount (USD bn) from the treasury into its sovereign wealth fund; fund_withdraw takes it back."),
+        ("fund_withdraw", "actor takes amount (USD bn) out of its sovereign wealth fund into the treasury."),
+        ("request_bailout", "actor asks the international lender for an emergency bailout (only in a debt crisis or with a junk rating); conditions apply."),
+        ("nationalize_corp", "actor nationalises company target (id or name) based in it; break_up_corp splits it; court_corp spends to win it over."),
+        ("break_up_corp", "actor breaks up company target (antitrust)."),
+        ("court_corp", "actor courts company target with contracts and favours."),
+        ("occupation_policy", "actor's occupation policy: text = lenient or harsh. Harsh suppresses but breeds partisans and war crimes."),
+        ("prisoner_policy", "actor's treatment of prisoners of war: text = geneva or harsh."),
+        ("exchange_prisoners", "actor and enemy target exchange prisoners of war."),
+        ("install_puppet", "actor installs a puppet government in target, whose capital it holds; ends their war."),
+        ("peace_conference", "actor proposes peace terms to enemy target: text = \"cede=prov1,prov2; reparations=20; prisoners\". Accepted or refused on war score, exhaustion and strength."),
+        ("build_production", "actor opens amount new production lines; text = ammo or fuel (stockpiles run down in war)."),
+        ("build_rail", "actor extends its military railways (faster resupply at home)."),
+        ("cyber_invest", "actor invests in cyber: text = offense or defense."),
+        ("cyber_attack", "actor hacks target: text = grid | banks | military | elections | ports. May be traced back."),
+        ("buy_drones", "actor buys amount hundred combat drones."),
+        ("drone_strike", "actor's drones strike enemy army (army = id or name)."),
+        ("launch_satellites", "actor launches amount satellites (better intelligence and targeting)."),
+        ("build_asat", "actor builds an anti-satellite missile."),
+        ("asat_strike", "actor shoots down target's satellites (world outrage, debris)."),
+        ("hire_pmc", "actor hires amount thousand contractors from private military company target, deployed to province."),
+        ("proxy_war", "actor secretly funds one side in target's conflicts: text = rebels or government, amount = USD bn a month."),
+        ("end_proxy", "actor stops funding its side in target."),
+        ("create_institution", "actor founds an institution: a council, guild, court, assembly, board... target = its name; text = settings separated by ; " +
+            "e.g. \"template=council; powers=planning,oversight,veto_policy; seats=15; voting=majority; independence=45; chair=President of the Council; purpose=...; rule=Meets monthly in closed session.; rule=...\". " +
+            "templates council|guild|court|assembly|board|war_council; powers planning|revenue|trade|oversight|security|tribunal|propaganda|welfare|public_voice|military|science|diplomacy|veto_policy|war_consent|special (max 5); " +
+            "voting majority|supermajority|unanimity|chair. veto_policy and war_consent bind the government: the engine holds a vote."),
+        ("change_institution", "actor reshapes institution target (id or name). text = settings separated by ;: name=, kind=, purpose=, chair=(person), chair_title=, powers=a,b, add_power=, remove_power=, rule= (adds one), drop_rule=N, seats=, voting=, independence=0-100, budget=USD bn a month, pack=N (adds loyalists), purge=N (expels opponents), suspend, restore."),
+        ("institution_act", "institution target (id or name) of actor takes a decision or acts: text = what it did, in one sentence (start with \"Refused\" if it refuses). Use it to answer the player's instruction to an institution; pair it with effect for any change in numbers."),
+        ("dissolve_institution", "actor abolishes institution target (id or name); its chair leaves office."),
         ("set_institutions", "actor changes parts of its state: text = settings separated by ; e.g. \"parliament=off; elections=off; abolish=head_of_government; title:head_of_state=King; legislature=Royal Council; restore=foreign\". Offices: head_of_government, foreign, finance, defence, intelligence, opposition. New offices: \"create=Minister of Propaganda:propaganda\" (portfolio economy|revenue|security|propaganda|welfare|military|science|diplomacy|special), remove them with \"remove=Minister of Propaganda\"."),
         ("split_army", "actor splits army (id) in two where it stands: amount = thousands of troops for the new army (default half), or text = formation names separated by , to move exactly those formations."),
         ("merge_armies", "actor merges army target (id) into army (id); both must stand in the same province."),
@@ -223,6 +255,8 @@ public static class ActionApplier
                 var t = Tgt()!;
                 if (t.Code == actor!.Code) throw new ActionException("a nation cannot declare war on itself");
                 if (g.AtWar(actor.Code, t.Code)) throw new ActionException($"{actor.Name} is already at war with {t.Name}");
+                if (Bodies.Consent(g, actor, "war_consent", $"war on {t.Name}", (actor.WarSupport - 50) / 50) is { } nay)
+                    throw new ActionException($"The {nay.Body.Name} refused to consent to war on {t.Name} ({nay.Vote.Yes}\u2013{nay.Vote.No}). Win it over, pack it with loyalists, strip its war consent or suspend it first.");
                 g.Treaties.RemoveAll(x => (x.Type is "alliance" or "non_aggression" or "military_access" or "trade") &&
                     ((x.A == actor.Code && x.B == t.Code) || (x.A == t.Code && x.B == actor.Code)));
                 var war = new War
@@ -237,7 +271,8 @@ public static class ActionApplier
                     var ally = tr.A == t.Code ? tr.B : tr.A;
                     if (ally == actor.Code || g.Allied(ally, actor.Code) || war.Defenders.Contains(ally)) continue;
                     war.Defenders.Add(ally);
-                    joined.Add(g.Nations[ally].Name);
+                    joined.Add(g.Nations[ally].Name + (tr.Secret ? " (a secret ally until now)" : ""));
+                    tr.Secret = false;
                 }
                 g.Wars.Add(war);
                 g.AddOpinion(actor.Code, t.Code, -60);
@@ -349,8 +384,11 @@ public static class ActionApplier
                 var t = Tgt()!;
                 if (g.AtWar(actor!.Code, t.Code)) throw new ActionException("cannot ally an enemy at war");
                 if (g.HasTreaty("alliance", actor.Code, t.Code)) throw new ActionException("already allied");
-                g.Treaties.Add(new Treaty { Type = "alliance", A = actor.Code, B = t.Code, StartTurn = g.Turn });
+                // Computer-run nations sometimes keep a pact secret, for the player's intelligence to uncover.
+                var secret = actor.Code != g.PlayerNation && t.Code != g.PlayerNation && rng.NextDouble() < 0.3;
+                g.Treaties.Add(new Treaty { Type = "alliance", A = actor.Code, B = t.Code, StartTurn = g.Turn, Secret = secret });
                 g.AddOpinion(actor.Code, t.Code, 25);
+                if (secret) return $"{actor.Name} and {t.Name} formed a secret alliance.";
                 return $"{actor.Name} and {t.Name} formed an alliance.";
             }
             case "break_alliance": return RemoveTreaty(g, "alliance", actor!, Tgt()!, -25, "ended their alliance");
@@ -561,6 +599,16 @@ public static class ActionApplier
             case "enact_policy":
             {
                 var pol = Policies.Find(a.Text) ?? throw new ActionException($"unknown policy '{a.Text}'");
+                if (!actor!.Policies.Contains(pol.Id) && actor.Bodies.Any(b => Bodies.Has(b, "veto_policy")))
+                {
+                    var pop = actor.Politics.Parties.Count > 0 ? (Politics.Support(actor, pol.Id) - 50) / 50 : 0;
+                    if (Bodies.Consent(g, actor, "veto_policy", pol.Name, pop) is { } veto)
+                    {
+                        if (a.Amount < 0.5)
+                            throw new ActionException($"The {veto.Body.Name} voted down {pol.Name} ({veto.Vote.Yes}\u2013{veto.Vote.No}). You can enact it by decree over the {veto.Body.Name} (approval -4, and its members turn against you).");
+                        Bodies.Overruled(g, actor, veto.Body, pol.Name);
+                    }
+                }
                 if (actor!.Code == g.PlayerNation && actor.Politics.Parties.Count > 0 && !actor.Policies.Contains(pol.Id))
                 {
                     var support = Politics.Support(actor, pol.Id);
@@ -643,6 +691,17 @@ public static class ActionApplier
                 return Institutions.ChangeGovernment(g, actor!, a.Text, rng);
             case "set_institutions":
                 return Institutions.Change(g, actor!, a.Text, rng);
+            case "create_institution": return Bodies.Create(g, actor!, a.Target, a.Text, rng);
+            case "set_rate" or "central_bank" or "fund_deposit" or "fund_withdraw" or "request_bailout": return Banking.Command(g, actor!, a, rng);
+            case "nationalize_corp" or "break_up_corp" or "court_corp": return Corporations.Command(g, actor!, a);
+            case "occupation_policy" or "prisoner_policy" or "exchange_prisoners" or "install_puppet": return WarAftermath.Command(g, actor!, a, rng);
+            case "peace_conference": return WarAftermath.Conference(g, actor!, Tgt()!, a.Text, rng);
+            case "build_production" or "build_rail" or "cyber_invest" or "cyber_attack" or "buy_drones" or "drone_strike" or "launch_satellites" or "build_asat" or "asat_strike" or "hire_pmc" or "proxy_war" or "end_proxy":
+                return ModernWar.Command(g, actor!, a, rng);
+            case "change_institution": return Bodies.Change(g, actor!, a.Target, a.Text, rng);
+            case "institution_act": return Bodies.Act(g, actor!, a.Target, a.Text);
+            case "dissolve_institution": return Bodies.Dissolve(g, actor!, a.Target);
+            case "direct_institution": return Bodies.Direct(g, actor!, a.Target, a.Text);
             case "loan": Sanctions.Check(g, actor!, Tgt()!, "finance", "A loan"); return Deals.Lend(g, actor!, Tgt()!, a.Amount, a.Text, int.TryParse(a.Army.Trim(), out var draw) ? draw : 0);
             case "effect": return Deals.Effect(g, actor, a);
             case "repudiate_loan": return Deals.Repudiate(g, actor!, Tgt()!);

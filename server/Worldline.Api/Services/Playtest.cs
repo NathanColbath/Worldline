@@ -120,6 +120,167 @@ public static class Playtest
                     Console.WriteLine("ORG offices after regime change: " + Offices());
                 }
             }
+            // WL_BODIES=1 founds institutions, tests the policy veto and war consent, instructs, packs, purges, suspends and dissolves them.
+            if (Environment.GetEnvironmentVariable("WL_BODIES") is { Length: > 0 } && !g.IsMedieval())
+            {
+                var me = g.Nations[g.PlayerNation];
+                string Try(WorldAction a) { a.Actor = me.Code; try { return "OK " + ActionApplier.Apply(g, a, Random.Shared); } catch (ActionException e) { return "NO " + e.Message; } }
+                void Stats(string when) => Console.WriteLine($"BODY {when}: approval {me.Politics.Approval:0.#} stability {me.Stability:0.#} strife {me.Strife.Level:0.#} productivity {me.Productivity:0.####} treasury {me.Treasury:0.#} debt {me.Debt:0}");
+                void Digest() { foreach (var b in me.Bodies) Console.WriteLine("BODY   " + Bodies.Digest(g, me, b)); }
+                var foe = g.Nations.Values.Where(x => x.Alive && x.Code != me.Code && !g.AtWar(me.Code, x.Code)).OrderBy(x => x.Gdp).First();
+                if (i == 0)
+                {
+                    Stats("start");
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "create_institution", Target = "Citizens' Assembly", Text = "template=assembly" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "create_institution", Target = "War Council", Text = "template=war_council; independence=80" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "create_institution", Target = "Star Chamber", Text = "kind=court; powers=tribunal,security; seats=3; voting=chair; independence=5; chair=Lord of the Chamber; rule=Sits at night.; rule=Answers only to the head of state." }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "create_institution", Target = "Hanse Guild", Text = "template=guild; powers=trade,revenue,oversight" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "create_institution", Target = "Bad", Text = "powers=flying" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "enact_policy", Text = "austerity" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "enact_policy", Text = "state_media", Amount = 1 }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "declare_war", Target = foe.Code, Text = "test war" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "direct_institution", Target = "Star Chamber", Text = "Arrest the ringleaders of the protests" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "direct_institution", Target = "Hanse Guild", Text = "Open new export markets in Asia" }));
+                    Digest();
+                }
+                if (i is 1 or 2 or 4 or 6) { Stats($"m{i}"); Digest(); }
+                if (i == 3)
+                {
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "change_institution", Target = "War Council", Text = "pack=10; rule=Votes are recorded by name." }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "change_institution", Target = "Citizens' Assembly", Text = "purge=5; remove_power=veto_policy" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "change_institution", Target = "War Council", Text = "suspend" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "institution_act", Target = "Hanse Guild", Text = "Refused to fund the new port tax." }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "change_institution", Target = "Star Chamber", Text = "chair=; budget=0.5; drop_rule=1" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "change_institution", Target = "Hanse Guild", Text = "flavour=salty" }));
+                    Stats("after control"); Digest();
+                }
+                if (i == 4)
+                {
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "create_institution", Target = "Council of Elders", Text = "powers=veto_policy; seats=12; voting=unanimity; independence=90" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "enact_policy", Text = "conscription" }));
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "enact_policy", Text = "conscription", Amount = 1 }));
+                    Console.WriteLine("BODY elders: " + Bodies.Digest(g, me, Bodies.Find(me, "Council of Elders")!));
+                }
+                if (i == 5)
+                {
+                    Console.WriteLine("BODY " + Try(new WorldAction { Type = "dissolve_institution", Target = "Hanse Guild" }));
+                    Console.WriteLine("BODY chairs: " + string.Join(", ", g.Characters.Where(c => c.Nation == me.Code && c.Role.StartsWith("body_")).Select(c => $"{c.Title} {c.Name} active {c.Active}")));
+                }
+            }
+            // WL_FATE=1 forces a lost election, exile and a return; reports rivals, story arcs, fog and the monthly changes.
+            if (Environment.GetEnvironmentVariable("WL_FATE") is { Length: > 0 } && !g.IsMedieval())
+            {
+                var me = g.Nations[g.PlayerNation];
+                string Try(WorldAction a) { try { return "OK " + turns.ApplyCommand(g, a); } catch (ActionException e) { return "NO " + e.Message; } }
+                string Decide(string prefix, string option)
+                {
+                    var ch = g.Choices.FirstOrDefault(c => !c.Resolved && c.Template.StartsWith(prefix));
+                    if (ch == null) return $"(no {prefix} choice)";
+                    var r = Choices.Resolve(g, ch, ch.Options.Any(o => o.Id == option) ? option : ch.Options[0].Id, Random.Shared);
+                    return $"{ch.Title} -> {option}: {r}";
+                }
+                if (i == 0) { Player.Claim(g, "Test Leader"); Console.WriteLine($"FATE start: {g.Fate.Status}, leader {Characters.Find(g, g.PlayerCharacterId)?.Name}"); }
+                if (i == 2)
+                {
+                    me.Politics.Approval = 15; me.Politics.NextElection = g.Turn;
+                    Console.WriteLine("FATE forcing an election at 15% approval");
+                }
+                if (i == 3)
+                {
+                    Console.WriteLine($"FATE after election: {g.Fate.Status} ({g.Fate.Reason}); leader now {me.Leader}; choices: {string.Join(" | ", g.Choices.Where(c => !c.Resolved && c.Template.StartsWith("fate")).SelectMany(c => c.Options.Select(o => o.Label)))}");
+                    Console.WriteLine("FATE " + Try(new WorldAction { Type = "set_tax", Amount = 0.3 }));
+                    Console.WriteLine("FATE " + Decide("fate_fallen", "exile"));
+                    Console.WriteLine($"FATE exile: host {g.Fate.Host} support {g.Fate.Support:0} funds {g.Fate.Funds}");
+                    Console.WriteLine("FATE " + Try(new WorldAction { Type = "exile_rally" }));
+                    var foe = g.Nations.Values.Where(x => x.Alive && x.Code != me.Code).OrderBy(x => g.Opinion(x.Code, me.Code)).First();
+                    Console.WriteLine("FATE " + Try(new WorldAction { Type = "exile_appeal", Target = foe.Code }));
+                    Console.WriteLine("FATE " + Try(new WorldAction { Type = "exile_broadcast" }));
+                    Console.WriteLine("FATE " + Try(new WorldAction { Type = "exile_return" }));
+                }
+                if (i is 5 or 7) Console.WriteLine($"FATE m{i}: support {g.Fate.Support:0} funds {g.Fate.Funds} backers {string.Join(",", g.Fate.Backers)}");
+                if (i == 8)
+                {
+                    g.Fate.Support = 100; g.Fate.LastAttempt = -99; me.Strife.Level = 90;
+                    Console.WriteLine("FATE " + Try(new WorldAction { Type = "exile_return" }));
+                    Console.WriteLine($"FATE status {g.Fate.Status}, leader {me.Leader}, player {g.PlayerName}, comebacks {g.Fate.Comebacks}");
+                }
+                if (i == 12)
+                {
+                    foreach (var a in g.Arcs) Console.WriteLine($"ARC {a.Title} stage {a.Stage} {a.Status} path {string.Join(">", a.Path)} next {a.NextTurn} teaser '{a.Teaser}'");
+                    foreach (var ch in g.Choices.Where(c => !c.Resolved && c.Template.StartsWith("arc_"))) Console.WriteLine("ARC " + Decide(ch.Template, ch.Options[0].Id));
+                }
+                if (i == 23)
+                {
+                    foreach (var a in g.Arcs) Console.WriteLine($"ARC {a.Title} stage {a.Stage} {a.Status} path {string.Join(">", a.Path)}");
+                    foreach (var r in g.Rivals) Console.WriteLine($"RIVAL {r.Kind} {Characters.Find(g, r.CharacterId)?.Name} ({r.Nation}) {r.Status} feeling {r.Feeling:0} '{r.Epithet}' W{r.Wins}/L{r.Losses}: {string.Join(" / ", r.History.Select(h => h.Text))}");
+                    Fog.Refresh(g);
+                    foreach (var kv in g.Intel.OrderByDescending(kv => g.Nations[kv.Key].Gdp).Take(6)) Console.WriteLine($"FOG {kv.Key} level {kv.Value.Level} ({kv.Value.Quality}, {kv.Value.Sources}) troops est {kv.Value.Troops:0} vs real {g.ArmyStrength(kv.Key):0}, stab est {kv.Value.Stability:0} vs {g.Nations[kv.Key].Stability:0}");
+                    Console.WriteLine($"FOG hidden armies {g.HiddenArmies.Count}/{g.Armies.Count}, hidden treaties {g.HiddenTreaties.Count}, secret treaties {g.Treaties.Count(t => t.Secret)}");
+                    foreach (var r in g.IntelReports.TakeLast(4)) Console.WriteLine($"INTEL [{r.Confidence}] {r.Text}");
+                    var last = g.History.Last();
+                    Console.WriteLine("CHANGES " + string.Join(", ", last.Changes.Select(c => $"{c.Label} {c.Before:0.#}->{c.After:0.#}")));
+                    Console.WriteLine("NEXT " + string.Join(" | ", g.Cliffhangers));
+                    Console.WriteLine("PREVIEW " + System.Text.Json.JsonSerializer.Serialize(OrderAdvice.Preview(g, $"Declare war on {g.Nations.Values.Where(x => x.Alive && x.Code != me.Code && Diplomacy.IsNeighbour(g, x.Code, me.Code)).First().Name} and take their capital")));
+                    Console.WriteLine("PREVIEW " + System.Text.Json.JsonSerializer.Serialize(OrderAdvice.Preview(g, "enact conscription")));
+                    var (score, verdict, lines) = Fate.Judge(g, me);
+                    Console.WriteLine($"LEGACY {score} {verdict}: {string.Join(" ", lines)}");
+                }
+            }
+            // WL_SIM=1 exercises banking, corporations, factions, polls, the war aftermath and the modern war machine.
+            if (Environment.GetEnvironmentVariable("WL_SIM") is { Length: > 0 } && !g.IsMedieval())
+            {
+                var me = g.Nations[g.PlayerNation];
+                string Try(WorldAction a) { try { return "OK " + turns.ApplyCommand(g, a); } catch (ActionException e) { return "NO " + e.Message; } }
+                void Show(string when)
+                {
+                    var b = me.Bank; var f = me.Forces;
+                    Console.WriteLine($"SIM {when}: rate {b.PolicyRate:0.##}% {(b.Independent ? "indep" : "govt")} infl {me.Currency.Inflation:0.#}% yield {b.Yield:0.#}% debtRate {b.DebtRate:0.##}% panic {b.Panic:0.00} rating {me.Finance.Rating} fund {b.Fund:0.#} froth {b.Froth:0.00} | approval {me.Politics.Approval:0} stab {me.Stability:0} corrupt {me.Corruption:0}");
+                    Console.WriteLine($"SIM   war: exhaustion {f.Exhaustion:0} ammo {f.Ammo:0.0} fuel {f.Fuel:0.0} drones {f.Drones:0.#} sats {f.Satellites} cyber {f.CyberOffense:0}/{f.CyberDefense:0} crimes {f.WarCrimes:0.#} prisoners {string.Join(",", g.Wars.SelectMany(w => w.Prisoners).Select(kv => $"{kv.Key}:{kv.Value:0.#}"))} resistance {g.Resistance.Count}@{(g.Resistance.Count > 0 ? g.Resistance.Values.Average() : 0):0}");
+                    Console.WriteLine("SIM   polls: " + string.Join(", ", g.Polls.OrderByDescending(p => p.Salience).Select(p => $"{p.Key} {p.Approve:0}%/s{p.Salience:0}")));
+                    Console.WriteLine("SIM   factions: " + string.Join(", ", g.Factions.Select(x => $"{x.Kind} str {x.Strength:0} sat {x.Satisfaction:0} ({x.Members.Count})")));
+                    Console.WriteLine("SIM   corps: " + string.Join(", ", g.Corporations.Where(c => c.Nation == me.Code).Select(c => $"{c.Name} [{c.Sector}] {c.Value:0}bn mood {c.Mood:0}")));
+                    Console.WriteLine("SIM   choices: " + string.Join(" | ", g.Choices.Where(c => !c.Resolved).Select(c => c.Title)));
+                }
+                if (i == 0)
+                {
+                    Show("start");
+                    Console.WriteLine("SIM " + Try(new WorldAction { Type = "set_rate", Amount = 8 }));
+                    Console.WriteLine("SIM " + Try(new WorldAction { Type = "central_bank", Text = "control" }));
+                    Console.WriteLine("SIM " + Try(new WorldAction { Type = "set_rate", Amount = 1 }));
+                    Console.WriteLine("SIM " + Try(new WorldAction { Type = "fund_deposit", Amount = 1 }));
+                    Console.WriteLine("SIM " + Try(new WorldAction { Type = "build_production", Text = "ammo", Amount = 3 }));
+                    Console.WriteLine("SIM " + Try(new WorldAction { Type = "buy_drones", Amount = 5 }));
+                    var foe = g.Wars.Where(w => w.Attackers.Contains(me.Code) || w.Defenders.Contains(me.Code)).SelectMany(w => w.Attackers.Contains(me.Code) ? w.Defenders : w.Attackers).FirstOrDefault();
+                    if (foe != null)
+                    {
+                        Console.WriteLine("SIM " + Try(new WorldAction { Type = "cyber_attack", Target = foe, Text = "military" }));
+                        var army = g.Armies.Where(a => a.Owner == foe).OrderByDescending(a => a.Strength).First();
+                        Console.WriteLine("SIM " + Try(new WorldAction { Type = "drone_strike", Army = army.Id }));
+                        Console.WriteLine("SIM " + Try(new WorldAction { Type = "exchange_prisoners", Target = foe }));
+                    }
+                    Console.WriteLine("SIM " + Try(new WorldAction { Type = "launch_satellites", Amount = 2 }));
+                    Console.WriteLine("SIM " + Try(new WorldAction { Type = "hire_pmc", Target = "Sable Ridge", Amount = 6 }));
+                    var shaky = g.Nations.Values.Where(x => x.Alive && x.Code != me.Code && g.Opinion(me.Code, x.Code) < -20).OrderBy(x => x.Stability).FirstOrDefault();
+                    if (shaky != null) Console.WriteLine("SIM " + Try(new WorldAction { Type = "proxy_war", Target = shaky.Code, Text = "rebels", Amount = 0.2 }));
+                    Console.WriteLine("SIM " + Try(new WorldAction { Type = "occupation_policy", Text = "harsh" }));
+                    var corp = g.Corporations.FirstOrDefault(c => c.Nation == me.Code);
+                    if (corp != null) Console.WriteLine("SIM " + Try(new WorldAction { Type = "court_corp", Target = corp.Id }));
+                    Console.WriteLine("PREVIEW " + System.Text.Json.JsonSerializer.Serialize(OrderAdvice.Preview(g, "Raise taxes to pay for the war")));
+                }
+                if (i is 3 or 6 or 9 or 11) Show($"m{i}");
+                if (i == 6)
+                {
+                    var foe = g.Wars.Where(w => w.Attackers.Contains(me.Code) || w.Defenders.Contains(me.Code)).SelectMany(w => w.Attackers.Contains(me.Code) ? w.Defenders : w.Attackers).FirstOrDefault();
+                    if (foe != null)
+                    {
+                        var (chance, why) = WarAftermath.PeaceOdds(g, me, g.Nations[foe], [], 0);
+                        Console.WriteLine($"PEACE odds {chance:0.00}: {why}");
+                        Console.WriteLine("PEACE " + Try(new WorldAction { Type = "peace_conference", Target = foe, Text = "prisoners" }));
+                    }
+                    foreach (var px in g.Proxies) Console.WriteLine($"PROXY {px.Sponsor}->{px.Target} {px.Side} {px.Budget} exposed {px.Exposed} active {px.Active}");
+                    Console.WriteLine("CYBER world: " + string.Join(" | ", g.History.SelectMany(h => h.Events).Where(e => e.Title.StartsWith("Cyberattack")).Select(e => e.Description).Take(3)));
+                }
+            }
             // WL_OOB=1 exercises ranks, army groups, division commands and transfers.
             if (Environment.GetEnvironmentVariable("WL_OOB") is { Length: > 0 })
             {
@@ -228,6 +389,7 @@ public static class Playtest
                     Console.WriteLine($"DEAL month {i}: trade {t.Flow:0.###}/mo (before {t.FlowAtStart:0.###}), {partner} quality {g.Nations[partner].MilitaryQuality}, loan {(loan == null ? "repaid" : loan.MonthsLeft + " months left")}, {partner} treasury {g.Nations[partner].Treasury:0.###}, my treasury {me.Treasury:0.###}, modifiers {g.Modifiers.Count(x => x.Nation == me.Code)}, my loans {string.Join(",", g.Loans.Where(l => l.Borrower == me.Code).Select(l => $"draw {l.DrawMonths} left {l.MonthsLeft}"))}");
                 }
             }
+            if (Fate.Ended(g)) { Console.WriteLine($"Game ended at turn {g.Turn}: {g.Fate.Verdict} ({g.Fate.Legacy}/100)"); break; }
             try { await turns.RunTurnAsync(g, [], "offline", CancellationToken.None); }
             catch (Exception e)
             {

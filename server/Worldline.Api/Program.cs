@@ -80,6 +80,15 @@ api.MapPost("/settings/test/{provider}", async (string provider, ClaudeWorldAi c
     catch (AiProviderException ex) { return Results.Ok(new { ok = false, message = ex.Message }); }
 });
 
+api.MapGet("/institutions/catalogue", () => new
+{
+    powers = Bodies.Powers.Select(p => new { id = p.Id, label = p.Label, effect = p.Effect }),
+    templates = Bodies.Templates,
+    kinds = Bodies.Kinds,
+    votings = Bodies.Votings,
+    maxBodies = Bodies.MaxBodies, maxPowers = Bodies.MaxPowers, maxRules = Bodies.MaxRules,
+});
+
 api.MapGet("/providers", (TurnService t) => t.Providers.Select(p => new { p.Id, p.DisplayName, p.Available }));
 
 api.MapGet("/games", (GameStore store) => store.ListAsync());
@@ -105,6 +114,9 @@ api.MapGet("/games/{id}", async (string id, GameStore store, ScenarioService sce
     if (g.MapVersion != current)
         return Results.Json(new { error = "This save was made on an older version of the map and can't be loaded. Start a new game to play on the new provinces." }, statusCode: 409);
     if (Adviser.Repair(g)) await store.SaveAsync(g);
+    Fate.EnsureBaseline(g);
+    Banking.Ensure(g); ModernWar.Ensure(g); Corporations.Ensure(g); Opinion.Ensure(g); Factions.Ensure(g);
+    Fog.Refresh(g);
     if (g.Market is not { Ready: true } || g.Designs.Count == 0 || !g.IsMedieval() && (g.Bodies.Blocs.Count == 0 || g.AircraftDesigns.Count == 0 || g.TerrorGroups.Count == 0))
     {
         Engine.EnsureSystems(g);
@@ -143,6 +155,37 @@ api.MapPost("/games/{id}/jobs/flag/{nation}", async (string id, string nation, G
     var g = await store.LoadAsync(id);
     if (g == null || !g.Nations.TryGetValue(nation, out var n)) return Results.NotFound();
     return Results.Ok(jobs.Enqueue(id, "flag", n.Code, $"redesign requested for {n.Name}"));
+});
+
+api.MapPost("/games/{id}/orders/preview", async (string id, OrderTextRequest req, GameStore store) =>
+{
+    var g = await store.LoadAsync(id);
+    if (g == null) return Results.NotFound();
+    if (string.IsNullOrWhiteSpace(req.Text)) return Results.BadRequest(new { error = "Write an order first." });
+    Fog.Refresh(g);
+    return Results.Ok(OrderAdvice.Preview(g, req.Text));
+});
+
+api.MapPost("/games/{id}/orders/enhance", async (string id, OrderTextRequest req, GameStore store, TurnService turns, CancellationToken ct) =>
+{
+    var g = await store.LoadAsync(id);
+    if (g == null) return Results.NotFound();
+    if (string.IsNullOrWhiteSpace(req.Text)) return Results.BadRequest(new { error = "Write an order first." });
+    IWorldAi? ai = null;
+    try { var p = turns.Provider(req.Provider ?? g.Provider); if (p.Available) ai = p; } catch (Exception) { }
+    var text = await OrderAdvice.EnhanceAsync(g, req.Text.Trim(), ai, ct);
+    return Results.Ok(new { text, provider = ai?.Id ?? "offline" });
+});
+
+api.MapPost("/games/{id}/peace/preview", async (string id, PeaceRequest req, GameStore store) =>
+{
+    var g = await store.LoadAsync(id);
+    if (g == null) return Results.NotFound();
+    var t = g.FindNation(req.Target);
+    if (t == null) return Results.BadRequest(new { error = "Unknown nation." });
+    var (cede, rep, _) = WarAftermath.ParseTerms(g, req.Text ?? "");
+    var (chance, why) = WarAftermath.PeaceOdds(g, g.Nations[g.PlayerNation], t, cede, rep);
+    return Results.Ok(new { chance, why });
 });
 
 api.MapPost("/games/{id}/plan", async (string id, PlanRequest req, GameStore store) =>
@@ -242,6 +285,7 @@ api.MapPut("/games/{id}/options", async (string id, OptionsRequest req, GameStor
             g.Difficulty = req.Difficulty;
         }
         if (!string.IsNullOrWhiteSpace(req.PlayerName)) Player.Claim(g, req.PlayerName);
+        if (req.Fog is { } fog) { g.Fog = fog; Fog.Refresh(g); }
         if (req.Realism != null)
         {
             if (!Realism.Levels.Contains(req.Realism)) return Results.BadRequest(new { error = "Unknown realism level." });
@@ -590,7 +634,9 @@ public sealed record NewGameRequest(string ScenarioId, string Nation, string? Pr
 public sealed record TurnRequest(string? Orders, List<string>? OrderList, string? Provider);
 public sealed record TalkRequest(string? ConversationId, string? CharacterId, string? Nation, string? Message, string? Provider, string? Speaker);
 public sealed record AdviserRequest(string? Message, string? Provider);
-public sealed record OptionsRequest(string? Difficulty, string? Realism = null, string? PlayerName = null);
+public sealed record OptionsRequest(string? Difficulty, string? Realism = null, string? PlayerName = null, bool? Fog = null);
+public sealed record PeaceRequest(string? Target, string? Text);
+public sealed record OrderTextRequest(string? Text, string? Provider = null);
 public sealed record DesignRequest(string? Name, string? Hull, List<string>? Modules);
 public sealed record SummitRequest(List<string>? Nations, List<string>? CharacterIds, string? Subject);
 public sealed record ParticipantRequest(string? Add, string? Remove);

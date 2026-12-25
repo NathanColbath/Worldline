@@ -59,21 +59,21 @@ export interface ChartSeries { name: string; color: string; values: number[]; }
   styles: `
     .chart { margin: 8px 0 14px; position: relative; }
     figcaption { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 2px; flex-wrap: wrap; }
-    .title { color: #e0e1dd; font-weight: 600; }
-    .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; color: #b8c0d0; font-size: 11px; }
+    .title { color: #ece3cf; font-weight: 600; }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; color: #c4baa4; font-size: 11px; }
     .legend span { display: flex; align-items: center; gap: 4px; } .legend i, .tip i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
-    .tbl { margin-left: auto; font-size: 10px; padding: 1px 7px !important; background: none !important; border: 1px solid #2a3a5a !important; color: #9aa6bd !important; }
+    .tbl { margin-left: auto; font-size: 10px; padding: 1px 7px !important; background: none !important; border: 1px solid #333c4b !important; color: #a89f8a !important; }
     svg { width: 100%; height: auto; display: block; touch-action: none; }
     .grid { stroke: #22304a; stroke-width: 1; }
-    .axis { fill: #7d889e; font-size: 9px; font-variant-numeric: tabular-nums; }
+    .axis { fill: #847c6a; font-size: 9px; font-variant-numeric: tabular-nums; }
     .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-    .cross { stroke: #6f7a90; stroke-width: 1; stroke-dasharray: 2 3; }
-    .dot { stroke: #111a2b; stroke-width: 2; }
-    .tip { position: absolute; top: 22px; transform: translateX(-50%); background: #0d1424; border: 1px solid #2a3a5a; border-radius: 6px; padding: 5px 8px; font-size: 11px; pointer-events: none; white-space: nowrap; z-index: 2; color: #e0e1dd; }
+    .cross { stroke: #766f5f; stroke-width: 1; stroke-dasharray: 2 3; }
+    .dot { stroke: #10161f; stroke-width: 2; }
+    .tip { position: absolute; top: 22px; transform: translateX(-50%); background: #0d1424; border: 1px solid #333c4b; border-radius: 6px; padding: 5px 8px; font-size: 11px; pointer-events: none; white-space: nowrap; z-index: 2; color: #ece3cf; }
     .tip div { display: flex; align-items: center; gap: 5px; } .tip span { margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; }
-    .empty { font-size: 12px; color: #7d889e; margin: 6px 0; }
+    .empty { font-size: 12px; color: #847c6a; margin: 6px 0; }
     .table-wrap { max-height: 180px; overflow: auto; } table { width: 100%; font-size: 11px; border-collapse: collapse; }
-    th, td { padding: 2px 4px; text-align: right; border-top: 1px solid #1d2840; } th:first-child, td:first-child { text-align: left; }
+    th, td { padding: 2px 4px; text-align: right; border-top: 1px solid #1b2431; } th:first-child, td:first-child { text-align: left; }
   `,
 })
 export class LineChartComponent {

@@ -26,6 +26,7 @@ public static partial class WorldDirector
         Engine.Phase = "WorldDirector.Strife"; RunStrife(ctx);
         Engine.Phase = "WorldDirector.PlayerStrife"; PlayerStrife(ctx); OfferRestoration(ctx);
         Engine.Phase = "Institutions.RunOffices"; Institutions.RunOffices(g, rng);
+        Engine.Phase = "Bodies.Run"; Bodies.Run(g, report, rng);
         Engine.Phase = "Sanctions.Run"; Sanctions.Run(g, report, rng);
         Engine.Phase = "Currency.Run"; Currency.Run(g, report, rng);
         if (g.IsMedieval())

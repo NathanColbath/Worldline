@@ -125,6 +125,7 @@ public static class Characters
     // ---------------------------------------------------------------- generation
 
     public static string TitleFor(Nation n, string role) => Institutions.CreatedOffice(n, role) is { } office ? office.Title
+        : role.StartsWith("body_", StringComparison.Ordinal) && Bodies.Find(n, role) is { } body ? body.ChairTitle
         : n.IsMedieval() ? MedievalRules.Title(n, role)
         : n.Constitution.Titles.TryGetValue(role, out var custom) ? custom : role switch
     {
@@ -184,7 +185,7 @@ public static class Characters
                 ? (n.Realm.Rank <= 2 || n.Code == g.PlayerNation ? ["head_of_state", "head_of_government", "foreign", "finance", "defence", "intelligence"] : new[] { "head_of_state", "head_of_government" })
                 : (n.Gdp > 30 || n.Code == g.PlayerNation ? CivilRoles : ["head_of_state", "head_of_government", "foreign"])
                     .Where(r => Institutions.HasOffice(n, r)).ToArray();
-            foreach (var role in roles.Concat(n.Constitution.Offices.Select(o => o.Id)))
+            foreach (var role in roles.Concat(n.Constitution.Offices.Select(o => o.Id)).Concat(n.Bodies.Where(b => b.Status == "active").Select(b => b.Id)))
                 if (!mine.Any(c => c.Role == role))
                 {
                     var created = Create(g, n, role, rng);

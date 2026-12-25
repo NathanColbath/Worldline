@@ -179,10 +179,10 @@ public static class Politics
         FormGovernment(n, winner);
         var office = n.Government.Contains("presidential", StringComparison.OrdinalIgnoreCase) ? "head_of_state" : "head_of_government";
         var challenger = Characters.Holder(g, n.Code, "opposition");
-        // The player cannot be voted out of the game: a named player stays on, at the head of an awkward new coalition.
-        var newLeader = Player.Is(g, Characters.Holder(g, n.Code, office))
-            ? Characters.Holder(g, n.Code, office)!
-            : Characters.Appoint(g, n, office, challenger?.Id, rng, $"won the {g.DateLabel} election for the {winner.Name}");
+        // Losing the election costs the player their office: they choose exile, the successor, or the end.
+        var playerLost = Player.Is(g, Characters.Holder(g, n.Code, office)) && Fate.InPower(g);
+        var newLeader = Characters.Appoint(g, n, office, challenger?.Id, rng, $"won the {g.DateLabel} election for the {winner.Name}");
+        if (playerLost) Fate.Fall(g, "election", newLeader, rng);
         Characters.Appoint(g, n, "opposition", null, rng, "leads the new opposition");
         // The new majority repeals what it hates.
         var repealed = n.Policies.Where(pol => dp.Parties.Where(p => p.InGovernment).Average(p => Stance(pol, p.Ideology)) < -0.4).ToList();

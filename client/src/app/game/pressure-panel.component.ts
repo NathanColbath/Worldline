@@ -84,15 +84,15 @@ const ALL = MEASURES.map(m => m.id);
     }
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 16px 0 8px; }
-    .muted { color: #7d889e; } .small { font-size: 12px; } .neg { color: #e08a80; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 16px 0 8px; }
+    .muted { color: #847c6a; } .small { font-size: 12px; } .neg { color: #e08a80; }
     .measures, .demands { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
     .measures label, .demands label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .measures i { font-style: normal; font-size: 10px; color: #d9b45b; margin-left: 4px; }
+    .measures i { font-style: normal; font-size: 10px; color: #c9a35b; margin-left: 4px; }
     .demands input[type=number] { width: 90px; margin-left: 22px; } .demands select { margin-left: 22px; } .demands input[type=text] { margin-top: 4px; }
     .btns, .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; } .row select { flex: 1; min-width: 0; }
-    .line { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 0; border-bottom: 1px solid #1f2b44; }
-    .line em { color: #9aa6bd; font-style: normal; text-align: right; }
+    .line { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 3px 0; border-bottom: 1px solid #232b38; }
+    .line em { color: #a89f8a; font-style: normal; text-align: right; }
     .tiny { font-size: 11px; padding: 3px 9px !important; } .danger { border-color: #8a3a33 !important; }
   `,
 })

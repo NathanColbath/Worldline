@@ -234,6 +234,17 @@ public static class PromptBuilder
             var k = Institutions.Of(me);
             sb.AppendLine($"Institutions: {(k.Parliament ? $"{(k.Legislature == "" ? "Parliament" : k.Legislature)} sits" : k.Legislature != "" ? $"{k.Legislature} (advisory, no parties)" : "no legislature")}, " +
                 $"elections {(k.Elections ? "held" : "suspended")}{(k.Abolished.Count > 0 ? $", abolished offices: {string.Join(", ", k.Abolished)}" : "")}{(k.Offices.Count > 0 ? $", created offices: {string.Join(", ", k.Offices.Select(o => $"{o.Title} ({o.Portfolio}, held by {Characters.Holder(g, me.Code, o.Id)?.Name ?? "nobody"})"))}" : "")}. Use set_institutions or set_government when the player reshapes the state.");
+            if (me.Bodies.Count > 0)
+            {
+                sb.AppendLine("Player's institutions (bodies with their own rules: honour their rules, kind and character when you narrate; the engine runs their powers and votes):");
+                foreach (var b in me.Bodies) sb.AppendLine("- " + Bodies.Digest(g, me, b));
+            }
+            var abroad = g.Nations.Values.Where(x => x.Alive && x.Code != me.Code && x.Bodies.Count > 0).Take(12).ToList();
+            if (abroad.Count > 0)
+                sb.AppendLine("Institutions abroad: " + string.Join("; ", abroad.Select(x => $"{x.Code}: {string.Join(", ", x.Bodies.Select(b => $"{b.Name} ({string.Join("/", b.Powers)}){(b.Status == "active" ? "" : " suspended")}"))}")));
+            sb.AppendLine("When the player's orders found, reshape, instruct or abolish an institution, use create_institution, change_institution, institution_act or dissolve_institution. Other nations may found them too when it fits their politics.");
+            foreach (var line in new[] { Fate.Digest(g), Rivals.Digest(g), Arcs.Digest(g), Fog.Digest(g), Banking.Digest(me), Corporations.Digest(g), Factions.Digest(g), Opinion.Digest(g), WarAftermath.Digest(g, me), ModernWar.Digest(g, me) })
+                if (line != "") sb.AppendLine(line);
             sb.AppendLine(Currency.Digest(me));
             sb.AppendLine(Sanctions.Digest(g, me));
         }

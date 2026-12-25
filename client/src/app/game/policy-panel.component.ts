@@ -104,28 +104,28 @@ const EFFECT_LABEL: Record<string, string> = {
     }
   `,
   styles: `
-    .approval { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } .approval div { background: #16213a; border-radius: 8px; padding: 5px 8px; display: flex; flex-direction: column; }
-    .approval span { font-size: 10px; color: #7d889e; text-transform: uppercase; letter-spacing: 0.05em; } .approval b { font-size: 16px; } .approval .bad { color: #ef8a7a; }
+    .approval { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; } .approval div { background: #151d2a; border-radius: 8px; padding: 5px 8px; display: flex; flex-direction: column; }
+    .approval span { font-size: 10px; color: #847c6a; text-transform: uppercase; letter-spacing: 0.05em; } .approval b { font-size: 16px; } .approval .bad { color: #ef8a7a; }
     .hemi { width: 100%; max-width: 280px; display: block; margin: 6px auto 0; }
-    .parties { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11.5px; color: #b8c0d0; }
+    .parties { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11.5px; color: #c4baa4; }
     .parties span { display: flex; align-items: center; gap: 4px; } .parties i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; } .parties .gov { color: #f4e7c5; }
     .sup { margin-left: auto; font-size: 11px; color: #8fdca8; } .sup.bad { color: #ef8a7a; } .sup + .tiny { margin-left: 6px; }
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 16px 0 8px; }
-    .pol { background: #16213a; border: 1px solid #243250; border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 16px 0 8px; }
+    .pol { background: #151d2a; border: 1px solid #29313f; border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
     .pol.on { border-color: #3f6a52; background: #142a20; }
     .top { display: flex; align-items: center; gap: 8px; } .top strong { font-size: 13.5px; }
-    .cat { font-size: 10px; color: #9aa6bd; background: #26344f; padding: 1px 6px; border-radius: 8px; }
+    .cat { font-size: 10px; color: #a89f8a; background: #2a3342; padding: 1px 6px; border-radius: 8px; }
     .tiny { margin-left: auto; font-size: 11px; padding: 2px 10px !important; } .go { background: #2b4a35 !important; border-color: #3fa66b !important; }
-    .desc { font-size: 12px; color: #b8c0d0; margin: 4px 0; }
+    .desc { font-size: 12px; color: #c4baa4; margin: 4px 0; }
     .fx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-    .fx span { font-size: 10.5px; padding: 1px 7px; border-radius: 8px; background: #1d2840; }
+    .fx span { font-size: 10.5px; padding: 1px 7px; border-radius: 8px; background: #1b2431; }
     .fx .good { color: #8fdca8; } .fx .bad { color: #f0a090; } .fx .cost { color: #e6c779; }
     .cats { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-    .cats button { font-size: 11px; padding: 3px 10px !important; border-radius: 12px !important; } .cats .sel { background: #2c3d5e !important; color: #fff !important; }
-    .muted { color: #8994a9; } .small { font-size: 11px; }
+    .cats button { font-size: 11px; padding: 3px 10px !important; border-radius: 12px !important; } .cats .sel { background: #39404f !important; color: #fff !important; }
+    .muted { color: #968e7b; } .small { font-size: 11px; }
     .log { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; }
-    .log li { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; padding: 4px 0; border-top: 1px solid #1d2840; }
-    .date { color: #d9b45b; font-size: 11px; white-space: nowrap; min-width: 74px; }
+    .log li { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; padding: 4px 0; border-top: 1px solid #1b2431; }
+    .date { color: #c9a35b; font-size: 11px; white-space: nowrap; min-width: 74px; }
   `,
 })
 export class PolicyPanelComponent {

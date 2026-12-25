@@ -137,26 +137,26 @@ type Sel =
   `,
   styles: `
     h2 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 19px; }
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 0 0 8px; }
-    .muted { color: #7d889e; } .small { font-size: 12px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 0 0 8px; }
+    .muted { color: #847c6a; } .small { font-size: 12px; }
     .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
-    .tree ul { margin-left: 13px; padding-left: 9px; border-left: 1px solid #2a3a5a; }
+    .tree ul { margin-left: 13px; padding-left: 9px; border-left: 1px solid #333c4b; }
     .tree { margin: 10px 0; }
     .node { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 12px; min-width: 0; }
-    .node:hover { background: #1b2741; } .node.sel { background: #2c3d5e; outline: 1px solid #d9b45b; }
+    .node:hover { background: #1b2741; } .node.sel { background: #39404f; outline: 1px solid #c9a35b; }
     .node.drop { background: #33452a; outline: 1px dashed #8fd16b; }
     .node.top { cursor: default; font-size: 13px; color: #f4e7c5; } .node.grp .what { font-weight: 700; color: #f4e7c5; }
     .node.army .what { font-weight: 600; } .node[draggable=true] { cursor: grab; }
     .what { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .who { flex: 1; min-width: 0; color: #b8c0d0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .who { flex: 1; min-width: 0; color: #c4baa4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .who.vac { color: #c8453b; font-style: italic; }
-    .n { flex: none; color: #d9b45b; font-variant-numeric: tabular-nums; }
-    .ic { flex: none; width: 12px; text-align: center; color: #9aa6bd; }
-    .tw { flex: none; width: 16px; padding: 0 !important; background: none !important; border: none !important; color: #9aa6bd !important; font-size: 11px; }
+    .n { flex: none; color: #c9a35b; font-variant-numeric: tabular-nums; }
+    .ic { flex: none; width: 12px; text-align: center; color: #a89f8a; }
+    .tw { flex: none; width: 16px; padding: 0 !important; background: none !important; border: none !important; color: #a89f8a !important; font-size: 11px; }
     .empty { padding: 3px 6px; }
     .newgrp, .row { display: flex; gap: 6px; margin-top: 6px; } .newgrp input, .row select, .row input { flex: 1; min-width: 0; }
-    .editor { margin-top: 12px; padding: 10px; border-radius: 8px; background: #121b30; border: 1px solid #2a3a5a; }
-    .rank { font-size: 12px; color: #cfd6e4; margin: 6px 0; }
+    .editor { margin-top: 12px; padding: 10px; border-radius: 8px; background: #121b30; border: 1px solid #333c4b; }
+    .rank { font-size: 12px; color: #ddd3bd; margin: 6px 0; }
     .btns { display: flex; gap: 6px; flex-wrap: wrap; }
     .tiny { font-size: 11px; padding: 3px 9px !important; }
   `,
@@ -197,7 +197,7 @@ export class OrderOfBattleComponent {
   }
   rankOf(c: Character) { return this.rankName(c.rank ?? 0, c); }
   typeColor(t: string) {
-    return ({ infantry: '#9bb07a', mechanized: '#7aa4b0', armour: '#b07a6a', artillery: '#c9a35a', airborne: '#9a86c4', marines: '#5f8fc9', air: '#cfd6e4' } as Record<string, string>)[t] ?? '#9aa6bd';
+    return ({ infantry: '#9bb07a', mechanized: '#7aa4b0', armour: '#b07a6a', artillery: '#c9a35a', airborne: '#9a86c4', marines: '#5f8fc9', air: '#ddd3bd' } as Record<string, string>)[t] ?? '#a89f8a';
   }
   isSel(kind: string, a: string, b?: string) {
     const s = this.sel();

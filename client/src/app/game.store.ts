@@ -1,9 +1,10 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, WritableSignal, computed, effect, inject, signal } from '@angular/core';
 import { ApiService, errorText } from './api.service';
+import { applyFog } from './game/fog';
 import { TimelineItem, buildTimeline, dayLabel } from './game/timeline';
 import { Army, BattleRecord, Character, GameState, JobInfo, MapData, MapMode, Nation, OperationPlan, ProviderInfo, TurnReport, WorldAction, TalkTarget, Catalogue, Briefing } from './models';
 
-export type Tab = 'advisor' | 'nation' | 'government' | 'province' | 'diplomacy' | 'trade' | 'policy' | 'research' | 'command' | 'military' | 'navy' | 'intel' | 'chronicle';
+export type Tab = 'economy' | 'opinion' | 'warfare' | 'rivals' | 'advisor' | 'nation' | 'government' | 'province' | 'diplomacy' | 'trade' | 'policy' | 'research' | 'command' | 'military' | 'navy' | 'intel' | 'chronicle';
 export type MilitarySub = 'army' | 'command' | 'navy' | 'air' | 'nuclear';
 
 @Injectable({ providedIn: 'root' })
@@ -12,7 +13,8 @@ export class GameStore {
 
   readonly map = signal<MapData | null>(null);
   readonly providers = signal<ProviderInfo[]>([]);
-  readonly game = signal<GameState | null>(null);
+  /** The state as the player knows it: everything that arrives passes through the fog of war. */
+  readonly game = fogged(signal<GameState | null>(null));
   private readonly moneySync = effect(() => syncMoneyDisplay(this.game()));
   /** Re-renders everything after the money display changes. */
   refreshMoney() { syncMoneyDisplay(this.game()); this.game.update(g => (g ? { ...g } : g)); }
@@ -31,6 +33,8 @@ export class GameStore {
   readonly openBattle = signal<BattleRecord | null>(null);
   /** Army whose detail card is open. */
   readonly inspectedArmy = signal<string | null>(null);
+  /** The army shown in the detailed deployment panel. */
+  readonly focusArmy = signal<string | null>(null);
   /** Character whose dossier is open. */
   readonly inspectedCharacter = signal<string | null>(null);
   /** Background generation jobs (flag designs) for this game. */
@@ -285,6 +289,23 @@ export class GameStore {
     this.watchJobs();
   }
 
+  /** A quick read on a written order before it is queued. */
+  async previewOrder(text: string) {
+    const g = this.game();
+    if (!g || !text.trim()) return null;
+    try { return await this.api.previewOrder(g.id, text); } catch { return null; }
+  }
+  /** Rewrites a vague order into a clear one (the AI if available, else a tidy-up). */
+  async enhanceOrder(text: string) {
+    const g = this.game();
+    if (!g || !text.trim()) return text;
+    try { return (await this.api.enhanceOrder(g.id, text, this.provider())).text; } catch (e) { this.error.set(errorText(e)); return text; }
+  }
+  async setFog(on: boolean) {
+    const g = this.game();
+    if (!g) return;
+    await this.run(async () => { const r = await this.api.setOptions(g.id, { fog: on }); this.game.set(r.state); this.flash(on ? 'Fog of war on: you see other nations through your intelligence.' : 'Fog of war off: you see everything.'); });
+  }
   leave() { this.game.set(null); this.report.set(null); clearInterval(this.jobTimer); }
 
   /** Poll background jobs; when one finishes, pull the updated game so new flags appear without interrupting play. */
@@ -531,4 +552,12 @@ function majorFor(g: GameState, r: TurnReport): boolean {
   if ((r.battleRecords ?? []).some(b => b.attacker === me || b.defenders.includes(me))) return true;
   return r.events.some(e => e.nations.includes(me) && ['military', 'battle', 'decision', 'diplomacy', 'political'].includes(e.kind))
     || r.events.some(e => e.kind === 'military' && /war|invad/i.test(e.title));
+}
+
+/** Wraps a state signal so every set or update is filtered through the fog of war. */
+function fogged(s: WritableSignal<GameState | null>): WritableSignal<GameState | null> {
+  const set = s.set.bind(s);
+  s.set = (v: GameState | null) => set(applyFog(v));
+  s.update = (fn: (v: GameState | null) => GameState | null) => set(applyFog(fn(s())));
+  return s;
 }

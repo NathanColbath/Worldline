@@ -188,7 +188,7 @@ public static class Military
         if (amphibious) amphibPenalty = Math.Min(1, amphibPenalty + 0.3 * a.LandingSupport);
         // Dug-in garrisons and troops fighting from their own base hold harder.
         var dug = attacking ? 1.0 : (a.Stance == "hold" ? 1.2 : 1.0) * (g.BaseAt(a.LentBy ?? a.Owner, a.Province) != null ? 1.1 : 1.0);
-        return a.Strength * n.MilitaryQuality * (0.4 + 0.6 * a.Morale) * mix * cmd * exp * amphibPenalty * supply * dug;
+        return a.Strength * n.MilitaryQuality * (0.4 + 0.6 * a.Morale) * mix * cmd * exp * amphibPenalty * supply * dug * ModernWar.Factor(g, n, a);
     }
 
     /// <summary>After a battle: experience, commander records and memories, and the occasional fallen general.</summary>

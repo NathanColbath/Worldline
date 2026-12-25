@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AircraftDesign, Briefing, Catalogue, ShipDesign, GameState, JobInfo, MapData, OperationPlan, ProviderInfo, SavedGame, Scenario, SettingsView, TurnReport, WorldAction } from './models';
+import { AircraftDesign, Briefing, Catalogue, ShipDesign, GameState, JobInfo, MapData, OperationPlan, ProviderInfo, SavedGame, Scenario, SettingsView, TurnReport, WorldAction, InstitutionCatalogue, OrderPreview } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -41,7 +41,10 @@ export class ApiService {
   }
   markRead(id: string, conversationId: string) { return firstValueFrom(this.http.post(`/api/games/${id}/conversations/${conversationId}/read`, {})); }
   decide(id: string, choiceId: string, option: string) { return firstValueFrom(this.http.post<{ result: string; state: GameState }>(`/api/games/${id}/choices/${choiceId}/${option}`, {})); }
-  setOptions(id: string, body: { difficulty?: string; realism?: string; playerName?: string }) { return firstValueFrom(this.http.put<{ state: GameState }>(`/api/games/${id}/options`, body)); }
+  peacePreview(id: string, target: string, text: string) { return firstValueFrom(this.http.post<{ chance: number; why: string }>(`/api/games/${id}/peace/preview`, { target, text })); }
+  previewOrder(id: string, text: string) { return firstValueFrom(this.http.post<OrderPreview>(`/api/games/${id}/orders/preview`, { text })); }
+  enhanceOrder(id: string, text: string, provider: string) { return firstValueFrom(this.http.post<{ text: string; provider: string }>(`/api/games/${id}/orders/enhance`, { text, provider })); }
+  setOptions(id: string, body: { difficulty?: string; realism?: string; playerName?: string; fog?: boolean }) { return firstValueFrom(this.http.put<{ state: GameState }>(`/api/games/${id}/options`, body)); }
   highCommand(id: string) { return firstValueFrom(this.http.get<Briefing[]>(`/api/games/${id}/highcommand`)); }
   previewAircraft(id: string, body: { name: string; hull: string; modules: string[] }) { return firstValueFrom(this.http.post<AircraftDesign>(`/api/games/${id}/aircraft/preview`, body)); }
   saveAircraft(id: string, body: { name: string; hull: string; modules: string[] }) { return firstValueFrom(this.http.post<{ design: AircraftDesign; state: GameState }>(`/api/games/${id}/aircraft`, body)); }
@@ -49,6 +52,7 @@ export class ApiService {
   askAdviser(id: string, message: string, provider: string) { return firstValueFrom(this.http.post<{ state: GameState }>(`/api/games/${id}/advisor`, { message, provider })); }
   adviserOrder(id: string, oid: string, verb: 'do' | 'cancel') { return firstValueFrom(this.http.post<{ result: string; queue: string | null; state: GameState }>(`/api/games/${id}/advisor/orders/${oid}/${verb}`, {})); }
   clearAdviser(id: string) { return firstValueFrom(this.http.delete<{ state: GameState }>(`/api/games/${id}/advisor`)); }
+  institutionsCatalogue() { return firstValueFrom(this.http.get<InstitutionCatalogue>('/api/institutions/catalogue')); }
   catalogue(era = 'modern') { return firstValueFrom(this.http.get<Catalogue>(`/api/navy/catalogue?era=${era}`)); }
   previewDesign(id: string, body: { name: string; hull: string; modules: string[] }) { return firstValueFrom(this.http.post<ShipDesign>(`/api/games/${id}/designs/preview`, body)); }
   saveDesign(id: string, body: { name: string; hull: string; modules: string[] }) { return firstValueFrom(this.http.post<{ design: ShipDesign; state: GameState }>(`/api/games/${id}/designs`, body)); }

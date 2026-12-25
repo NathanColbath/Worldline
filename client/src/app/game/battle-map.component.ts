@@ -96,8 +96,8 @@ const TERRAIN_ICON: Record<string, string> = {
     header { display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 18px 8px; }
     .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #e8796c; }
     h2 { margin: 2px 0 0; font-family: Georgia, serif; font-size: 26px; color: #f4e7c5; }
-    .x { background: none !important; border: none !important; color: #9aa6bd !important; font-size: 18px; }
-    .map-box { position: relative; height: 330px; margin: 0 18px; border-radius: 8px; overflow: hidden; border: 1px solid #26344f; }
+    .x { background: none !important; border: none !important; color: #a89f8a !important; font-size: 18px; }
+    .map-box { position: relative; height: 330px; margin: 0 18px; border-radius: 8px; overflow: hidden; border: 1px solid #2a3342; }
     svg { width: 100%; height: 100%; display: block; }
     svg path { stroke: rgba(20, 22, 30, 0.35); stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
     svg path.focus { stroke: #ffd34d; stroke-width: 2.2px; }
@@ -116,13 +116,13 @@ const TERRAIN_ICON: Record<string, string> = {
     .sides { display: grid; grid-template-columns: 1fr 200px 1fr; gap: 14px; padding: 14px 18px; }
     .side h3 { margin: 0; display: flex; gap: 8px; align-items: center; font-size: 16px; }
     .sw { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
-    .sub { margin: 2px 0 8px; color: #9aa6bd; font-size: 12px; }
+    .sub { margin: 2px 0 8px; color: #a89f8a; font-size: 12px; }
     .force { display: flex; justify-content: space-between; font-size: 13px; margin: 3px 0; } .loss { color: #ff8a7a; }
-    .bar { height: 5px; background: #1d2a44; border-radius: 3px; overflow: hidden; margin: 4px 0 6px; } .bar i { display: block; height: 100%; background: #c8453b; }
-    .vs { text-align: center; font-size: 12px; color: #9aa6bd; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+    .bar { height: 5px; background: #1c2533; border-radius: 3px; overflow: hidden; margin: 4px 0 6px; } .bar i { display: block; height: 100%; background: #c8453b; }
+    .vs { text-align: center; font-size: 12px; color: #a89f8a; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
     .power { display: flex; height: 10px; border-radius: 5px; overflow: hidden; } .power .a { background: #e8796c; } .power .d { background: #7fb2d6; }
-    .ground { display: flex; flex-direction: column; gap: 3px; text-transform: capitalize; color: #cfd6e4; }
-    .notes { margin: 0 18px 16px; padding: 10px 14px 10px 30px; background: #16213a; border-radius: 8px; font-size: 13px; color: #cfd6e4; }
+    .ground { display: flex; flex-direction: column; gap: 3px; text-transform: capitalize; color: #ddd3bd; }
+    .notes { margin: 0 18px 16px; padding: 10px 14px 10px 30px; background: #151d2a; border-radius: 8px; font-size: 13px; color: #ddd3bd; }
   `,
 })
 export class BattleMapComponent {

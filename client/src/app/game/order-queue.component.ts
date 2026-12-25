@@ -60,25 +60,25 @@ import { GameStore } from '../game.store';
   styles: `
     .queue { display: flex; flex-direction: column; gap: 6px; }
     .cards { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; min-height: 34px; }
-    .card { flex: none; display: flex; align-items: center; gap: 8px; max-width: 360px; background: #1b263b; border: 1px solid #33415c;
+    .card { flex: none; display: flex; align-items: center; gap: 8px; max-width: 360px; background: #19212e; border: 1px solid #3a4252;
       border-radius: 8px; padding: 5px 6px 5px 6px; font-size: 13px; }
     .card.done { background: #17291f; border-color: #2f5a3d; color: #b9dcc0; }
-    .card.editing { border-color: #d9b45b; }
-    .badge { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #d9b45b; color: #12100b; font-weight: 700; font-size: 11px;
+    .card.editing { border-color: #c9a35b; }
+    .badge { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #c9a35b; color: #12100b; font-weight: 700; font-size: 11px;
       display: grid; place-items: center; }
     .done .badge { background: #3fa66b; color: #fff; }
     .text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
     .edit { width: 260px; padding: 3px 6px; }
     .tools { display: flex; gap: 2px; }
-    .tools button { background: none !important; border: none !important; color: #9aa6bd !important; padding: 2px 4px !important; font-size: 11px; }
+    .tools button { background: none !important; border: none !important; color: #a89f8a !important; padding: 2px 4px !important; font-size: 11px; }
     .tools button:hover:not(:disabled) { color: #fff !important; }
-    .empty { color: #7d889e; font-size: 13px; align-self: center; }
+    .empty { color: #847c6a; font-size: 13px; align-self: center; }
     .composer { display: flex; gap: 8px; }
     .new { flex: 1; }
     .end { min-width: 150px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
     .end small { font-weight: 500; font-size: 11px; opacity: 0.8; }
     .ideas { display: flex; gap: 6px; overflow-x: auto; }
-    .chip { flex: none; font-size: 11px; padding: 3px 9px !important; border-radius: 12px !important; color: #9aa6bd !important; }
+    .chip { flex: none; font-size: 11px; padding: 3px 9px !important; border-radius: 12px !important; color: #a89f8a !important; }
     @media (max-width: 900px) { .composer { flex-wrap: wrap; } .new { flex-basis: 100%; } }
   `,
 })

@@ -40,18 +40,18 @@ import { TechDef } from '../models';
     }
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 16px 0 8px; }
-    h4 { font-size: 12px; color: #d9b45b; margin: 14px 0 6px; font-weight: 600; }
-    .now { background: #16213a; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
-    .now div:first-child { display: flex; gap: 8px; align-items: baseline; } .now span { font-size: 11px; color: #9aa6bd; }
-    .meter { height: 7px; background: #1d2a44; border-radius: 4px; overflow: hidden; } .meter i { display: block; height: 100%; background: #00a888; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 16px 0 8px; }
+    h4 { font-size: 12px; color: #c9a35b; margin: 14px 0 6px; font-weight: 600; }
+    .now { background: #151d2a; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .now div:first-child { display: flex; gap: 8px; align-items: baseline; } .now span { font-size: 11px; color: #a89f8a; }
+    .meter { height: 7px; background: #1c2533; border-radius: 4px; overflow: hidden; } .meter i { display: block; height: 100%; background: #00a888; }
     .slider { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; margin: 10px 0; } .slider input { width: 100%; }
     .techs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .tech { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 6px 8px !important; gap: 1px; }
-    .tech strong { font-size: 12px; } .tech span { font-size: 10.5px; color: #e6c779; } .tech small { font-size: 10px; color: #8994a9; line-height: 1.3; }
+    .tech strong { font-size: 12px; } .tech span { font-size: 10.5px; color: #e6c779; } .tech small { font-size: 10px; color: #968e7b; line-height: 1.3; }
     .tech.done { background: #142a20 !important; border-color: #2f6a48 !important; opacity: 0.85; } .tech.done span { color: #8fdca8; }
     .tech.cur { border-color: #00a888 !important; } .tech.locked { opacity: 0.5; }
-    .muted { color: #8994a9; } .small { font-size: 11px; }
+    .muted { color: #968e7b; } .small { font-size: 11px; }
   `,
 })
 export class ResearchPanelComponent {

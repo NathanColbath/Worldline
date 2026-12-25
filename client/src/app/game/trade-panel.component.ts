@@ -141,12 +141,12 @@ import { LineChartComponent } from '../shared/line-chart.component';
     }
   `,
   styles: `
-    .pick { display: flex; gap: 3px; margin-top: 10px; } .pick button { padding: 2px 7px !important; } .pick .sel { border-color: #d9b45b !important; background: #2a2412 !important; }
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 16px 0 8px; }
-    h4 { font-size: 11px; color: #9aa6bd; margin: 0 0 4px; font-weight: 600; }
+    .pick { display: flex; gap: 3px; margin-top: 10px; } .pick button { padding: 2px 7px !important; } .pick .sel { border-color: #c9a35b !important; background: #2a2412 !important; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 16px 0 8px; }
+    h4 { font-size: 11px; color: #a89f8a; margin: 0 0 4px; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th { font-size: 10px; color: #7d889e; font-weight: 600; text-align: right; padding: 2px 4px; }
-    td { padding: 3px 4px; border-top: 1px solid #1d2840; }
+    th { font-size: 10px; color: #847c6a; font-weight: 600; text-align: right; padding: 2px 4px; }
+    td { padding: 3px 4px; border-top: 1px solid #1b2431; }
     .good { white-space: nowrap; } .ico { margin-right: 5px; } .ico.sm { font-size: 11px; margin: 0 4px; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .up { color: #6fd08f; } .down { color: #ef8a7a; }
@@ -155,12 +155,12 @@ import { LineChartComponent } from '../shared/line-chart.component';
     .straits { list-style: none; padding: 0; margin: 6px 0 0; font-size: 12px; }
     .straits .closed { color: #ff8a7a; } .straits .contested { color: #f0c060; }
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .stats div { background: #16213a; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
-    .stats span { font-size: 10px; color: #7d889e; text-transform: uppercase; letter-spacing: 0.06em; }
-    .stats strong { font-size: 15px; } .stats em { font-size: 10px; color: #7d889e; font-style: normal; } .neg { color: #ef8a7a; }
-    .meter { height: 6px; background: #1d2a44; border-radius: 3px; overflow: hidden; min-width: 50px; }
+    .stats div { background: #151d2a; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
+    .stats span { font-size: 10px; color: #847c6a; text-transform: uppercase; letter-spacing: 0.06em; }
+    .stats strong { font-size: 15px; } .stats em { font-size: 10px; color: #847c6a; font-style: normal; } .neg { color: #ef8a7a; }
+    .meter { height: 6px; background: #1c2533; border-radius: 3px; overflow: hidden; min-width: 50px; }
     .meter i { display: block; height: 100%; background: #c8a24b; } .meter i.bad { background: #c8453b; } .meter i.ok { background: #3fa66b; }
-    .muted { color: #8994a9; } .small { font-size: 11px; }
+    .muted { color: #968e7b; } .small { font-size: 11px; }
     .slider { display: flex; flex-direction: column; gap: 4px; font-size: 13px; } .slider input { width: 100%; }
     .reserve { display: flex; gap: 6px; align-items: center; font-size: 13px; margin-top: 8px; flex-wrap: wrap; }
     .stocks { list-style: none; padding: 0; margin: 6px 0; font-size: 12px; }
@@ -195,7 +195,7 @@ export class TradePanelComponent {
   readonly mySeries = computed(() => {
     const s = this.store.game()?.series ?? [];
     const gd = GOODS.find(x => x.id === this.chartGood())!;
-    return [{ name: 'Made', color: gd.color, values: s.map(x => x.prod[gd.id] ?? 0) }, { name: 'Used', color: '#c8cdd6', values: s.map(x => x.cons[gd.id] ?? 0) }];
+    return [{ name: 'Made', color: gd.color, values: s.map(x => x.prod[gd.id] ?? 0) }, { name: 'Used', color: '#d6ccb6', values: s.map(x => x.cons[gd.id] ?? 0) }];
   });
   readonly myLabels = computed(() => (this.store.game()?.series ?? []).map(x => x.date));
 

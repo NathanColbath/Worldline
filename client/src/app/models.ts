@@ -12,6 +12,7 @@ export interface Budget { policies?: number; research?: number;
  revenue: number; civil: number; military: number; interest: number; investment: number; trade: number; net: number; }
 
 export interface Nation {
+  estimated?: boolean; intelLevel?: number; bank?: BankState; forces?: ForceState; corruption?: number;
   code: string; name: string; color: string; government: string; leader: string; goals: string;
   capitalProvince: string | null; alive: boolean; flag: string; flagSource: string;
   gdp: number; productivity: number; taxRate: number; civilSpending: number; treasury: number; debt: number;
@@ -19,7 +20,7 @@ export interface Nation {
   population: number; stability: number; warSupport: number;
   militaryQuality: number; manpower: number; manpowerCap: number; trade?: NationTrade; policies?: string[]; policySince?: Record<string, number>;
   intel?: Intel; air?: AirForce; research?: Research; politics?: DomesticPolitics; demography?: Demography; command?: CommandState; counterTerror?: number;
-  realm?: RealmState; ambition?: Ambition | null; constitution?: Constitution; agenda?: string[]; strife?: Strife; finance?: NationFinance; currency?: CurrencyState;
+  realm?: RealmState; ambition?: Ambition | null; constitution?: Constitution; bodies?: Body[]; agenda?: string[]; strife?: Strife; finance?: NationFinance; currency?: CurrencyState;
 }
 
 export interface NationFinance { confidence: number; index: number; history: number[]; rating: string; recession: boolean; recessionMonths: number; unemployment: number; growthEffect: number; stimulus: number; defaulted: boolean; }
@@ -28,6 +29,14 @@ export interface WorldEconomy { cycle: number; drift: number; bubble: number; ph
 export interface Strife { level: number; stage: string; movement: string; since: number; rebels: string; cause: string; }
 export interface Constitution { set: boolean; parliament: boolean; elections: boolean; legislature: string; titles: Record<string, string>; abolished: string[]; offices?: Office[]; }
 export interface Office { id: string; title: string; portfolio: string; created: number; }
+export interface BodyEntry { turn: number; date: string; kind: string; text: string; }
+export interface Body {
+  id: string; name: string; kind: string; purpose: string; chairTitle: string; powers: string[]; rules: string[];
+  seats: number; loyal: number; independent: number; opposed: number; voting: string; budget: number; independence: number;
+  influence: number; trust: number; status: string; created: number; directive: string; directiveTurn: number; log: BodyEntry[];
+}
+export interface InstitutionTemplate { id: string; label: string; name: string; kind: string; chair: string; powers: string[]; seats: number; voting: string; independence: number; purpose: string; rules: string[]; }
+export interface InstitutionCatalogue { powers: { id: string; label: string; effect: string }[]; templates: InstitutionTemplate[]; kinds: string[]; votings: string[]; maxBodies: number; maxPowers: number; maxRules: number; }
 export interface Ambition { kind: string; title: string; target: string; provinces: string[]; startTurn: number; deadline: number; progress: number; status: string; note: string; endTurn: number; }
 export interface Scheme { id: string; owner: string; name: string; kind: string; province: string; cost: number; months: number; monthsLeft: number; strength: number; startTurn: number; status: string; endTurn: number; }
 
@@ -55,6 +64,7 @@ export interface Province {
 export interface Formation { name: string; type: string; share: number; commanderId?: string | null; }
 export interface ArmyGroup { id: string; owner: string; name: string; commanderId: string | null; created: number; }
 export interface Army {
+  estimated?: boolean; contractor?: string | null;
   id: string; name: string; owner: string; province: string; strength: number; morale: number; target: string | null; path: string[];
   commanderId: string | null; formations: Formation[]; experience: number;
   supply?: number; supplyState?: string; encircled?: boolean; attrition?: number;
@@ -67,22 +77,22 @@ export interface Memory { turn: number; date: string; text: string; }
 export interface Character {
   id: string; name: string; nation: string; role: string; title: string; age: number; traits: string[]; skill: number; loyalty: number;
   alive: boolean; active: boolean; armyId: string | null; battles: number; victories: number; memories: Memory[]; hue: number;
-  rank?: number; post?: string | null;
+  rank?: number; post?: string | null; female?: boolean;
 }
 export interface JobInfo { id: string; kind: string; target: string; reason: string; status: string; message: string; }
-export interface Treaty { type: string; a: string; b: string; startTurn: number; value: number; flow?: number; flowAtStart?: number; measures?: string[]; }
+export interface Treaty { secret?: boolean; type: string; a: string; b: string; startTurn: number; value: number; flow?: number; flowAtStart?: number; measures?: string[]; }
 export interface Ultimatum { id: string; from: string; to: string; demands: string[]; summary: string; consequence: string; issued: number; deadline: number; status: string; outcome: string; }
 export interface CurrencyState { name: string; code: string; symbol: string; rate: number; regime: string; anchor: string; parity: number; inflation: number; pulse: number; edge: number; startRate: number; }
 export interface Loan { id: string; lender: string; borrower: string; principal: number; rate: number; months: number; monthsLeft: number; instalment: number; startTurn: number; terms: string; }
 export interface Modifier { nation: string; province: string; stat: string; amount: number; from: string; reason: string; monthsLeft: number; startTurn: number; }
 export interface Commitment { nation: string; summary: string; turn: number; until: number; }
-export interface War { id: string; name: string; attackers: string[]; defenders: string[]; startTurn: number; warScore: number; goal: string; }
+export interface War { id: string; name: string; attackers: string[]; defenders: string[]; startTurn: number; warScore: number; goal: string;  prisoners?: Record<string, number>;}
 
 export interface WorldEvent { title: string; description: string; kind: string; nations: string[]; location?: string; province?: string; source?: string; day?: number; }
 export interface TurnReport {
   turn: number; date: string; provider: string; orders: string; headline: string; narrative: string; advisorNote: string;
   events: WorldEvent[]; battles: string[]; applied: string[]; rejected: string[];
-  battleRecords: BattleRecord[]; orderList: string[]; orderOutcomes: OrderOutcome[];
+  battleRecords: BattleRecord[]; orderList: string[]; orderOutcomes: OrderOutcome[]; changes?: StatChange[]; cliffhangers?: string[];
 }
 
 export interface BattleRecord {
@@ -99,7 +109,30 @@ export interface OperationPlan {
   armies: ArmyPlan[]; warnings: string[]; summary: string; supplyForecast?: number;
 }
 
+export interface FateEntry { turn: number; date: string; text: string; }
+export interface PlayerFate {
+  status: 'in_power' | 'fallen' | 'exile' | 'ended'; reason: string; fallen: string; successor: string; since: number; host: string;
+  support: number; funds: number; backers: string[]; attempts: number; falls: number; comebacks: number; threat: number;
+  legacy: number; verdict: string; epilogue: string; log: FateEntry[];
+}
+export interface Rival { id: string; characterId: string; nation: string; kind: 'nemesis' | 'general' | 'friend' | 'betrayer'; feeling: number; epithet: string; since: number; wins: number; losses: number; status: string; history: FateEntry[]; }
+export interface Arc { id: string; template: string; title: string; stage: number; path: string[]; status: string; teaser: string; started: number; log: FateEntry[]; }
+export interface IntelView { level: number; quality: 'good' | 'partial' | 'poor'; troops: number; stability: number; warSupport: number; approval: number; sources: string; }
+export interface IntelReport { turn: number; date: string; nation: string; text: string; confidence: 'low' | 'medium' | 'high'; }
+export interface StatChange { key: string; label: string; before: number; after: number; unit: string; upIsGood: boolean; }
+export interface OrderPreview { score: number; likelihood: 'likely' | 'uncertain' | 'unlikely'; summary: string; risks: string[]; tips: string[]; nations: string[]; }
+export interface Bailout { amount: number; start: number; monthsLeft: number; spendingCap: number; taxFloor: number; tariffCap: number; conditions: string[]; broken: boolean; }
+export interface BankState { ready: boolean; policyRate: number; independent: boolean; yield: number; debtRate: number; yieldHistory: number[]; panic: number; fund: number; fundReturn: number; froth: number; bailout: Bailout | null; }
+export interface ForceState { exhaustion: number; ammo: number; fuel: number; ammoLines: number; fuelLines: number; rail: number; cyberOffense: number; cyberDefense: number; drones: number; satellites: number; asat: number; occupation: string; prisoners: string; warCrimes: number; indicted: boolean; ready: boolean; }
+export interface Corporation { id: string; name: string; nation: string; sector: string; value: number; influence: number; mood: number; stateOwned: boolean; log: FateEntry[]; }
+export interface Faction { id: string; kind: string; name: string; leader: string; members: string[]; strength: number; satisfaction: number; demand: string; log: FateEntry[]; }
+export interface IssuePoll { key: string; label: string; salience: number; approve: number; history: number[]; }
+export interface Pmc { id: string; name: string; home: string; available: number; price: number; quality: number; brutality: number; }
+export interface Proxy { id: string; sponsor: string; target: string; side: string; budget: number; since: number; exposed: boolean; active: boolean; }
 export interface GameState {
+  corporations?: Corporation[]; factions?: Faction[]; polls?: IssuePoll[]; resistance?: Record<string, number>; pmcs?: Pmc[]; proxies?: Proxy[];
+  fate?: PlayerFate; rivals?: Rival[]; arcs?: Arc[]; cliffhangers?: string[]; fog?: boolean; intel?: Record<string, IntelView>;
+  hiddenArmies?: string[]; hiddenTreaties?: string[]; intelReports?: IntelReport[];
   realism?: string; schemes?: Scheme[]; playerName?: string; playerCharacterId?: string;
   bases?: MilBase[]; operations?: Operation[]; armyGroups?: ArmyGroup[]; ultimatums?: Ultimatum[]; credibility?: Record<string, number>; concessions?: Concession[]; economy?: WorldEconomy; loans?: Loan[]; commitments?: Commitment[]; modifiers?: Modifier[];
   id: string; scenarioId: string; playerNation: string; provider: string; turn: number; year: number; month: number; dateLabel: string;

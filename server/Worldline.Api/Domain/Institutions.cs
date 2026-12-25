@@ -56,6 +56,7 @@ public static class Player
     public static void EnsureSeat(GameState g)
     {
         if (!g.Nations.TryGetValue(g.PlayerNation, out var n)) return;
+        if (!Fate.InPower(g)) return; // fallen, in exile or finished: nobody keeps the seat warm for the player
         var role = Institutions.LeaderRole(n);
         var me = g.Characters.FirstOrDefault(c => c.Id == g.PlayerCharacterId);
         if (me == null || g.PlayerCharacterId == "")
@@ -66,13 +67,8 @@ public static class Player
         if (!me.Alive)
         {
             // The player's character died (a medieval ruler, or a game-master assassination): the player plays on as the successor.
-            var heir = Characters.Holder(g, n.Code, role);
-            if (heir == null) return;
-            g.PlayerCharacterId = heir.Id;
-            g.PlayerName = heir.Name;
-            heir.Loyalty = 100;
-            n.Leader = heir.Name;
-            g.PendingNotes.Add($"You now rule as {heir.Title} {heir.Name}.");
+            var heir = Characters.Holder(g, n.Code, role) ?? Characters.Appoint(g, n, role, null, new Random(g.Turn), "succeeded on the leader's death");
+            Fate.Fall(g, "death", heir, new Random(g.Turn));
             return;
         }
         if (me.Role != role || !me.Active)

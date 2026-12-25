@@ -1,3 +1,4 @@
+import { ChangesComponent } from './rivals-panel.component';
 import { AdviserChatComponent } from './adviser-chat.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { GameStore, Tab, fmtMoney, fmtTroops } from '../game.store';
@@ -12,33 +13,35 @@ export interface Advice {
 @Component({
   selector: 'wl-advisor-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdviserChatComponent],
+  imports: [AdviserChatComponent, ChangesComponent],
   template: `
+    <wl-changes [changes]="store.game()?.history?.at(-1)?.changes" />
     <wl-adviser-chat />
   `,
   styles: `
+    wl-changes { display: block; margin-bottom: 10px; }
     .persona { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
-    .avatar { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5b6f96, #1b263b);
-      border: 2px solid #d9b45b; display: grid; place-items: center; font-size: 26px; flex: none; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5b6f96, #19212e);
+      border: 2px solid #c9a35b; display: grid; place-items: center; font-size: 26px; flex: none; }
     h2 { margin: 0; font-family: Georgia, serif; font-size: 20px; }
-    .role { margin: 2px 0 0; color: #9aa6bd; font-size: 12px; }
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 18px 0 8px; }
+    .role { margin: 2px 0 0; color: #a89f8a; font-size: 12px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 18px 0 8px; }
     .note { margin: 0; background: #efe6d2; color: #2a2116; border-radius: 10px; padding: 12px 14px; position: relative; }
     .note::before { content: ''; position: absolute; left: 22px; top: -8px; border: 8px solid transparent; border-bottom-color: #efe6d2; border-top: 0; }
     .note p { margin: 0; font-family: Georgia, serif; font-size: 15px; line-height: 1.45; }
     .note cite { display: block; margin-top: 6px; font-size: 11px; color: #6b5d48; font-style: normal; }
     .outcomes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-    .outcomes li { display: flex; gap: 8px; background: #16213a; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
-    .outcomes p { margin: 2px 0 0; color: #cfd6e4; }
-    .st { flex: none; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 4px; height: fit-content; background: #33415c; }
+    .outcomes li { display: flex; gap: 8px; background: #151d2a; border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+    .outcomes p { margin: 2px 0 0; color: #ddd3bd; }
+    .st { flex: none; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 4px; height: fit-content; background: #3a4252; }
     [data-status='success'] .st { background: #2f6b46; } [data-status='partial'] .st { background: #7a6520; }
     [data-status='failed'] .st { background: #7a2630; } [data-status='pending'] .st { background: #2f4f7a; }
-    .advice { display: flex; gap: 10px; padding: 10px; border-radius: 8px; margin-bottom: 8px; background: #16213a; border-left: 3px solid #4b6a9b; }
+    .advice { display: flex; gap: 10px; padding: 10px; border-radius: 8px; margin-bottom: 8px; background: #151d2a; border-left: 3px solid #8a7340; }
     .advice[data-level='danger'] { border-left-color: #e8564a; background: #231822; }
-    .advice[data-level='warn'] { border-left-color: #d9b45b; }
+    .advice[data-level='warn'] { border-left-color: #c9a35b; }
     .advice[data-level='good'] { border-left-color: #3fa66b; }
     .icon { font-size: 18px; line-height: 1.2; }
-    .body p { margin: 3px 0 6px; font-size: 13px; color: #cfd6e4; }
+    .body p { margin: 3px 0 6px; font-size: 13px; color: #ddd3bd; }
     .acts { display: flex; flex-wrap: wrap; gap: 6px; }
     .acts button { font-size: 11px; padding: 4px 9px !important; text-align: left; }
     .calm { color: #8fd18a; font-size: 14px; }

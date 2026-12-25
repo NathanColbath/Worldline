@@ -288,6 +288,8 @@ public static class Markets
         return c;
     }
 
+    public static void ForceDefault(GameState g, Nation n, TurnReport report, Random rng) { if (!n.Finance.Defaulted) Default(g, n, report, rng); }
+
     /// <summary>A modern state stops paying its bondholders: debt is written down, credit and confidence collapse, lenders suffer.</summary>
     private static void Default(GameState g, Nation n, TurnReport report, Random rng)
     {

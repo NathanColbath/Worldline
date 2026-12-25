@@ -21,22 +21,44 @@ import { Nation } from '../models';
 import { AdvisorPanelComponent } from './advisor-panel.component';
 import { GovernmentPanelComponent } from './government-panel.component';
 import { FlagComponent } from '../shared/flag.component';
+import { IconComponent } from '../shared/icon.component';
+import { RivalsPanelComponent } from './rivals-panel.component';
+import { MoneyPanelComponent } from './money-panel.component';
+import { OpinionPanelComponent } from './opinion-panel.component';
+import { WarEffortComponent } from './war-effort.component';
 
 @Component({
   selector: 'wl-side-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ForcesPanelComponent, ProvinceHoldingsComponent, RealmPanelComponent, FormsModule, DecimalPipe, PercentPipe, AdvisorPanelComponent, GovernmentPanelComponent, FlagComponent, TradePanelComponent, PolicyPanelComponent, NavyPanelComponent, LineChartComponent, ResearchPanelComponent, IntelPanelComponent, WorldBodiesComponent, AirPanelComponent, AirForcePanelComponent, CommandPanelComponent, OrderOfBattleComponent, PressurePanelComponent],
+  imports: [IconComponent, RivalsPanelComponent, MoneyPanelComponent, OpinionPanelComponent, WarEffortComponent, ForcesPanelComponent, ProvinceHoldingsComponent, RealmPanelComponent, FormsModule, DecimalPipe, PercentPipe, AdvisorPanelComponent, GovernmentPanelComponent, FlagComponent, TradePanelComponent, PolicyPanelComponent, NavyPanelComponent, LineChartComponent, ResearchPanelComponent, IntelPanelComponent, WorldBodiesComponent, AirPanelComponent, AirForcePanelComponent, CommandPanelComponent, OrderOfBattleComponent, PressurePanelComponent],
   template: `
-    <nav class="tabs">
-      @for (t of visibleTabs(); track t.id) {
-        <button type="button" [class.on]="store.tab() === t.id" (click)="store.tab.set(t.id)">{{ t.label }}</button>
+    <nav class="groups">
+      @for (gr of groups(); track gr.id) {
+        <button type="button" class="grp" [class.on]="group().id === gr.id" (click)="store.tab.set(gr.tabs[0].id)" [title]="gr.blurb">
+          <wl-icon [name]="gr.icon" [size]="20" /><span>{{ gr.label }}</span>
+          @if (gr.badge) { <b class="badge">{{ gr.badge }}</b> }
+        </button>
       }
     </nav>
+    <div class="subnav">
+      <p class="blurb">{{ group().blurb }}</p>
+      @if (group().tabs.length > 1) {
+        <div class="subtabs">
+          @for (t of group().tabs; track t.id) {
+            <button type="button" [class.on]="store.tab() === t.id" (click)="store.tab.set(t.id)">{{ t.label }}</button>
+          }
+        </div>
+      }
+    </div>
     <div class="body">
       @if (store.game(); as g) {
         @switch (store.tab()) {
 
           @case ('advisor') { <wl-advisor-panel /> }
+          @case ('rivals') { <wl-rivals-panel /> }
+          @case ('economy') { <wl-money-panel /> }
+          @case ('opinion') { <wl-opinion-panel /> }
+          @case ('warfare') { <wl-war-effort /> }
           @case ('government') { <wl-government-panel [code]="store.selectedNation()" /> }
 
           <!-- ================= NATION ================= -->
@@ -486,43 +508,56 @@ import { FlagComponent } from '../shared/flag.component';
     </div>
   `,
   styles: `
-    .subnav { display: flex; gap: 3px; margin-bottom: 10px; background: #16213a; padding: 3px; border-radius: 8px; } .subnav button { flex: 1; font-size: 12px; padding: 5px 4px !important; background: none !important; border: none !important; color: #9aa6bd !important; } .subnav .on { background: #2c3d5e !important; color: #fff !important; }
+    .subnav { display: flex; gap: 3px; margin-bottom: 10px; background: #151d2a; padding: 3px; border-radius: 8px; } .subnav button { flex: 1; font-size: 12px; padding: 5px 4px !important; background: none !important; border: none !important; color: #a89f8a !important; } .subnav .on { background: #39404f !important; color: #fff !important; }
     .danger { border-color: #a04048 !important; color: #ffb0a8 !important; margin-top: 4px; } .tiny-btn { font-size: 11.5px; padding: 3px 10px !important; margin: 4px 0; }
     .proj { display: grid; grid-template-columns: 1fr 70px 52px; gap: 6px; align-items: center; font-size: 12px; margin: 3px 0; cursor: pointer; }
-    .proj em { color: #8994a9; font-style: normal; } .proj b { text-align: right; font-weight: 500; color: #cfd6e4; font-size: 11px; }
-    .proj .meter { height: 6px; background: #1d2a44; border-radius: 3px; overflow: hidden; } .proj .meter i { display: block; height: 100%; background: #f2c14e; } .proj .meter i.paused { background: #6f7a90; }
+    .proj em { color: #968e7b; font-style: normal; } .proj b { text-align: right; font-weight: 500; color: #ddd3bd; font-size: 11px; }
+    .proj .meter { height: 6px; background: #1c2533; border-radius: 3px; overflow: hidden; } .proj .meter i { display: block; height: 100%; background: #f2c14e; } .proj .meter i.paused { background: #766f5f; }
     .build { margin-top: 6px; } .build select { flex: 1; min-width: 0; }
-    .outputs { font-size: 12px; color: #cfd6e4; display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0; } .outputs span { white-space: nowrap; }
+    .outputs { font-size: 12px; color: #ddd3bd; display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0; } .outputs span { white-space: nowrap; }
     .talk-btn { width: 100%; margin: 6px 0 2px; }
-    :host { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; background: #111a2b; border-left: 1px solid #26344f; }
-    .tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid #26344f; }
-    .tabs button { flex: 1 0 auto; background: none !important; border: none !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; color: #9aa6bd; padding: 8px 7px !important; font-size: 12.5px; cursor: pointer; }
-    .tabs button.on { color: #f4e7c5; border-bottom-color: #d9b45b !important; }
+    :host { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; background: #10161f; border-left: 1px solid #2a3342; }
+    .groups { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 6px 6px 0; background: linear-gradient(180deg, #121925, #0f151e); border-bottom: 1px solid var(--brass-lo); }
+    .grp { position: relative; display: flex !important; flex-direction: column; align-items: center; gap: 3px; background: none !important; border: none !important; border-radius: 6px 6px 0 0 !important;
+      color: var(--muted) !important; padding: 7px 2px 6px !important; font: 600 10.5px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; box-shadow: none !important; }
+    .grp:hover { color: var(--parchment) !important; }
+    .grp.on { color: var(--brass-hi) !important; background: linear-gradient(180deg, rgba(201,163,91,0.16), rgba(201,163,91,0.03)) !important; }
+    .grp.on::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: -1px; height: 2px; background: var(--brass-hi); box-shadow: 0 0 8px rgba(230,199,121,0.6); }
+    .grp .badge { position: absolute; top: 3px; right: 14%; min-width: 16px; height: 16px; border-radius: 8px; background: var(--wax); color: #fbe3d6; font: 700 10px/16px var(--sans); text-align: center; padding: 0 4px; }
+    .subnav { padding: 6px 10px 0; border-bottom: 1px solid var(--line); background: #10161f; }
+    .blurb { margin: 0 0 5px; font: italic 12px var(--serif); color: var(--muted); }
+    .subtabs { display: flex; gap: 2px; flex-wrap: wrap; }
+    .subtabs button { background: none !important; border: none !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; color: var(--muted) !important;
+      padding: 5px 9px !important; font-size: 12.5px; box-shadow: none !important; }
+    .subtabs button.on { color: var(--parchment) !important; border-bottom-color: var(--brass) !important; }
+    .tabs { display: none; }
+    .tabs button { flex: 1 0 auto; background: none !important; border: none !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; color: #a89f8a; padding: 8px 7px !important; font-size: 12.5px; cursor: pointer; }
+    .tabs button.on { color: #f4e7c5; border-bottom-color: #c9a35b !important; }
     .body { padding: 16px; overflow-y: auto; flex: 1; }
     .head { display: flex; align-items: center; gap: 10px; }
     h2 { margin: 0; font-family: Georgia, serif; font-size: 21px; }
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 18px 0 8px; }
-    .muted { color: #9aa6bd; margin: 4px 0 10px; font-size: 14px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 18px 0 8px; }
+    .muted { color: #a89f8a; margin: 4px 0 10px; font-size: 14px; }
     .small { font-size: 12px; }
     .warn { color: #ffb36b; }
     .neg { color: #ff8a7a !important; }
     .cap { text-transform: capitalize; }
     .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; flex: none; }
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-    .stats div { background: #16213a; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; }
-    .stats span { font-size: 11px; color: #9aa6bd; text-transform: uppercase; letter-spacing: 0.06em; }
+    .stats div { background: #151d2a; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; }
+    .stats span { font-size: 11px; color: #a89f8a; text-transform: uppercase; letter-spacing: 0.06em; }
     .stats strong { font-size: 17px; font-variant-numeric: tabular-nums; }
     .stats em { font-size: 11px; color: #8fc79a; font-style: normal; }
     .bar { margin: 8px 0; }
-    .bar label { font-size: 12px; color: #9aa6bd; display: flex; justify-content: space-between; }
-    .bar div { height: 6px; background: #1d2a44; border-radius: 3px; overflow: hidden; margin-top: 3px; }
+    .bar label { font-size: 12px; color: #a89f8a; display: flex; justify-content: space-between; }
+    .bar div { height: 6px; background: #1c2533; border-radius: 3px; overflow: hidden; margin-top: 3px; }
     .bar i { display: block; height: 100%; }
     .budget { width: 100%; font-size: 13px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     .budget td { padding: 3px 0; } .budget td:last-child { text-align: right; }
-    .budget .total td { border-top: 1px solid #26344f; font-weight: 700; padding-top: 6px; }
+    .budget .total td { border-top: 1px solid #2a3342; font-weight: 700; padding-top: 6px; }
     .slider { display: flex; flex-direction: column; font-size: 13px; gap: 4px; margin-bottom: 10px; }
     .slider input { width: 100%; }
-    .goals { font-style: italic; color: #cfd6e4; font-size: 14px; margin: 0; }
+    .goals { font-style: italic; color: #ddd3bd; font-size: 14px; margin: 0; }
     .scheme { margin: 6px 0; }
     .row-line { display: flex; justify-content: space-between; font-size: 13px; margin-top: 4px; }
     .scheme-head { display: flex; gap: 8px; align-items: baseline; }
@@ -545,27 +580,27 @@ import { FlagComponent } from '../shared/flag.component';
     .btns { display: flex; flex-wrap: wrap; gap: 6px; }
     .btns button { font-size: 12px; padding: 6px 10px; }
     .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
-    .chip { font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #26344f; text-transform: capitalize; }
+    .chip { font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #2a3342; text-transform: capitalize; }
     .chip.war { background: #7a2630; } .chip.ally { background: #275c3f; }
     .search { width: 100%; margin-bottom: 6px; }
     .nations { list-style: none; padding: 0; margin: 0; }
     .nations li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-    .nations li:hover, .nations li.on { background: #1b263b; }
+    .nations li:hover, .nations li.on { background: #19212e; }
     .nations .name { flex: 1; } .nations .op { font-variant-numeric: tabular-nums; color: #8fc79a; width: 32px; text-align: right; }
-    .army { background: #16213a; border: 1px solid #26344f; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+    .army { background: #151d2a; border: 1px solid #2a3342; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
     .army.on { border-color: #ffe08a; }
-    .tiny-link { background: none !important; border: none !important; color: #8fb6ff !important; padding: 0 !important; font-size: 12px; margin-bottom: 6px; }
-    .army.picked { border-color: #d9b45b; background: #221f17; }
+    .tiny-link { background: none !important; border: none !important; color: #e0c27a !important; padding: 0 !important; font-size: 12px; margin-bottom: 6px; }
+    .army.picked { border-color: #c9a35b; background: #221f17; }
     .pick { display: flex; gap: 6px; align-items: center; cursor: pointer; }
-    .op-bar { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; font-size: 13px; color: #9aa6bd; }
+    .op-bar { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; font-size: 13px; color: #a89f8a; }
     .op-bar span { margin-right: auto; }
     .army-head { display: flex; justify-content: space-between; margin-bottom: 2px; }
     .army .btns { margin-top: 8px; }
     .danger:hover { border-color: #a04048 !important; color: #ff8a8a; }
-    .entry { border-bottom: 1px solid #26344f; padding: 8px 0; }
+    .entry { border-bottom: 1px solid #2a3342; padding: 8px 0; }
     .battle-btn { font-size: 12px; padding: 3px 8px !important; margin: 2px 4px 2px 0; }
-    .entry summary { cursor: pointer; font-size: 14px; } .date { color: #d9b45b; font-size: 12px; margin-right: 6px; }
-    .narr { white-space: pre-line; font-size: 13px; color: #cfd6e4; } .ev { font-size: 13px; margin: 4px 0; }
+    .entry summary { cursor: pointer; font-size: 14px; } .date { color: #c9a35b; font-size: 12px; margin-right: 6px; }
+    .narr { white-space: pre-line; font-size: 13px; color: #ddd3bd; } .ev { font-size: 13px; margin: 4px 0; }
   `,
 })
 export class SidePanelComponent {
@@ -574,10 +609,27 @@ export class SidePanelComponent {
   readonly store = inject(GameStore);
   private readonly _cat = this.store.loadCatalogue();
   readonly tabs: { id: Tab; label: string }[] = [
-    { id: 'advisor', label: 'Advisor' }, { id: 'nation', label: 'Nation' }, { id: 'government', label: 'People' }, { id: 'province', label: 'Province' }, { id: 'diplomacy', label: 'Diplomacy' },
+    { id: 'advisor', label: 'Adviser' }, { id: 'rivals', label: 'Rivals' }, { id: 'economy', label: 'Money' }, { id: 'opinion', label: 'Polls' }, { id: 'warfare', label: 'War effort' }, { id: 'nation', label: 'Nation' }, { id: 'government', label: 'People' }, { id: 'province', label: 'Province' }, { id: 'diplomacy', label: 'Diplomacy' },
     { id: 'trade', label: 'Trade' }, { id: 'policy', label: 'Policy' }, { id: 'research', label: 'Research' }, { id: 'command', label: 'High Command' }, { id: 'military', label: 'Military' }, { id: 'intel', label: 'Intel' }, { id: 'chronicle', label: 'Chronicle' },
   ];
   readonly m = this.store.medieval;
+  /** Five sections, each a handful of tabs, so the panel reads as: what is happening, my state, the world, war, this place. */
+  readonly groups = computed(() => {
+    const g = this.store.game();
+    const tab = (id: Tab) => this.visibleTabs().find(t => t.id === id);
+    const modernOnly: Tab[] = ['economy', 'opinion', 'warfare'];
+    const pick = (...ids: Tab[]) => ids.filter(id => !this.m() || !modernOnly.includes(id)).map(tab).filter((t): t is { id: Tab; label: string } => !!t);
+    const rivals = (g?.rivals ?? []).filter(r => r.status === 'active' && (r.kind === 'nemesis' || r.kind === 'betrayer')).length;
+    const decisions = (g?.choices ?? []).filter(c => !c.resolved).length;
+    return [
+      { id: 'briefing', label: 'Briefing', icon: 'briefing', badge: decisions || 0, blurb: 'What is happening, what your adviser recommends, and who has it in for you.', tabs: pick('advisor', 'chronicle', 'rivals') },
+      { id: 'state', label: this.m() ? 'Realm' : 'Nation', icon: 'state', badge: 0, blurb: 'Run the country: budget and taxes, ministers and institutions, laws and research.', tabs: pick('nation', 'economy', 'opinion', 'government', 'policy', 'research') },
+      { id: 'world', label: 'World', icon: 'world', badge: rivals, blurb: 'Other countries: relations and treaties, trade, and what your spies can see.', tabs: pick('diplomacy', 'trade', 'intel') },
+      { id: 'war', label: 'War', icon: 'war', badge: 0, blurb: 'Your armies, fleets and air force, and the commanders who lead them.', tabs: pick('military', 'warfare', 'command') },
+      { id: 'place', label: 'Province', icon: 'province', badge: 0, blurb: 'The province selected on the map: its people, wealth, buildings and forces.', tabs: pick('province') },
+    ].map(gr => ({ ...gr, tabs: gr.tabs.length ? gr.tabs : [{ id: 'advisor' as Tab, label: 'Adviser' }] }));
+  });
+  readonly group = computed(() => this.groups().find(gr => gr.tabs.some(t => t.id === this.store.tab())) ?? this.groups()[0]);
   readonly visibleTabs = computed(() => this.m() ? this.tabs.filter(t => t.id !== 'command').map(t => t.id === 'nation' ? { ...t, label: 'Realm' } : t.id === 'government' ? { ...t, label: 'Court' } : t) : this.tabs);
   readonly scale = computed(() => (this.m() ? 0.02 : 1));
   readonly settlers = signal(1);
@@ -775,7 +827,7 @@ export class SidePanelComponent {
 
   strengthOf(code: string) { return (this.store.game()?.armies ?? []).filter(a => a.owner === code).reduce((s, a) => s + a.strength, 0); }
   names(codes: string[]) { return codes.map(c => this.store.nationName(c)).join(', '); }
-  barColor(v: number) { return v > 60 ? '#3fa66b' : v > 35 ? '#d9b45b' : '#c8453b'; }
+  barColor(v: number) { return v > 60 ? '#3fa66b' : v > 35 ? '#c9a35b' : '#c8453b'; }
 
   setTax() { void this.store.command({ type: 'set_tax', amount: +this.tax() }); }
   setSpend() { void this.store.command({ type: 'set_spending', amount: +this.spend() }); }

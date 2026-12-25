@@ -5,7 +5,7 @@ namespace Worldline.Api.Services;
 
 public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, ILogger<TurnService> log)
 {
-    public static readonly HashSet<string> DirectCommands = ["set_government", "set_institutions", "start_scheme", "cancel_scheme", "move_army", "recruit", "disband", "set_tax", "set_spending", "invest", "assign_commander", "appoint", "dismiss",
+    public static readonly HashSet<string> DirectCommands = ["set_government", "set_institutions", "set_rate", "central_bank", "fund_deposit", "fund_withdraw", "request_bailout", "nationalize_corp", "break_up_corp", "court_corp", "occupation_policy", "prisoner_policy", "exchange_prisoners", "install_puppet", "peace_conference", "build_production", "build_rail", "cyber_invest", "cyber_attack", "buy_drones", "drone_strike", "launch_satellites", "build_asat", "asat_strike", "hire_pmc", "proxy_war", "end_proxy", "create_institution", "change_institution", "dissolve_institution", "direct_institution", "start_scheme", "cancel_scheme", "move_army", "recruit", "disband", "set_tax", "set_spending", "invest", "assign_commander", "appoint", "dismiss",
         "set_tariff", "export_ban", "stockpile", "close_strait", "build_ship", "move_fleet", "fleet_mission", "enact_policy", "repeal_policy",
         "build_network", "counter_intel", "spy_op", "buy_air", "air_strike", "missile_strike", "nuclear_alert", "nuclear_threat", "nuclear_strike",
         "research", "research_spending", "build_squadron", "rebase_squadron", "squadron_mission", "disband_squadron", "set_command", "counter_terror", "raid_group", "assign_admiral", "rename_fleet", "transfer_ships", "refit_fleet", "scrap_ships", "join_bloc", "leave_bloc", "propose_resolution", "vote_resolution", "grant_autonomy", "crackdown", "referendum",
@@ -22,6 +22,16 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
     /// <summary>Applies a player's direct command immediately (no AI involved).</summary>
     public string ApplyCommand(GameState g, WorldAction cmd)
     {
+        if (Fate.Ended(g)) throw new ActionException("This game has ended.");
+        if (Fate.ExileCommands.Contains(cmd.Type))
+        {
+            var said = Fate.Command(g, cmd, Random.Shared);
+            g.PendingNotes.Add(said);
+            Fog.Refresh(g);
+            return said;
+        }
+        if (g.Fate.Status == "exile") throw new ActionException("You are in exile and no longer command the state. Use your exile actions, or write orders as an exile.");
+        if (g.Fate.Status == "fallen") throw new ActionException("You have lost power. Decide what comes next first.");
         if (!DirectCommands.Contains(cmd.Type)) throw new ActionException($"'{cmd.Type}' cannot be issued directly; write it as an order instead.");
         Normalize(cmd);
         cmd.Actor = g.PlayerNation;
@@ -32,12 +42,16 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
         g.PendingNotes.Add(result);
         Engine.Phase = "Engine.RecalculateEconomy"; Engine.RecalculateEconomy(g);
         if (cmd.Type is "invest" or "move_army" or "recruit" or "disband") { Engine.Phase = "Logistics.Run"; Logistics.Run(g, null, null); }
+        Fog.Refresh(g);
         return result;
     }
 
     /// <summary>Asks the AI for this month's world response, applies it, then runs the engine.</summary>
     public async Task<TurnReport> RunTurnAsync(GameState g, IReadOnlyList<string> orderList, string providerId, CancellationToken ct)
     {
+        if (Fate.Ended(g)) throw new ActionException("This game has ended. Start a new one, or read the epilogue.");
+        Fate.EnsureBaseline(g);
+        var before = OrderAdvice.Measure(g);
         var ai = Provider(providerId);
         var regimes = g.Nations.Values.ToDictionary(n => n.Code, n => Flags.RegimeFamily(n.Government));
         var orders = orderList.Select(o => o.Trim()).Where(o => o.Length > 0).Take(25).ToList();
@@ -108,6 +122,16 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
         Engine.Phase = "Engine.RecalculateEconomy"; Engine.RecalculateEconomy(g);
         Engine.Phase = "Engine.PlanAiArmies"; Engine.PlanAiArmies(g);
         Engine.Phase = "Engine.Simulate"; Engine.Simulate(g, report, rng);
+        Engine.Phase = "Fate.Run"; Fate.Run(g, report, rng);
+        Engine.Phase = "Rivals.Run"; Rivals.Run(g, report, rng);
+        Engine.Phase = "Arcs.Run"; Arcs.Run(g, report, rng);
+        Engine.Phase = "Fog.Reports"; Fog.Reports(g, report, rng);
+        Engine.Phase = "Banking.Run"; Banking.Run(g, report, rng);
+        Engine.Phase = "Corporations.Run"; Corporations.Run(g, report, rng);
+        Engine.Phase = "Factions.Run"; Factions.Run(g, report, rng);
+        Engine.Phase = "Opinion.Run"; Opinion.Run(g, report, rng);
+        Engine.Phase = "WarAftermath.Run"; WarAftermath.Run(g, report, rng);
+        Engine.Phase = "ModernWar.Run"; ModernWar.Run(g, report, rng);
 
         if (ai.Id == "offline")
         {
@@ -141,6 +165,10 @@ public sealed class TurnService(IEnumerable<IWorldAi> providers, JobQueue jobs, 
         Engine.Phase = "Diplomacy.EndOfTurn"; Diplomacy.EndOfTurn(g, report, rng);
         Choices.Run(g, report, rng);
         Snapshot(g);
+        report.Changes = OrderAdvice.Compare(g, before);
+        report.Cliffhangers = Arcs.Cliffhangers(g);
+        g.Cliffhangers = report.Cliffhangers;
+        Fog.Refresh(g);
         g.Provider = ai.Id;
         g.PendingNotes.Clear();
         g.History.Add(report);

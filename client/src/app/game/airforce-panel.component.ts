@@ -77,22 +77,22 @@ const MISSIONS = [
     }
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
-    .lvl { font-size: 10px; color: #7d889e; letter-spacing: 0.04em; text-transform: none; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+    .lvl { font-size: 10px; color: #847c6a; letter-spacing: 0.04em; text-transform: none; }
     .sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .sum div { background: #16213a; border-radius: 8px; padding: 5px 7px; display: flex; flex-direction: column; }
-    .sum span { font-size: 9.5px; color: #7d889e; text-transform: uppercase; letter-spacing: 0.05em; } .sum b { font-size: 14px; }
+    .sum div { background: #151d2a; border-radius: 8px; padding: 5px 7px; display: flex; flex-direction: column; }
+    .sum span { font-size: 9.5px; color: #847c6a; text-transform: uppercase; letter-spacing: 0.05em; } .sum b { font-size: 14px; }
     .good { color: #8fdca8; } .bad { color: #ef8a7a; }
-    .sq { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid #1d2840; }
+    .sq { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; padding: 5px 0; border-top: 1px solid #1b2431; }
     .info { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .info strong { font-size: 12.5px; } .info .muted { font-size: 11px; }
-    .ready { height: 5px; background: #1d2a44; border-radius: 3px; overflow: hidden; } .ready i { display: block; height: 100%; background: #3fa66b; } .ready i.low { background: #c8453b; }
+    .ready { height: 5px; background: #1c2533; border-radius: 3px; overflow: hidden; } .ready i { display: block; height: 100%; background: #3fa66b; } .ready i.low { background: #c8453b; }
     .ctl { display: flex; gap: 4px; } .ctl select { flex: 1; min-width: 0; font-size: 11.5px; }
     .order { display: flex; gap: 4px; } .order select { flex: 1; min-width: 0; font-size: 12px; }
-    .type { display: grid; grid-template-columns: 80px 1fr; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid #1d2840; }
+    .type { display: grid; grid-template-columns: 80px 1fr; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid #1b2431; }
     .tinfo { display: flex; flex-direction: column; gap: 1px; } .tinfo strong { font-size: 12.5px; }
     .own { font-size: 10px; background: #2a2412; color: #e6c779; padding: 0 6px; border-radius: 8px; width: fit-content; }
     .tiny { font-size: 11px; padding: 2px 8px !important; width: fit-content; text-transform: none; letter-spacing: 0; }
-    .muted { color: #8994a9; } .small { font-size: 11px; }
+    .muted { color: #968e7b; } .small { font-size: 11px; }
   `,
 })
 export class AirForcePanelComponent {

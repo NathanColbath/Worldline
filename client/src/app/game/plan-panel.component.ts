@@ -74,27 +74,27 @@ const CODENAMES = ['Thunderbolt', 'Iron Tide', 'Northern Star', 'Granite', 'Sea 
   `,
   styles: `
     .supply-f { font-size: 12px; color: #9fd0a8; margin: 0 0 8px; } .supply-f.bad { color: #ff9a8a; }
-    .plan { width: 330px; background: rgba(16, 24, 42, 0.96); border: 1px solid #d9b45b; border-radius: 10px; padding: 12px 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
+    .plan { width: 330px; background: rgba(16, 24, 42, 0.96); border: 1px solid #c9a35b; border-radius: 10px; padding: 12px 14px; box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
     header { display: flex; justify-content: space-between; align-items: center; }
-    .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #d9b45b; font-weight: 700; }
-    .x { background: none !important; border: none !important; color: #9aa6bd !important; }
-    .armies { margin: 4px 0 8px; font-size: 13px; color: #cfd6e4; }
+    .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #c9a35b; font-weight: 700; }
+    .x { background: none !important; border: none !important; color: #a89f8a !important; }
+    .armies { margin: 4px 0 8px; font-size: 13px; color: #ddd3bd; }
     h3 { margin: 6px 0 2px; font-family: Georgia, serif; font-size: 19px; }
-    .meta { margin: 0 0 10px; font-size: 12px; color: #9aa6bd; } .cap { text-transform: capitalize; }
+    .meta { margin: 0 0 10px; font-size: 12px; color: #a89f8a; } .cap { text-transform: capitalize; }
     .odds-bar { height: 10px; border-radius: 5px; background: #2a1f2a; overflow: hidden; }
-    .odds-bar i { display: block; height: 100%; background: #3fa66b; } .odds-bar i.mid { background: #d9b45b; } .odds-bar i.low { background: #c8453b; }
+    .odds-bar i { display: block; height: 100%; background: #3fa66b; } .odds-bar i.mid { background: #c9a35b; } .odds-bar i.low { background: #c8453b; }
     .odds-row { display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0 8px; } .odds-row b { font-size: 15px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
-    .grid div { background: #1b263b; border-radius: 6px; padding: 5px 8px; display: flex; flex-direction: column; font-size: 11px; color: #9aa6bd; }
-    .grid b { color: #e0e1dd; font-size: 14px; }
+    .grid div { background: #19212e; border-radius: 6px; padding: 5px 8px; display: flex; flex-direction: column; font-size: 11px; color: #a89f8a; }
+    .grid b { color: #ece3cf; font-size: 14px; }
     .routes { list-style: none; padding: 0; margin: 0 0 6px; font-size: 12px; }
-    .routes li { display: flex; gap: 6px; align-items: baseline; padding: 3px 0; border-bottom: 1px solid #26344f; }
-    .routes li span { margin-left: auto; color: #9aa6bd; } .routes li.bad { color: #ff9a8a; }
+    .routes li { display: flex; gap: 6px; align-items: baseline; padding: 3px 0; border-bottom: 1px solid #2a3342; }
+    .routes li span { margin-left: auto; color: #a89f8a; } .routes li.bad { color: #ff9a8a; }
     .warn { margin: 6px 0; padding: 8px 10px 8px 26px; background: #2b2216; border-radius: 6px; font-size: 12px; color: #f0d79a; }
-    .summary { font-size: 13px; font-style: italic; color: #cfd6e4; margin: 6px 0 8px; }
-    .name { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #9aa6bd; margin-bottom: 8px; }
+    .summary { font-size: 13px; font-style: italic; color: #ddd3bd; margin: 6px 0 8px; }
+    .name { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #a89f8a; margin-bottom: 8px; }
     .acts { display: flex; gap: 6px; flex-wrap: wrap; }
-    .hint { font-size: 13px; color: #cfd6e4; }
+    .hint { font-size: 13px; color: #ddd3bd; }
   `,
 })
 export class PlanPanelComponent {

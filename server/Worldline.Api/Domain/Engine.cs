@@ -398,6 +398,7 @@ public static class Engine
         {
             Id = $"B{g.Turn}-{report.BattleRecords.Count + 1}", Turn = g.Turn, Province = where.Id, From = from.Id,
             Attacker = attacker.Owner, AttackerArmy = attacker.Name, Defenders = defenders.Select(d => d.Owner).Distinct().ToList(),
+            AttackerCommander = attacker.CommanderId ?? "", DefenderCommanders = defenders.Where(d => d.CommanderId != null).Select(d => d.CommanderId!).Distinct().ToList(),
             AttackerBefore = attacker.Strength, DefenderBefore = defenders.Sum(d => d.Strength),
             AttackerPower = Math.Round(atk, 1), DefenderPower = Math.Round(def, 1),
             Terrain = where.Terrain, Fort = where.Fort, Amphibious = amphibious,
@@ -422,6 +423,7 @@ public static class Engine
         if (where.Fort > 0) record.Notes.Add($"Fort level {where.Fort} strengthened the defence by {where.Fort * 12}%.");
         if (TerrainDefense.GetValueOrDefault(where.Terrain, 1) > 1.05) record.Notes.Add($"{char.ToUpperInvariant(where.Terrain[0])}{where.Terrain[1..]} terrain favoured the defenders.");
         report.BattleRecords.Add(record);
+        if (!g.IsMedieval()) WarAftermath.TakePrisoners(g, record);
         var defNames = string.Join(", ", defenders.Select(d => g.Nations[d.Owner].Name).Distinct());
         report.Battles.Add(
             $"Battle of {where.Name}: {atkNation.Name} ({attacker.Name}) vs {defNames} — " +
@@ -522,7 +524,7 @@ public static class Engine
             Military = Math.Round(g.PaidStrength(n.Code) * UpkeepPerThousand(n) * Policies.Mult(n, "upkeep_army") + Navy.Upkeep(g, n) + Strategic.Upkeep(g, n), d),
             Policies = Math.Round(monthly * Policies.UpkeepShare(n), d),
             Research = Math.Round(Tech.MonthlyCost(n), d),
-            Interest = Math.Round(n.Debt * Markets.Rate(g, n) / 12 * Policies.Mult(n, "interest"), d),
+            Interest = Math.Round(n.Debt * Banking.DebtRate(g, n) / 12 * Policies.Mult(n, "interest"), d),
             Trade = Math.Round(n.Trade?.Revenue ?? 0, d),
         };
     }

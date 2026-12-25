@@ -128,8 +128,59 @@ cd server/Worldline.Api && dotnet run --launch-profile http -- --playtest mediev
   welfare, military, science, diplomacy, or special for the game master). The holder's skill and loyalty decide how much
   the office does each month; every office costs money, and more than four weigh on stability. Offices survive a change
   of regime, and can be abolished again.
-- **Play as yourself**: give your name when you start; you become the person who actually runs the country, follow the
-  seat of power through any change of government, and cannot be voted out.
+- **Found your own institutions** (`Domain/Bodies.cs`, People tab): councils, guilds, secret courts, citizens'
+  assemblies, technocratic boards, war councils, or your own design, up to eight. Each has seats split into loyal,
+  independent and opposed members, up to five powers that act every month (planning, tax collection, trade, oversight,
+  security, tribunals, propaganda, welfare, public voice, military training, research, diplomacy), written rules the game
+  master honours, a voting rule, a budget, influence and public trust, and a record of what it did. Two powers bind you:
+  a **policy veto** votes on new policies (overrule it by decree, at a cost) and **war consent** must approve a declaration
+  of war. Instruct an institution in writing and it acts on it or refuses during the month; pack it with loyalists, purge
+  opponents, tighten or loosen control, suspend or dissolve it, each at a cost in trust and approval. Members drift with
+  the public mood, and public or powerful bodies make demands. The game master can found, change and run institutions for
+  any nation (`create_institution`, `change_institution`, `institution_act`, `dissolve_institution`), and the adviser can
+  draft these orders. Headless check: `WL_BODIES=1 dotnet Worldline.Api.dll --playtest modern DEU 8`.
+- **Losing power** (`Domain/Fate.cs`): you can lose an election, be impeached when approval collapses, be overthrown in a
+  coup, or die at an assassin's hand (security services and counter-intelligence protect you). When you fall you choose:
+  flee into **exile** (rally supporters, win foreign backers, broadcast home, then attempt a return once support reaches
+  45%), play on as your **successor**, or **end the game** with a legacy score and history's verdict.
+- **Rivals** (`Domain/Rivals.cs`, Briefing › Rivals): a foreign leader who hates you becomes your nemesis and taunts you in
+  Talks, funds your opposition, leaks dossiers, plots against your life or, when losing, offers a private truce. Enemy
+  generals who keep meeting your armies earn a reputation; friends abroad help, and can betray you.
+- **Story arcs** (`Domain/Arcs.cs`): crises that unfold over several months (a defector, a ministerial scandal, a border
+  crisis, an epidemic, a rising star in your party), each choice shaping the next stage. "Next month" under the clock
+  teases what is coming.
+- **Fog of war** (`Domain/Fog.cs`, client `game/fog.ts`): other nations are seen through your intelligence (spy networks,
+  alliances, trade, borders). Their stability, approval and army sizes are estimates; distant foreign armies are hidden;
+  computer-run nations sign secret alliances; monthly intelligence reports may be wrong. Toggle it in the Intel tab.
+- **Order feedback** (`Services/OrderAdvice.cs`): while you type an order, a quick read shows how likely it is to work and
+  the risks; the sparkle button (Enhance) rewrites a vague order into a specific one (with the AI if a key is set). Each
+  month ends with "since last month" changes in the command bar, the adviser and the Gazette.
+- **Detailed army view** (army card › Detailed view): an army's formations on its front with their battalions, its
+  commanders, and the enemy across the line as well as your intelligence knows it.
+- **The war room look**: brass, ink and parchment; engraved portraits drawn for every character; a custom icon set; music
+  and sound generated live in the browser (peace, war and crisis moods; mute in the command bar); map animations for
+  battles, captures and coups; a guided tour on the first game (? button). The side panel is grouped into Briefing,
+  Nation, World, War and Province.
+  Headless check: `WL_FATE=1 dotnet Worldline.Api.dll --playtest modern POL 24`.
+- **Money** (`Domain/Banking.cs`, Nation › Money): each country has a central bank (independent ones follow inflation;
+  take control to set rates yourself, at a cost in market trust), a bond market (yields from rates, rating, debt,
+  deficits and panic; the average cost of debt follows slowly), debt crises (bailout with conditions, printing money,
+  austerity or default), sovereign wealth funds, and stock-market froth that can burst.
+- **Corporations** (`Domain/Corporations.cs`): big companies grow with their country and sector, lobby you, offer bribes
+  (hidden corruption that surfaces as scandals), and move abroad when unhappy. Court, break up or nationalise them.
+- **Factions** (`Domain/Factions.cs`, People tab): hawks, doves, reformers, technocrats, populists, nationalists,
+  internationalists and the old guard form around your ministers. They react to what you do, make demands, leak,
+  walk out, plot with the army, and can topple you in a party revolt.
+- **Polls** (`Domain/Opinion.cs`, Nation › Polls): approval by issue (economy, prices, security, war, corruption,
+  taxes, health, immigration, environment) weighted by how much voters care. The order preview quotes them.
+- **War's aftermath** (`Domain/WarAftermath.cs`, War › War effort): war exhaustion, prisoners of war and exchanges,
+  lenient or harsh occupation with partisans, puppet governments, war crimes and an international tribunal, and peace
+  conferences with terms (provinces, reparations, prisoners) and live odds.
+- **The war machine** (`Domain/ModernWar.cs`): ammunition and fuel stockpiles with production lines, military rail,
+  cyber attack and defence, combat drones and drone strikes, satellites and anti-satellite weapons, private military
+  companies, and proxy wars (computer-run powers wage them too). Headless check: `WL_SIM=1 ... --playtest modern UKR 12`.
+- **Play as yourself**: give your name when you start; you become the person who actually runs the country and follow the
+  seat of power through any change of government (but you can now lose it: see Losing power).
 - **War and reach abroad** (`Domain/Warfare.cs`): named operations (offensive, siege, landing, raid, defence, withdrawal)
   that armies pursue month after month with progress reports; standing orders (hold, defend, raid); expeditionary forces
   lent to friends, who command them while the lender pays and can recall them; and bases on foreign soil, which give

@@ -51,11 +51,11 @@ import { GameStore, fmtMoney, moneyDisplay, setMoneyDisplay } from '../game.stor
     }
   `,
   styles: `
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 16px 0 8px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 16px 0 8px; }
     .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .cards div { background: #16213a; border: 1px solid #243250; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
-    .cards span { font-size: 11px; color: #9aa6bd; } .cards strong { font-size: 15px; } .cards em { font-size: 11px; color: #7d889e; font-style: normal; }
-    .neg { color: #e08a80; } .muted { color: #7d889e; } .small { font-size: 12px; }
+    .cards div { background: #151d2a; border: 1px solid #29313f; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
+    .cards span { font-size: 11px; color: #a89f8a; } .cards strong { font-size: 15px; } .cards em { font-size: 11px; color: #847c6a; font-style: normal; }
+    .neg { color: #e08a80; } .muted { color: #847c6a; } .small { font-size: 12px; }
     .show { display: flex; gap: 6px; align-items: center; font-size: 12px; margin: 8px 0 2px; cursor: pointer; }
     .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 12px; } .row select, .row input[type=text] { flex: 1; min-width: 0; }
     .row input[type=number] { width: 72px; } .row input.short { flex: 0 0 64px; }

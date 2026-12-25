@@ -10,6 +10,27 @@ import { FlagComponent } from '../shared/flag.component';
   imports: [DecimalPipe, FlagComponent],
   template: `
     @if (store.player(); as me) {
+      <h3>What we know</h3>
+      <div class="fogrow">
+        <p class="muted small">{{ store.game()?.fog ? 'Fog of war is on: other countries’ numbers are estimates, distant armies are hidden, and secret pacts stay secret. Spy networks, alliances, trade and shared borders sharpen the picture.' : 'Fog of war is off: you see the whole world as it is.' }}</p>
+        <button type="button" class="tiny" (click)="store.setFog(!store.game()?.fog)">{{ store.game()?.fog ? 'Turn fog off' : 'Turn fog on' }}</button>
+      </div>
+      @if (store.game()?.fog) {
+        <ul class="known">
+          @for (k of known(); track k.code) {
+            <li [attr.data-q]="k.quality"><wl-flag [svg]="k.flag" style="--flag-w: 18px" /><span class="nm">{{ k.name }}</span>
+              <i class="lv"><b [style.width.%]="k.level"></b></i><span class="q">{{ k.quality }}</span></li>
+          }
+        </ul>
+      }
+      @if (reports().length) {
+        <h3>Intelligence reports</h3>
+        @for (r of reports(); track $index) {
+          <div class="rep" [attr.data-c]="r.confidence"><span class="conf">{{ r.confidence }} confidence</span><span class="d">{{ r.date }}</span><p>{{ r.text }}</p></div>
+        }
+        <p class="muted small">Reports can be wrong. Low-confidence ones often are.</p>
+      }
+
       <h3>Intelligence service</h3>
       <div class="ci">
         <span>Counter-intelligence</span>
@@ -80,21 +101,32 @@ import { FlagComponent } from '../shared/flag.component';
     }
   `,
   styles: `
-    .grp { background: #16213a; border-radius: 8px; padding: 6px 8px; margin-bottom: 5px; } .grp.mine { border-left: 3px solid #c8453b; }
+    .grp { background: #151d2a; border-radius: 8px; padding: 6px 8px; margin-bottom: 5px; } .grp.mine { border-left: 3px solid #c8453b; }
     .gtop { display: flex; gap: 6px; align-items: center; font-size: 12.5px; } .kind { margin-left: auto; font-size: 10px; color: #e6c779; }
     .meter i.ct { background: #338ced; } .meter i.tg { background: #c8453b; }
-    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #9aa6bd; margin: 16px 0 8px; }
+    h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #a89f8a; margin: 16px 0 8px; }
     .ci, .row { display: grid; grid-template-columns: auto 1fr 30px auto; gap: 6px; align-items: center; font-size: 12px; margin: 3px 0; }
     .row { grid-template-columns: auto auto 1fr 30px auto; } .row:has(> button) { grid-template-columns: auto 1fr 30px auto; }
-    .meter { height: 6px; background: #1d2a44; border-radius: 3px; overflow: hidden; min-width: 40px; } .meter i { display: block; height: 100%; background: #9887ef; }
+    .meter { height: 6px; background: #1c2533; border-radius: 3px; overflow: hidden; min-width: 40px; } .meter i { display: block; height: 100%; background: #9887ef; }
     b { text-align: right; font-variant-numeric: tabular-nums; }
     .tiny { font-size: 11px; padding: 2px 8px !important; }
     .form select { width: 100%; margin-bottom: 6px; }
     .ops { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
     .ops button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 6px 9px !important; }
-    .ops strong { font-size: 12.5px; } .ops span { font-size: 11px; color: #9aa6bd; }
-    .log { list-style: none; padding: 0; margin: 0; } .log li { display: flex; gap: 6px; font-size: 12px; padding: 4px 0; border-top: 1px solid #1d2840; }
-    .muted { color: #8994a9; } .small { font-size: 11px; }
+    .ops strong { font-size: 12.5px; } .ops span { font-size: 11px; color: #a89f8a; }
+    .log { list-style: none; padding: 0; margin: 0; } .log li { display: flex; gap: 6px; font-size: 12px; padding: 4px 0; border-top: 1px solid #1b2431; }
+    .muted { color: #968e7b; } .small { font-size: 11px; }
+    .fogrow { display: flex; gap: 8px; align-items: flex-start; } .fogrow p { flex: 1; margin: 0; }
+    .known { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 3px; }
+    .known li { display: grid; grid-template-columns: 20px 1fr 90px 52px; gap: 6px; align-items: center; font-size: 12px; }
+    .known .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .known .lv { height: 4px; border-radius: 2px; background: #232b38; overflow: hidden; } .known .lv b { display: block; height: 100%; background: #8a7340; }
+    .known [data-q='good'] .lv b { background: #4fbf7a; } .known [data-q='poor'] .lv b { background: #a04048; }
+    .known .q { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .rep { padding: 7px 9px; margin-bottom: 5px; border-radius: 4px; background: var(--dossier-bg, #1b1a16); border-left: 3px solid #8a7340; font-size: 12.5px; }
+    .rep[data-c='high'] { border-left-color: #4fbf7a; } .rep[data-c='low'] { border-left-color: #a04048; }
+    .rep .conf { font: 700 9.5px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--brass); } .rep .d { float: right; font-size: 10.5px; color: var(--faint); }
+    .rep p { margin: 3px 0 0; font-family: var(--serif); color: var(--text-2); }
   `,
 })
 export class IntelPanelComponent {
@@ -104,6 +136,13 @@ export class IntelPanelComponent {
   constructor() { void this.store.loadCatalogue(); }
 
   readonly ops = computed(() => this.store.catalogue()?.spyOps ?? []);
+  readonly reports = computed(() => [...(this.store.game()?.intelReports ?? [])].reverse().slice(0, 8));
+  readonly known = computed(() => {
+    const g = this.store.game();
+    if (!g?.intel) return [];
+    return Object.entries(g.intel).map(([code, iv]) => ({ code, ...iv, name: g.nations[code]?.name ?? code, flag: g.nations[code]?.flag, gdp: g.nations[code]?.gdp ?? 0 }))
+      .sort((a, b) => b.gdp - a.gdp).slice(0, 14);
+  });
   readonly chief = computed(() => this.store.cast(this.store.game()?.playerNation ?? '').find(c => c.role === 'intelligence') ?? null);
   readonly targets = computed(() => {
     const g = this.store.game();

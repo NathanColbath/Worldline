@@ -1,3 +1,4 @@
+import { BATTALION_K, DEPLOY_K, DeployHit, DeployUnit, drawDeployment, drawEffects, FX_MS, MapFx } from './frontline';
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { MapMover, MapRoad, MapTown, drawTraffic } from './traffic';
 import { AIRPORTS, project } from './geo';
@@ -7,6 +8,8 @@ export interface MapMarker {
   id: string; x: number; y: number; stack: number; label: string; title: string; color: string;
   mine: boolean; selected: boolean; important: boolean;
   affiliation: 'friend' | 'hostile' | 'neutral'; echelon: string; mechanized: boolean;
+  /** Close-up war view: the army's divisions, which way it faces, and whether its make-up is known. */
+  units?: DeployUnit[]; facing?: [number, number] | null; known?: boolean; strength?: number;
 }
 export interface MapRoute { id: string; points: string; end: [number, number]; kind: 'move' | 'plan' | 'amphibious'; }
 export interface MapLabel { id: string; text: string; d: string; size: number; textLength: number | null; }
@@ -64,9 +67,9 @@ const AFFIL_FILL = { friend: '#80b4e8', hostile: '#ec8b82', neutral: '#9ed49e' }
     canvas + canvas { cursor: grab; }
     .targeting { cursor: crosshair !important; }
     .zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
-    .zoom button { width: 32px; height: 32px; border-radius: 6px; border: 1px solid #33415c; background: #1b263b; color: #e0e1dd;
+    .zoom button { width: 32px; height: 32px; border-radius: 6px; border: 1px solid #3a4252; background: #19212e; color: #ece3cf;
       font-size: 18px; cursor: pointer; }
-    .zoom button:hover { background: #26344f; }
+    .zoom button:hover { background: #2a3342; }
     .zoom button.traffic { font-size: 14px; opacity: 0.55; } .zoom button.traffic.on { opacity: 1; color: #f4e7c5; }
     .layer.passive { pointer-events: none; }
   `,
@@ -95,6 +98,8 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
   readonly towns = input<MapTown[]>([]);
   readonly roads = input<MapRoad[]>([]);
   readonly movers = input<MapMover[]>([]);
+  /** Short animations after a month: battles, coups, borders changing hands. */
+  readonly effects = input<MapFx[]>([]);
   readonly trafficOn = signal(localStorage.getItem('wl-traffic') !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
   readonly targeting = input(false);
 
@@ -112,6 +117,8 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
   private readonly trafficRef = viewChild.required<ElementRef<HTMLCanvasElement>>('traffic');
   private trafficFrame = 0;
   private trafficLast = 0;
+  private fxStart = 0;
+  private deployHits: DeployHit[] = [];
 
   private view: View = { k: 1, tx: 0, ty: 0 };
   private target: View = { k: 1, tx: 0, ty: 0 };
@@ -146,7 +153,14 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
     // Anything drawn on the base layer.
     effect(() => { this.fills(); this.patterns(); this.labels(); this.towns(); this.roads(); this.patternCache.clear(); this.invalidate(); });
     // Traffic runs on its own canvas and clock.
-    effect(() => { const on = this.trafficOn() && this.movers().length > 0; untracked(() => (on ? this.startTraffic() : this.stopTraffic())); });
+    effect(() => {
+      const on = this.trafficOn() && this.movers().length > 0;
+      const fx = this.effects().length > 0;
+      untracked(() => {
+        if (fx) this.fxStart = performance.now();
+        on || fx ? this.startTraffic() : this.stopTraffic();
+      });
+    });
     // Overlay-only inputs.
     effect(() => { this.selectedProvince(); this.highlightNation(); this.markers(); this.routes(); this.pins(); this.battles(); this.fronts(); this.attacks(); this.flows(); this.chokes(); this.bases(); this.ships(); this.sites(); this.icons(); this.hubs(); this.request(); });
   }
@@ -202,6 +216,8 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
         this.trafficFrame = requestAnimationFrame(tick);
         if (t - this.trafficLast < 33) return; // about 30 frames a second is plenty
         this.trafficLast = t;
+        const fxLive = this.effects().length > 0 && t - this.fxStart < FX_MS;
+        if (!fxLive && !(this.trafficOn() && this.movers().length > 0)) { this.stopTraffic(); return; }
         this.renderTraffic(t);
       };
       this.trafficFrame = requestAnimationFrame(tick);
@@ -220,7 +236,8 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const { u } = this.fit();
-    drawTraffic(ctx, this.movers(), now, (x, y) => this.toScreen(x, y), this.w, this.h, this.view.k * u);
+    if (this.trafficOn()) drawTraffic(ctx, this.movers(), now, (x, y) => this.toScreen(x, y), this.w, this.h, this.view.k * u);
+    if (this.effects().length && now - this.fxStart < FX_MS) drawEffects(ctx, this.effects(), now - this.fxStart, (x, y) => this.toScreen(x, y), this.w, this.h);
   }
 
   zoomBy(f: number) { this.zoomAt(f, this.data().width / 2, this.data().height / 2); }
@@ -641,7 +658,7 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
           const dx = h.kind === 'port' ? -12 : h.kind === 'airbase' ? 12 : 0, dy = h.kind === 'industry' ? -12 : 10;
           ctx.beginPath(); ctx.arc(s.x + dx, s.y + dy, 7, 0, Math.PI * 2);
           ctx.fillStyle = h.mine ? 'rgba(30, 50, 90, 0.92)' : 'rgba(40, 40, 50, 0.85)'; ctx.fill();
-          ctx.strokeStyle = h.mine ? '#80c8ff' : '#9aa6bd'; ctx.lineWidth = 1; ctx.stroke();
+          ctx.strokeStyle = h.mine ? '#80c8ff' : '#a89f8a'; ctx.lineWidth = 1; ctx.stroke();
           ctx.font = '9px system-ui, "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
           ctx.fillText(glyph, s.x + dx, s.y + dy + 3);
           if (h.size > 1 && k >= 2.4) { ctx.font = '700 8px system-ui, sans-serif'; ctx.fillStyle = '#f4e7c5'; ctx.fillText(String(h.size), s.x + dx + 7, s.y + dy - 5); }
@@ -656,7 +673,7 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
       const s = this.toScreen(site.x, site.y);
       ctx.beginPath(); ctx.arc(s.x, s.y, 9, 0, Math.PI * 2); ctx.fillStyle = 'rgba(20, 24, 34, 0.85)'; ctx.fill();
       ctx.beginPath(); ctx.arc(s.x, s.y, 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * site.progress);
-      ctx.strokeStyle = site.mine ? '#f2c14e' : '#9aa6bd'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = site.mine ? '#f2c14e' : '#a89f8a'; ctx.lineWidth = 2.5; ctx.stroke();
       ctx.font = '10px system-ui, "Segoe UI Emoji", sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(site.glyph, s.x, s.y + 3.5);
     }
 
@@ -679,7 +696,16 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
       ctx.strokeText(t, s.x, s.y + 24); ctx.fillStyle = '#f4e7c5'; ctx.fillText(t, s.x, s.y + 24);
     }
 
+    // Close in, armies deploy into divisions along their front; closer still, into battalions.
+    this.deployHits = [];
+    const deploy = true; // only the army in detailed view carries units, so this stays cheap
     for (const m of this.visibleMarkers()) {
+      if (deploy && m.units?.length) {
+        const s = this.toScreen(m.x, m.y);
+        const o = m.stack * 26;
+        this.deployHits.push(...drawDeployment(ctx, m, s.x - (m.facing?.[1] ?? 0) * o, s.y + (m.facing?.[0] ?? 1) * o, this.view.k >= DEPLOY_K));
+        continue;
+      }
       const s = this.unitScreen(m);
       drawUnit(ctx, s.x, s.y, UNIT_SCALE, m);
     }
@@ -797,7 +823,8 @@ export class WorldMapComponent implements AfterViewInit, OnDestroy {
   private thingAt(clientX: number, clientY: number): { kind: 'army' | 'battle' | 'pin' | 'fleet'; id: string } | null {
     const r = this.host.nativeElement.getBoundingClientRect();
     const x = clientX - r.left, y = clientY - r.top;
-    const units = this.visibleMarkers();
+    for (const h of this.deployHits) if (Math.hypot(x - h.x, y - h.y) <= h.r) return { kind: 'army', id: h.id };
+    const units = this.visibleMarkers().filter(m => !m.units?.length);
     for (let i = units.length - 1; i >= 0; i--) {
       const s = this.unitScreen(units[i]);
       if (Math.abs(x - s.x) <= 12 * UNIT_SCALE && y >= s.y - 12 * UNIT_SCALE && y <= s.y + 17 * UNIT_SCALE) return { kind: 'army', id: units[i].id };

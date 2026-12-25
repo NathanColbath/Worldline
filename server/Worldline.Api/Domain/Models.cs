@@ -105,6 +105,26 @@ public sealed class GameState
     /// <summary>The player's former leader after a coup, while loyalists may still restore them.</summary>
     public string Deposed { get; set; } = "";
     public string DeposedGovernment { get; set; } = "";
+    /// <summary>Whether the player is in power, fallen, in exile, or the game is over.</summary>
+    public PlayerFate Fate { get; set; } = new();
+    public List<Rival> Rivals { get; set; } = [];
+    public List<Arc> Arcs { get; set; } = [];
+    public int NextArcId { get; set; } = 1;
+    /// <summary>What to watch for next month.</summary>
+    public List<string> Cliffhangers { get; set; } = [];
+    /// <summary>Fog of war: the client sees other nations through intelligence estimates.</summary>
+    public bool Fog { get; set; } = true;
+    public Dictionary<string, IntelView> Intel { get; set; } = [];
+    public List<string> HiddenArmies { get; set; } = [];
+    public List<string> HiddenTreaties { get; set; } = [];
+    public List<IntelReport> IntelReports { get; set; } = [];
+    public List<Corporation> Corporations { get; set; } = [];
+    public List<Faction> Factions { get; set; } = [];
+    public List<IssuePoll> Polls { get; set; } = [];
+    /// <summary>Partisan resistance by occupied province, 0-100.</summary>
+    public Dictionary<string, double> Resistance { get; set; } = [];
+    public List<Pmc> Pmcs { get; set; } = [];
+    public List<Proxy> Proxies { get; set; } = [];
     public string Provider { get; set; } = "claude";
     public int Turn { get; set; } = 1;
     public int Year { get; set; }
@@ -188,6 +208,8 @@ public sealed class Nation
     public string Goals { get; set; } = "";
     /// <summary>Parliament, elections and which offices exist (modern era).</summary>
     public Constitution Constitution { get; set; } = new();
+    /// <summary>Institutions the nation founded: councils, guilds, courts, assemblies, boards.</summary>
+    public List<Body> Bodies { get; set; } = [];
     /// <summary>What the nation is working toward right now (computer-run nations).</summary>
     public Ambition? Ambition { get; set; }
     /// <summary>The aims a computer-run nation means to pursue after its current one.</summary>
@@ -195,6 +217,12 @@ public sealed class Nation
     /// <summary>Internal strife building toward protests, coups and civil war (computer-run nations).</summary>
     public Strife Strife { get; set; } = new();
     public NationFinance Finance { get; set; } = new();
+    /// <summary>Central bank, bond market, wealth fund (modern).</summary>
+    public BankState Bank { get; set; } = new();
+    /// <summary>Stockpiles, cyber, drones, space, war exhaustion and conduct (modern).</summary>
+    public ForceState Forces { get; set; } = new();
+    /// <summary>0-100, hidden: bribes taken and favours sold; it comes out sooner or later.</summary>
+    public double Corruption { get; set; }
     public CurrencyState Currency { get; set; } = new();
     public string? CapitalProvince { get; set; }
     public bool Alive { get; set; } = true;
@@ -352,6 +380,8 @@ public sealed class Army
     public string? OperationId { get; set; }
     /// <summary>The army group (front) this army serves in, if any.</summary>
     public string? GroupId { get; set; }
+    /// <summary>Private military company id, for hired contractors.</summary>
+    public string? Contractor { get; set; }
 }
 
 public sealed class Treaty
@@ -365,6 +395,8 @@ public sealed class Treaty
     /// <summary>Trade treaties: two-way trade between the parties last month, and in the first month after signing.</summary>
     public double Flow { get; set; }
     public double FlowAtStart { get; set; } = -1;
+    /// <summary>Known only to its parties (and to good intelligence).</summary>
+    public bool Secret { get; set; }
     /// <summary>Sanctions: the measures in force (trade, finance, arms, travel); empty means all.</summary>
     public List<string> Measures { get; set; } = [];
 }
@@ -419,6 +451,8 @@ public sealed class War
     public int StartTurn { get; set; }
     /// <summary>-100 (defenders winning) .. 100 (attackers winning).</summary>
     public double WarScore { get; set; }
+    /// <summary>Prisoners held, by captor nation (thousands).</summary>
+    public Dictionary<string, double> Prisoners { get; set; } = [];
     public string Goal { get; set; } = "";
 }
 
@@ -439,6 +473,9 @@ public sealed class TurnReport
     public List<OrderOutcome> OrderOutcomes { get; set; } = [];
     public List<string> Applied { get; set; } = [];
     public List<string> Rejected { get; set; } = [];
+    /// <summary>The player's key numbers before and after the month.</summary>
+    public List<Worldline.Api.Services.StatChange> Changes { get; set; } = [];
+    public List<string> Cliffhangers { get; set; } = [];
 }
 
 public sealed class BattleRecord
@@ -449,6 +486,8 @@ public sealed class BattleRecord
     public string From { get; set; } = "";
     public string Attacker { get; set; } = "";
     public string AttackerArmy { get; set; } = "";
+    public string AttackerCommander { get; set; } = "";
+    public List<string> DefenderCommanders { get; set; } = [];
     public List<string> Defenders { get; set; } = [];
     public double AttackerBefore { get; set; }
     public double AttackerLoss { get; set; }

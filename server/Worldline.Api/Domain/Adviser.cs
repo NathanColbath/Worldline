@@ -54,7 +54,7 @@ public static class Adviser
 {
     public static readonly HashSet<string> OrderTypes =
     [
-        .. Staff.OrderTypes, "set_tax", "set_spending", "set_tariff", "export_ban", "stockpile", "enact_policy", "repeal_policy", "research", "research_spending",
+        .. Staff.OrderTypes, "create_institution", "change_institution", "direct_institution", "dissolve_institution", "set_tax", "set_spending", "set_tariff", "export_ban", "stockpile", "enact_policy", "repeal_policy", "research", "research_spending",
         "join_bloc", "leave_bloc", "propose_resolution", "build_network", "counter_intel", "spy_op", "grant_autonomy", "crackdown", "queue",
     ];
 
@@ -115,6 +115,7 @@ public static class Adviser
         (["navy", "fleet", "ship", "blockade", "sea control"], "Fleets sit in nine seas. The stronger side controls a sea: it can blockade enemy trade, stop landings and cut sea supply. Missions: patrol, blockade, raid (submarines), escort. Design ships in the Navy section."),
         (["air", "squadron", "airbase", "strike", "bomb"], "Squadrons fly from airbases. Fighters on air superiority or patrol win the air war, which gives your troops up to +20%. Strike and support squadrons hit provinces within their combat radius; rebase them to reach targets."),
         (["nuclear", "warhead", "deterr"], "Nuclear powers deter attacks. You can raise the alert, threaten, or strike; any nuclear-armed enemy or ally retaliates against your largest cities."),
+        (["institution", "council", "guild", "assembly", "tribunal", "secret court", "board"], "Institutions are bodies you found in the People tab: councils, guilds, courts, assemblies, boards. Each has seats split into loyal, independent and opposed members, powers that act every month (planning, tax collection, oversight, propaganda, tribunals and more), written rules, a budget, influence and public trust. Two powers bind you: policy veto (new policies need its vote, or a costly decree) and war consent (no war without its vote). You can instruct one in writing, pack it with loyalists, purge opponents, suspend or dissolve it, each at a cost in trust and approval."),
         (["policy", "policies", "decree", "parliament"], "Policies change the economy, army and society, and cost upkeep. In a democracy a policy needs 50% of parliament; you can force it by decree, which costs approval and stability."),
         (["election", "approval", "party", "parties"], "Approval follows stability, growth, shortages and war support. Every four years an election swaps the government if approval is low; the new majority repeals policies it hates."),
         (["research", "tech", "technology"], "Research points come from GDP and the research budget. Technologies boost output, strike power, energy use and more, and unlock ship modules."),
@@ -411,6 +412,21 @@ public static class Adviser
             orders.Add((new WorldAction { Type = Has("repeal", "scrap", "end ", "drop") ? "repeal_policy" : "enact_policy", Text = p.Id }, $"{(Has("repeal", "scrap", "end ", "drop") ? "Repeal" : "Enact")} {p.Name}"));
         foreach (var t in Tech.All.Where(t => m.Contains(t.Name.ToLowerInvariant())).Take(1))
             orders.Add((new WorldAction { Type = "research", Text = t.Id }, $"Research {t.Name}"));
+        // Institutions: found one from a template, dissolve one, or instruct one.
+        if (Has("found", "create", "set up", "establish", "form a", "form an") && !Has("minister", "office of"))
+        {
+            var tid = Has("war council") ? "war_council" : Has("guild") ? "guild" : Has("secret court", "tribunal", "court") ? "court"
+                : Has("assembly") ? "assembly" : Has("technocrat", "board") ? "board" : Has("council") ? "council" : null;
+            if (tid != null && Bodies.Templates.First(t => t.Id == tid) is var tpl && !me.Bodies.Any(b => b.Name == tpl.Name))
+                orders.Add((new WorldAction { Type = "create_institution", Target = tpl.Name, Text = $"template={tpl.Id}" }, $"Found the {tpl.Name} ({string.Join(", ", tpl.Powers.Select(Bodies.PowerLabel))})"));
+        }
+        foreach (var b in me.Bodies.Where(b => m.Contains(b.Name.ToLowerInvariant())))
+        {
+            if (Has("dissolve", "abolish", "disband", "shut down"))
+                orders.Add((new WorldAction { Type = "dissolve_institution", Target = b.Id }, $"Dissolve the {b.Name}"));
+            else if (Regex.Match(message, @"(?:tell|instruct|order|ask|direct)\s+(?:the\s+)?" + Regex.Escape(b.Name) + @"\s+to\s+(.+)$", RegexOptions.IgnoreCase) is { Success: true } di)
+                orders.Add((new WorldAction { Type = "direct_institution", Target = b.Id, Text = di.Groups[1].Value.Trim().TrimEnd('.') }, $"Instruct the {b.Name}: {di.Groups[1].Value.Trim().TrimEnd('.')}"));
+        }
         var q = Regex.Match(message, @"(?:queue|write an order|draft an order)\s*[:\-]?\s*(.+)$", RegexOptions.IgnoreCase);
         if (q.Success) orders.Add((new WorldAction { Type = "queue", Text = q.Groups[1].Value.Trim() }, q.Groups[1].Value.Trim()));
 

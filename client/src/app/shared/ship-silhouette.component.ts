@@ -25,7 +25,7 @@ interface Part { kind: 'rect' | 'circle' | 'line' | 'text'; x: number; y: number
   styles: `
     svg { width: 100%; height: auto; display: block; }
     .sea { stroke: #2b5a7a; stroke-width: 1; stroke-dasharray: 3 3; }
-    .hull { fill: #5c6a80; stroke: #2a3242; stroke-width: 1; } .hull.armored { stroke: #c8cdd6; stroke-width: 1.8; }
+    .hull { fill: #5c6a80; stroke: #2a3242; stroke-width: 1; } .hull.armored { stroke: #d6ccb6; stroke-width: 1.8; }
     .mark { fill: #f4e7c5; font: 700 6px system-ui, sans-serif; }
   `,
 })
@@ -53,8 +53,8 @@ export class ShipSilhouetteComponent {
     if (h === 'submarine') {
       out.push({ kind: 'rect', x: x + L * 0.42, y: 25, w: 16, h: 9, fill: '#6b7890' });
       out.push({ kind: 'line', x: x + L * 0.42 + 8, y: 25, x2: x + L * 0.42 + 8, y2: 18 });
-      if (mods.includes('torpedoes')) for (let i = 0; i < 2; i++) out.push({ kind: 'circle', x: x + L - 14, y: 38 + i * 4, r: 1.3, fill: '#c8cdd6' });
-      if (mods.includes('anti_ship_missiles') || mods.includes('cruise_missiles')) for (let i = 0; i < 4; i++) out.push({ kind: 'rect', x: x + L * 0.25 + i * 5, y: 31, w: 3.5, h: 2.5, fill: '#c8cdd6' });
+      if (mods.includes('torpedoes')) for (let i = 0; i < 2; i++) out.push({ kind: 'circle', x: x + L - 14, y: 38 + i * 4, r: 1.3, fill: '#d6ccb6' });
+      if (mods.includes('anti_ship_missiles') || mods.includes('cruise_missiles')) for (let i = 0; i < 4; i++) out.push({ kind: 'rect', x: x + L * 0.25 + i * 5, y: 31, w: 3.5, h: 2.5, fill: '#d6ccb6' });
       if (mods.includes('sonar')) out.push({ kind: 'circle', x: x + L - 5, y: 41, r: 2.6, fill: '#3d8fb0' });
       if (mods.includes('stealth')) out.push({ kind: 'line', x: x + 10, y: 47, x2: x + L - 20, y2: 47, stroke: '#1a1f2a' });
       return out;
@@ -71,7 +71,7 @@ export class ShipSilhouetteComponent {
       const sx = x + L * 0.42, sw = L * 0.2;
       out.push({ kind: 'rect', x: sx, y: deck - (mods.includes('stealth') ? 13 : 11), w: sw, h: mods.includes('stealth') ? 13 : 11, fill: mods.includes('stealth') ? '#56637a' : '#6b7890' });
       out.push({ kind: 'line', x: sx + sw / 2, y: deck - 11, x2: sx + sw / 2, y2: deck - 22 });
-      if (mods.includes('radar')) out.push({ kind: 'rect', x: sx + sw / 2 - 4, y: deck - 21, w: 8, h: 4, fill: '#d9b45b' });
+      if (mods.includes('radar')) out.push({ kind: 'rect', x: sx + sw / 2 - 4, y: deck - 21, w: 8, h: 4, fill: '#c9a35b' });
     }
     let bow = x + L - 22;
     for (let i = 0; i < count('gun'); i++) { out.push({ kind: 'rect', x: bow - 6, y: deck - 4, w: 8, h: 4 }); out.push({ kind: 'line', x: bow + 2, y: deck - 3, x2: bow + 10, y2: deck - 4 }); bow -= 12; }
@@ -82,9 +82,9 @@ export class ShipSilhouetteComponent {
     }
     let aft = x + 14;
     for (let i = 0; i < count('sam'); i++) { for (let c = 0; c < 2; c++) out.push({ kind: 'rect', x: aft + c * 4, y: deck - 3, w: 3, h: 3, fill: '#338ced' }); aft += 10; }
-    for (let i = 0; i < count('ciws'); i++) { out.push({ kind: 'circle', x: x + L * 0.38 - i * 8, y: deck - 2, r: 2.2, fill: '#c8cdd6' }); }
+    for (let i = 0; i < count('ciws'); i++) { out.push({ kind: 'circle', x: x + L * 0.38 - i * 8, y: deck - 2, r: 2.2, fill: '#d6ccb6' }); }
     if (mods.includes('helicopter') && h !== 'carrier') { out.push({ kind: 'rect', x: x + 4, y: deck - 1.5, w: 20, h: 1.5, fill: '#a8b2c2' }); out.push({ kind: 'text', x: x + 11, y: deck - 3, t: 'H' }); }
-    if (mods.includes('torpedoes')) out.push({ kind: 'rect', x: x + L * 0.32, y: deck + 2, w: 8, h: 2, fill: '#c8cdd6' });
+    if (mods.includes('torpedoes')) out.push({ kind: 'rect', x: x + L * 0.32, y: deck + 2, w: 8, h: 2, fill: '#d6ccb6' });
     if (mods.includes('sonar')) out.push({ kind: 'circle', x: x + L - 12, y: 49, r: 2.6, fill: '#3d8fb0' });
     if (mods.includes('engines')) out.push({ kind: 'rect', x: x + L * 0.36, y: deck - 9, w: 5, h: 9, fill: '#3a4252' });
     if (mods.includes('troop_bay')) out.push({ kind: 'rect', x: x + 1, y: deck + 4, w: 8, h: 8, fill: '#2a3242' });

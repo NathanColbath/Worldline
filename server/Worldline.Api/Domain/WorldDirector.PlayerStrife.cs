@@ -164,11 +164,8 @@ public static partial class WorldDirector
         var old = g.Characters.FirstOrDefault(x => x.Id == g.PlayerCharacterId);
         var leader = Characters.Appoint(g, n, Institutions.LeaderRole(n), plotter?.Id, rng, med ? "seized the throne" : "seized power in a coup");
         if (old != null && old.Id != leader.Id)
-        {
             Characters.Retire(g, old, med ? $"Deposed by {leader.Name}" : $"Overthrown by {leader.Name} in a coup");
-            g.Deposed = old.Id;
-            g.DeposedGovernment = n.Government;
-        }
+        Fate.Fall(g, "coup", leader, rng);
         if (!med) Institutions.ChangeGovernment(g, n, "Military junta", rng);
         else n.Realm.Legitimacy = Math.Max(10, n.Realm.Legitimacy - 25);
         n.Leader = leader.Name;
